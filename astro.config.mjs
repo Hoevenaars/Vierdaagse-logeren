@@ -5,7 +5,7 @@ import sitemap from '@astrojs/sitemap';
 // https://astro.build/config
 export default defineConfig({
   site: 'https://www.vierdaagselogeren.nl',
-  integrations: [sitemap()],
+  integrations: [sitemap({ filter: page => !/\/(?:en\/|de\/)?(?:vergelijk|campings\/[^/]+)\/?$/.test(new URL(page).pathname) })],
   redirects: {
     '/camping': '/campings',
     '/en/camping': '/en/campings',

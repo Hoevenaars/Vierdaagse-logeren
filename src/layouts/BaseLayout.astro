@@ -9,14 +9,17 @@ import '@fontsource/fredoka/500.css';
 import '@fontsource/fredoka/600.css';
 import { languages, type Locale } from '../i18n/ui';
 import { useTranslations, getLocalizedPath } from '../i18n/utils';
+import { platformCopy } from '../lib/platform-copy';
 
 interface Props {
   title: string;
   description: string;
   locale: Locale;
+  noindex?: boolean;
 }
 
-const { title, description, locale } = Astro.props;
+const { title, description, locale, noindex = false } = Astro.props;
+const platform = platformCopy[locale];
 const t = useTranslations(locale);
 const currentPath = Astro.url.pathname;
 const canonicalUrl = new URL(currentPath, Astro.site);
@@ -37,6 +40,7 @@ const hreflangMap = {
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>{title}</title>
     <meta name="description" content={description} />
+    {noindex && <meta name="robots" content="noindex,follow" />}
     <link rel="icon" href="/logos/logo-icon-effen.svg" type="image/svg+xml" />
     <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
     <link rel="manifest" href="/site.webmanifest" />
@@ -108,9 +112,9 @@ const hreflangMap = {
         <nav id="main-nav" class="main-nav" aria-label="Hoofdnavigatie">
           <ul>
             <li><a href={getLocalizedPath('/campings', locale)}>{t('nav.camping')}</a></li>
-            <li><a href={getLocalizedPath('/vergelijk', locale)}>{t('nav.vergelijken')}</a></li>
+            <li><a href={getLocalizedPath('/verblijf-zoeken', locale)}>{platform.search}</a></li>
             <li><a href={getLocalizedPath('/gebied', locale)}>{t('nav.gebieden')}</a></li>
-            <li><a href={getLocalizedPath('/gids/wanneer-boeken', locale)}>{t('nav.gids')}</a></li>
+            <li><a href={getLocalizedPath('/verblijf-aanbieden', locale)}>{platform.offer}</a></li>
           </ul>
         </nav>
         <div class="lang-switch" role="group" aria-label="Taal wisselen">

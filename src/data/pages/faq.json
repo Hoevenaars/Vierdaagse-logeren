@@ -46,21 +46,21 @@
         "en": "What does an overnight stay cost during the Four Days Marches?"
       },
       "antwoord": {
-        "nl": "We vergelijken de [totale verblijfskosten van Vierdaagsecampings]({{campingPath}}): standplaats, personen, stroom, parkeren en verplichte toeslagen. Hotels en particuliere verhuur blijven naslag, niet de kernvergelijking.",
-        "de": "Wir vergleichen die [Gesamtkosten von Vierdaagse-Campings]({{campingPath}}): Stellplatz, Personen, Strom, Parken und Pflichtgebühren. Hotels und Privatunterkünfte bleiben Nachschlage-Seiten.",
-        "en": "We compare [total stay costs of Four Days Marches campsites]({{campingPath}}): pitch, people, electricity, parking and mandatory fees. Hotels and private stays remain reference pages."
+        "nl": "De kosten hangen af van het type verblijf, aantal personen, afstand tot Nijmegen en verblijfsduur. Vraag de aanbieder om de totale prijs, inclusief toeristenbelasting, stroom of parkeren waar van toepassing. Wij publiceren geen ongecontroleerde prijzen.",
+        "en": "Costs depend on the type of accommodation, group size, distance to Nijmegen and length of stay. Ask the provider for the full price including applicable tourist tax, electricity or parking. We do not publish unverified prices.",
+        "de": "Die Kosten hängen von Unterkunftsart, Personenzahl, Entfernung nach Nijmegen und Aufenthaltsdauer ab. Frage den Anbieter nach dem Gesamtpreis inklusive etwaiger Kurtaxe, Strom- oder Parkgebühren. Wir veröffentlichen keine ungeprüften Preise."
       }
     },
     {
       "vraag": {
-        "nl": "Hoe werkt de keuzehulp?",
-        "de": "Wie funktioniert die Auswahlhilfe?",
-        "en": "How does the match tool work?"
+        "nl": "Hoe vind ik een passende overnachting?",
+        "en": "How do I find suitable accommodation?",
+        "de": "Wie finde ich eine passende Unterkunft?"
       },
       "antwoord": {
-        "nl": "Op de homepage kies je verblijfstype, gezelschap en wat belangrijk is. Daarna zie je maximaal drie primaire matches plus overige relevante [Vierdaagsecampings]({{campingPath}}), met matchscore, totale prijs en afstand tot de Wedren.",
-        "de": "Auf der Startseite wählst du Unterkunftsart, Gruppe und Prioritäten. Danach siehst du bis zu drei Haupttreffer plus weitere [Vierdaagse-Campings]({{campingPath}}), mit Matchscore, Gesamtpreis und Distanz zur Wedren.",
-        "en": "On the homepage you choose stay type, group size and what matters. You then see up to three primary matches plus other relevant [campsites]({{campingPath}}), with match score, total price and distance to the Wedren."
+        "nl": "Meld je gratis aan en geef je wensen door. Wij bekijken passende mogelijkheden; je reserveert rechtstreeks bij de aanbieder.",
+        "en": "Register your preferences for free. We review suitable options; you book directly with the provider.",
+        "de": "Melde deine Wünsche kostenlos an. Wir prüfen passende Möglichkeiten; du buchst direkt beim Anbieter."
       }
     },
     {
@@ -94,9 +94,9 @@
         "en": "Do you earn money if I book through you?"
       },
       "antwoord": {
-        "nl": "Bij sommige boekingen ontvangen wij een kleine commissie via affiliate-links. Dit heeft geen invloed op onze aanbevelingen en kost jou niets extra. Zie ook onze [privacyverklaring]({{privacyPath}}).",
-        "de": "Bei manchen Buchungen erhalten wir eine kleine Provision über Affiliate-Links. Das beeinflusst unsere Empfehlungen nicht und kostet dich nichts extra. Siehe auch unsere [Datenschutzerklärung]({{privacyPath}}).",
-        "en": "For some bookings we receive a small commission through affiliate links. This does not affect our recommendations and costs you nothing extra. See also our [privacy notice]({{privacyPath}})."
+        "nl": "Nee. Aanmelden is gratis. Wij ontvangen geen boekingscommissie en verwerken geen reserveringen of betalingen.",
+        "en": "No. Registration is free. We receive no booking commission and do not process reservations or payments.",
+        "de": "Nein. Die Anmeldung ist kostenlos. Wir erhalten keine Buchungsprovision und bearbeiten keine Reservierungen oder Zahlungen."
       }
     }
   ],

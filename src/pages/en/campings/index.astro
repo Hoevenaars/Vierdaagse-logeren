@@ -1,19 +1,7 @@
 ---
 import BaseLayout from '../../../layouts/BaseLayout.astro';
 import CampingsView from '../../../components/CampingsView.astro';
-import { productCopy } from '../../../lib/copy';
-
-const locale = 'en' as const;
+const locale='en' as const;
+const title="Four Days Marches camping 2027 – Campsites near Nijmegen", description="Camping information for the Nijmegen Four Days Marches. Register your requirements or offer a campsite.";
 ---
-
-<BaseLayout
-  title="Compare Four Days Marches campsites | Vierdaagse Logeren"
-  description="Compare Four Days Marches campsites on total price, distance to the Wedren, transport and facilities."
-  locale={locale}
->
-  <CampingsView
-    locale={locale}
-    heading={productCopy.allCampings[locale]}
-    intro="Filter by tent, caravan, camper or ready-pitched tent. We show three matches first, then other relevant sites."
-  />
-</BaseLayout>
+<BaseLayout title={title+' | Vierdaagse Logeren'} description={description} locale={locale}><CampingsView locale={locale} heading={title} intro={description}/></BaseLayout>

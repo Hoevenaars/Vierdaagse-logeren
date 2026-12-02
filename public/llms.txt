@@ -1,24 +1,17 @@
 # Vierdaagse Logeren
 
-> Vergelijkingsplatform voor Vierdaagsecampings rond Nijmegen: totale prijs,
-> afstand tot de Wedren, vervoer en voorzieningen. Onafhankelijk van Stichting
-> DE4D en de gemeente Nijmegen.
+> Independent information and registration platform for accommodation during the Nijmegen Four Days Marches. Walkers and accommodation providers can register free of charge; reservations and payments take place directly with the provider. No booking commission.
 
-## Kernpagina's
+- [Homepage](https://www.vierdaagselogeren.nl/)
+- [Find accommodation](https://www.vierdaagselogeren.nl/verblijf-zoeken)
+- [Offer accommodation](https://www.vierdaagselogeren.nl/verblijf-aanbieden)
+- [Campsites](https://www.vierdaagselogeren.nl/campings)
+- [Hotels and B&Bs](https://www.vierdaagselogeren.nl/hotels-bb)
+- [Private accommodation](https://www.vierdaagselogeren.nl/particuliere-verhuur)
+- [Areas around Nijmegen](https://www.vierdaagselogeren.nl/gebied)
+- [FAQ](https://www.vierdaagselogeren.nl/faq)
+- [When to book](https://www.vierdaagselogeren.nl/gids/wanneer-boeken)
+- [About and independence](https://www.vierdaagselogeren.nl/over-ons)
+- [Privacy](https://www.vierdaagselogeren.nl/privacy)
 
-- [Homepage](https://vierdaagselogeren.nl/): keuzehulp naar een camping-shortlist
-- [Campings](https://vierdaagselogeren.nl/campings): vergelijking en filters
-- [Vergelijken](https://vierdaagselogeren.nl/vergelijk): maximaal drie terreinen naast elkaar
-- [Particuliere verhuur](https://vierdaagselogeren.nl/particuliere-verhuur): naslag, geen kerncategorie
-- [Hotels & B&B](https://vierdaagselogeren.nl/hotels-bb): naslag, geen kerncategorie
-- [Wanneer boeken](https://vierdaagselogeren.nl/gids/wanneer-boeken): planningsgids
-- [Internationale lopers](https://vierdaagselogeren.nl/gids/internationale-lopers): gids voor buitenlandse bezoekers
-- [FAQ](https://vierdaagselogeren.nl/faq): veelgestelde vragen
-- [Over ons](https://vierdaagselogeren.nl/over-ons): onafhankelijkheidsverklaring
-- [Gebieden](https://vierdaagselogeren.nl/gebied): plaatsen rond Nijmegen met reistijden
-- [Privacy](https://vierdaagselogeren.nl/privacy): privacyverklaring
-- [Contact](https://vierdaagselogeren.nl/contact): contactformulier
-
-## Talen
-
-Beschikbaar in het Nederlands (default, geen prefix), Engels (/en/) en Duits (/de/).
+Languages: Dutch, English (/en/), German (/de/). Current availability and prices must be confirmed with providers.

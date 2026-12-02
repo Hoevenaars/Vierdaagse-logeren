@@ -13,7 +13,7 @@ const links = { campingPath: '/en/campings', hotelsPath: '/en/hotels-bb' };
 ---
 
 <ContentPage title={v(data.paginaTitel)} description={v(data.seoBeschrijving)} locale={locale} h1={v(data.titel)}>
-  <p class="callout callout--tip">Looking for a Four Days Marches campsite? <a href="/en/campings">Open the campsite comparer</a>.</p>
+  
   <p>{v(data.intro)}</p>
 
   <h2>{v(data.verwachtTitel)}</h2>
@@ -44,7 +44,7 @@ const links = { campingPath: '/en/campings', hotelsPath: '/en/hotels-bb' };
   ) : (
     <>
       <h2>{v(data.leegTitel)}</h2>
-      <p class="callout callout--open" set:html={linkify(v(data.leegTekst), links)} />
+      <p class="callout callout--tip" set:html={linkify(v(data.leegTekst), links)} />
     </>
   )}
 

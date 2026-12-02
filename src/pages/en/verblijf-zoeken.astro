@@ -1,0 +1,8 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import PlatformSignup from '../../components/PlatformSignup.astro';
+import { platformCopy } from '../../lib/platform-copy';
+const locale='en' as const;
+const c=platformCopy[locale];
+---
+<BaseLayout locale={locale} title={c.search+' | Vierdaagse Logeren 2027'} description={c.walkerIntro}><PlatformSignup locale={locale} kind="walker" /></BaseLayout>

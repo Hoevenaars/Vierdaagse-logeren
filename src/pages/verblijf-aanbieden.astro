@@ -1,0 +1,8 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import PlatformSignup from '../components/PlatformSignup.astro';
+import { platformCopy } from '../lib/platform-copy';
+const locale='nl' as const;
+const c=platformCopy[locale];
+---
+<BaseLayout locale={locale} title={c.offer+' | Vierdaagse Logeren 2027'} description={c.providerIntro}><PlatformSignup locale={locale} kind="provider" /></BaseLayout>

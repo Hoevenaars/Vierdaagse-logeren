@@ -1,4 +1,4 @@
-import { getProviderCities, getPublishedProviders } from './providers.ts';
+import { getAllProviders } from './providers.ts';
 import { SEO_FILTERS, type SeoFilter } from './search.ts';
 
 export type CampingPathKind =
@@ -7,11 +7,13 @@ export type CampingPathKind =
   | { kind: 'filter'; filter: SeoFilter };
 
 export function campingStaticPaths(): Array<{ params: { path: string }; props: CampingPathKind }> {
-  const providerPaths = getPublishedProviders().map((provider) => ({
+  const all = getAllProviders();
+  const providerPaths = all.map((provider) => ({
     params: { path: provider.slug },
     props: { kind: 'provider' as const, slug: provider.slug },
   }));
-  const cityPaths = getProviderCities().map((city) => ({
+  const cities = [...new Map(all.map(p => [p.citySlug, { slug:p.citySlug, name:p.city }])).values()];
+  const cityPaths = cities.map((city) => ({
     params: { path: city.slug },
     props: { kind: 'city' as const, citySlug: city.slug, cityName: city.name },
   }));
