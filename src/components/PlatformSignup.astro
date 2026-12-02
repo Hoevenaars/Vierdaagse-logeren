@@ -35,6 +35,9 @@ const values=['other','camping','camper','hotel','bb','private','group'];
 <script>
 document.querySelectorAll<HTMLFormElement>('form[data-platform-signup]').forEach(form=>{
 const button=form.querySelector('button')!,status=form.querySelector('[role=status]')!;
+const stayType=new URLSearchParams(location.search).get('type');
+const select=form.querySelector<HTMLSelectElement>('select[name="accommodation_type"]');
+if(stayType&&select&&Array.from(select.options).some(option=>option.value===stayType))select.value=stayType;
 form.addEventListener('submit',async e=>{e.preventDefault();if(button.disabled)return;button.disabled=true;status.textContent=form.dataset.busy||'...';try{const result=await fetch(form.action,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(Object.fromEntries(new FormData(form)))});if(!result.ok)throw Error('registration');form.reset();status.textContent=form.dataset.done||'OK';}catch{status.textContent=form.dataset.error||'Error';}finally{button.disabled=false;}});
 });
 </script>

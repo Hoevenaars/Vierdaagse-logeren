@@ -8,15 +8,16 @@ interface Props {
   description: string;
   locale: Locale;
   h1: string;
+  hideLead?: boolean;
 }
-const { title, description, locale, h1 } = Astro.props;
+const { title, description, locale, h1, hideLead = false } = Astro.props;
 ---
 
 <BaseLayout title={title} description={description} locale={locale}>
   <article class="content-page">
     <h1>{h1}</h1>
     <slot />
-    {!/\/(?:privacy|contact|over-ons|blarenzorg)\/?$/.test(Astro.url.pathname) && <AlertCapture locale={locale}/>}
+    {!hideLead && !/\/(?:privacy|contact|over-ons|blarenzorg)\/?$/.test(Astro.url.pathname) && <AlertCapture locale={locale}/>}
   </article>
 </BaseLayout>
 

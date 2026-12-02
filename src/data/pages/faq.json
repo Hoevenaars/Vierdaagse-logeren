@@ -98,6 +98,54 @@
         "en": "No. Registration is free. We receive no booking commission and do not process reservations or payments.",
         "de": "Nein. Die Anmeldung ist kostenlos. Wir erhalten keine Buchungsprovision und bearbeiten keine Reservierungen oder Zahlungen."
       }
+    },
+    {
+      "vraag": {
+        "nl": "Wanneer is de Nijmeegse Vierdaagse in 2027?",
+        "en": "When are the Nijmegen Four Days Marches in 2027?",
+        "de": "Wann findet die Vierdaagse Nijmegen 2027 statt?"
+      },
+      "antwoord": {
+        "nl": "De wandeldagen zijn 20 tot en met 23 juli 2027. Burgerdeelnemers melden zich op 18 of 19 juli bij de Wedren. Bron: [4Daagse](https://www.4daagse.nl/de-4daagseweek/aanmelden/) en [gemeente Nijmegen](https://www.nijmegen.nl/vierdaagse/4daagse-en-vierdaagsefeesten/).",
+        "en": "The walking days are 20–23 July 2027. Civilian participants register at the Wedren on 18 or 19 July. Sources: [4Daagse](https://www.4daagse.nl/de-4daagseweek/aanmelden/) and [Nijmegen municipality](https://www.nijmegen.nl/vierdaagse/4daagse-en-vierdaagsefeesten/).",
+        "de": "Die Wandertage finden vom 20. bis 23. Juli 2027 statt. Zivile Teilnehmer melden sich am 18. oder 19. Juli an der Wedren an. Quellen: [4Daagse](https://www.4daagse.nl/de-4daagseweek/aanmelden/) und [Gemeinde Nijmegen](https://www.nijmegen.nl/vierdaagse/4daagse-en-vierdaagsefeesten/)."
+      }
+    },
+    {
+      "vraag": {
+        "nl": "Moet ik betalen om een aanvraag te doen?",
+        "en": "Do I have to pay to register a request?",
+        "de": "Muss ich für eine Anfrage bezahlen?"
+      },
+      "antwoord": {
+        "nl": "Nee. Een aanvraag is gratis en vrijblijvend. Je betaalt eventuele verblijfskosten rechtstreeks aan de aanbieder nadat jullie afspraken hebben gemaakt. Een aanvraag is geen reservering.",
+        "en": "No. Registration is free and non-binding. Any accommodation costs are paid directly to the provider after you agree on the stay. A request is not a reservation.",
+        "de": "Nein. Die Anfrage ist kostenlos und unverbindlich. Unterkunftskosten zahlst du nach Vereinbarung direkt an den Anbieter. Eine Anfrage ist keine Reservierung."
+      }
+    },
+    {
+      "vraag": {
+        "nl": "Kan ik mijn logeerkamer of huis aanbieden?",
+        "en": "Can I offer my spare room or house?",
+        "de": "Kann ich mein Gästezimmer oder Haus anbieten?"
+      },
+      "antwoord": {
+        "nl": "Ja. Meld je aan als particuliere aanbieder of gastgezin. Je bepaalt zelf capaciteit, beschikbare nachten, vergoeding en voorzieningen. Controleer vooraf de regels in je gemeente.",
+        "en": "Yes. Register as a private host or host family. You decide capacity, available nights, price and facilities. Check municipal rules beforehand.",
+        "de": "Ja. Melde dich als privater Gastgeber oder Gastfamilie an. Du bestimmst Kapazität, Nächte, Preis und Ausstattung. Prüfe vorher die kommunalen Regeln."
+      }
+    },
+    {
+      "vraag": {
+        "nl": "Kan ik ook een aanvraag doen als groep?",
+        "en": "Can I submit a request as a group?",
+        "de": "Kann ich als Gruppe eine Anfrage stellen?"
+      },
+      "antwoord": {
+        "nl": "Ja. Geef in één aanvraag aan met hoeveel personen je komt en wat voor verblijf je zoekt. We kunnen geen beschikbaarheid garanderen.",
+        "en": "Yes. Include the number of people and preferred accommodation type in one request. Availability cannot be guaranteed.",
+        "de": "Ja. Gib Personenzahl und gewünschte Unterkunft in einer Anfrage an. Verfügbarkeit kann nicht garantiert werden."
+      }
     }
   ],
   "vertaalstatus": {
