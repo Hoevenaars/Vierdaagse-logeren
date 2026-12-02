@@ -1,0 +1,46 @@
+import { z } from 'zod';
+export const config = { runtime: 'edge' };
+const optional = (n: number) => z.string().trim().max(n).optional().transform(x => x || null);
+const schema = z.object({
+  kind: z.enum(['walker','provider']),
+  locale: z.enum(['nl','en','de']).default('nl'),
+  name: z.string().trim().min(1).max(120),
+  email: z.string().trim().email().max(254).transform(x => x.toLowerCase()),
+  accommodation_type: z.enum(['camping','camper','hotel','bb','private','group','other']),
+  party_size: z.preprocess(x => x === '' || x == null ? null : Number(x), z.number().int().min(1).max(500).nullable()),
+  town: optional(120),
+  message: optional(2000),
+  privacy: z.literal('1'),
+  website_hp: z.string().max(200).optional()
+}).refine(x => x.kind === 'walker' ? x.party_size !== null : !!x.town);
+const json = (body: object, status = 200) => new Response(JSON.stringify(body), {status, headers: {'Content-Type':'application/json','Cache-Control':'no-store'}});
+export default async function handler(req: Request): Promise<Response> {
+  if(req.method !== 'POST') return json({error:'Method not allowed'},405);
+  const origin=req.headers.get('origin');
+  if(origin && origin !== new URL(req.url).origin) return json({error:'Invalid origin'},403);
+  try {
+    if(Number(req.headers.get('content-length')||0)>10000)return json({error:'Request too large'},413);
+    const raw=await req.text();
+    if(new TextEncoder().encode(raw).length>10000)return json({error:'Request too large'},413);
+    const body=req.headers.get('content-type')?.includes('application/json') ? JSON.parse(raw) : Object.fromEntries(new URLSearchParams(raw));
+    if(body?.website_hp)return json({success:true});
+    const parsed=schema.safeParse(body);
+    if(!parsed.success)return json({error:'Invalid registration'},400);
+    const {privacy,website_hp,...data}=parsed.data;
+    const url=process.env.VIERDAAGSE_DB_URL, key=process.env.VIERDAAGSE_DB_PUBLISHABLE_KEY, write=process.env.VIERDAAGSE_DB_WRITE_KEY;
+    if(!url||!key||!write)return json({error:'Registration unavailable'},503);
+    const row={...data,consented_at:new Date().toISOString()};
+    const stored=await fetch(url.replace(/\/$/,'')+'/rest/v1/vierdaagse_aanmeldingen',{
+      method:'POST',headers:{apikey:key,...(key.startsWith('eyJ')?{Authorization:'Bearer '+key}:{}),'x-vierdaagse-write-key':write,'Content-Type':'application/json',Prefer:'return=minimal'},body:JSON.stringify(row)
+    });
+    if(!stored.ok){console.error('Registration storage failed',stored.status);return json({error:'Registration unavailable'},503);}
+    const resend=process.env.RESEND_API_KEY,owner=process.env.OWNER_EMAIL;
+    if(resend&&owner){
+      try{
+        const mail=await fetch('https://api.resend.com/emails',{method:'POST',headers:{Authorization:'Bearer '+resend,'Content-Type':'application/json'},body:JSON.stringify({from:'Vierdaagse Logeren <contact@vierdaagselogeren.nl>',to:[owner],reply_to:data.email,subject:data.kind==='walker'?'Nieuwe verblijfaanvraag':'Nieuw accommodatieaanbod',text:Object.entries(row).map(([k,v])=>k+': '+(v??'')).join('\n')})});
+        if(!mail.ok)console.error('Registration notification failed',mail.status);
+      }catch{console.error('Registration notification failed');}
+    }
+    return json({success:true});
+  }catch{return json({error:'Registration unavailable'},503);}
+}
