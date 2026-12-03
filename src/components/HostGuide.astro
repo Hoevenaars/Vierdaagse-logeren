@@ -1,4 +1,5 @@
 ---
+import AuthorityContent from './AuthorityContent.astro';
 import ContentPage from '../layouts/ContentPage.astro';
 import {getLocalizedPath} from '../i18n/utils';
 import type {Locale} from '../i18n/ui';
@@ -14,5 +15,6 @@ de:{title:'Gastfamilie werden während der Vierdaagse 2027',intro:'Hast du ein G
 <p>{c.intro}</p><p><a class="action" href={getLocalizedPath('/verblijf-aanbieden',locale)+'?type=private'}>{c.cta} →</a></p>
 <h2>{c.heading}</h2><ul>{c.items.map(x=><li>{x}</li>)}</ul><p>{c.why}</p>
 <p><a href={getLocalizedPath('/particuliere-verhuur',locale)}>{c.other}</a></p>
+<AuthorityContent page="host" locale={locale}/>
 </ContentPage>
 <style>.action{display:inline-block;background:var(--color-primary);color:var(--color-text-light)!important;padding:.8rem 1rem;border-radius:var(--radius-base);text-decoration:none}</style>

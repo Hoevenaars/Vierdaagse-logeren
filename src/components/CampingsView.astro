@@ -4,6 +4,7 @@ import type { Provider } from '../../packages/database/src/index.ts';
 import type { SearchQuery } from '../lib/search';
 import { getPublishedProviders } from '../lib/providers';
 import { getLocalizedPath } from '../i18n/utils';
+import AuthorityContent from './AuthorityContent.astro';
 import VerifiedStaySources from './VerifiedStaySources.astro';
 import AlertCapture from './AlertCapture.astro';
 import AanmeldFormulier from './AanmeldFormulier.astro';
@@ -21,6 +22,7 @@ de:{intro:'Camping während der Vierdaagse Nijmegen? Ob Zelt, Wohnwagen, Wohnmob
 {providers.length? <div class="list">{providers.map(p=><article><h2>{p.name}</h2><p>{p.city}</p><a href={getLocalizedPath('/campings/'+p.slug,locale)}>{c.details} →</a></article>)}</div> : <p>{c.empty}</p>}
 {getLocalizedPath('/campings',locale).replace(/\/$/,'')===Astro.url.pathname.replace(/\/$/,'') && <VerifiedStaySources locale={locale} category="camping"/>}
 <h2>{c.check}</h2><ul>{c.tips.map(t=><li>{t}</li>)}</ul>
+{getLocalizedPath('/campings',locale).replace(/\/$/,'')===Astro.url.pathname.replace(/\/$/,'') && <AuthorityContent locale={locale} page="camping"/>}
 <h2>{c.more}</h2><p><a href={getLocalizedPath('/hotels-bb',locale)}>{c.hotels}</a> · <a href={getLocalizedPath('/particuliere-verhuur',locale)}>{c.priv}</a> · <a href={getLocalizedPath('/gebied',locale)}>{c.areas}</a></p>
 <AanmeldFormulier locale={locale} categorie="camping" typeOpties={[]} titel="" introtekst=""/>
 </section>
