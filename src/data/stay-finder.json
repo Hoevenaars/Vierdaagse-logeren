@@ -1,0 +1,605 @@
+{
+  "nl": {
+    "eyebrow": "NIJMEGEN · 20–23 JULI 2027",
+    "heading": "Jij loopt de Vierdaagse. Wij helpen je zoeken.",
+    "intro": "Na een lange wandeldag wil je maar één ding: een fijne plek om thuis te komen. Ontdek waar je het beste kunt beginnen met zoeken.",
+    "benefits": [
+      "Direct jouw gratis zoekplan",
+      "Geen account of e-mailadres nodig",
+      "Vrijblijvend hulp bij je zoektocht"
+    ],
+    "finderTitle": "Waar slaap jij straks?",
+    "finderIntro": "Kies wat bij jou past. Je krijgt direct praktische tips voor je verblijf.",
+    "label": "Kies je verblijfstype",
+    "open": "Ik sta overal voor open",
+    "openDesc": "Ontdek welke opties bij je passen",
+    "back": "Andere keuze",
+    "resultLabel": "Jouw zoekplan",
+    "planNote": "Dit is keuzehulp, geen overzicht van vrije plaatsen.",
+    "helpTitle": "Wil je dat we met je meezoeken?",
+    "helpText": "Laat alleen je gegevens achter als je wilt dat we passend aanbod voor je bekijken. Je bepaalt zelf of je daarna contact met een aanbieder wilt.",
+    "helpCta": "Ja, zoek met mij mee",
+    "readMore": "Bekijk de gids",
+    "resultClose": "Terug naar je zoekplan",
+    "fallback": "Bekijk alle verblijfsmogelijkheden",
+    "noScript": "Je kunt ook rechtstreeks de verblijfsgidsen lezen of een zoekvraag indienen.",
+    "stayDates": "Tip: 18–24 juli 2027 is een voorbeeld van zes nachten, inclusief aanmelden en de vier wandeldagen.",
+    "dateLink": "Plan je overnachtingen",
+    "options": {
+      "camping": {
+        "title": "Tent of caravan",
+        "subtitle": "Buiten slapen",
+        "result": "Een camping die bij jouw wandelweek past",
+        "tips": [
+          [
+            "Waar zoeken?",
+            "Begin in de regio Nijmegen, Groesbeek en Heumen. Vergelijk ook tijdelijke evenementencampings."
+          ],
+          [
+            "Wat regelen?",
+            "Vraag naar een vlakke plek, stroom, douches en stille uren."
+          ],
+          [
+            "Hoe naar de start?",
+            "Controleer de hele fiets- of busroute vanaf de ingang, ook voor je terugweg."
+          ]
+        ],
+        "links": [
+          "/campings",
+          "/gebied/groesbeek"
+        ]
+      },
+      "camper": {
+        "title": "Camper",
+        "subtitle": "Je eigen plekje",
+        "result": "Een praktische camperplaats vinden",
+        "tips": [
+          [
+            "Waar zoeken?",
+            "Bekijk campings en camperplaatsen buiten het centrum met een haalbare route naar de Wedren."
+          ],
+          [
+            "Wat regelen?",
+            "Controleer maximale voertuiglengte, ondergrond, stroom, water en afvalwater."
+          ],
+          [
+            "Hoe naar de start?",
+            "Laat de camper waar mogelijk staan en plan je dagelijkse fiets- of OV-reis."
+          ]
+        ],
+        "links": [
+          "/campings",
+          "/gids/bereikbaarheid"
+        ]
+      },
+      "hotel": {
+        "title": "Hotel",
+        "subtitle": "Comfort en gemak",
+        "result": "Een hotel dat bij je starttijd past",
+        "tips": [
+          [
+            "Waar zoeken?",
+            "Kijk naar het exacte adres in Nijmegen en naar plaatsen zoals Elst of Wijchen met een te controleren treinverbinding."
+          ],
+          [
+            "Wat regelen?",
+            "Vraag naar een rustige kamer, vroeg ontbijt, bagage en de totale prijs."
+          ],
+          [
+            "Hoe naar de start?",
+            "Reken de hele reis naar de Wedren uit, niet alleen de tijd in de trein."
+          ]
+        ],
+        "links": [
+          "/hotels-bb",
+          "/gebied"
+        ]
+      },
+      "bb": {
+        "title": "B&B",
+        "subtitle": "Kleinschalig en vertrouwd",
+        "result": "Een B&B waar je goed kunt herstellen",
+        "tips": [
+          [
+            "Waar zoeken?",
+            "Onderzoek Nijmegen, Beek en Berg en Dal. Bekijk ook andere dorpen in de omgeving."
+          ],
+          [
+            "Wat regelen?",
+            "Spreek af of je zelfstandig vroeg kunt vertrekken, ontbijt kunt meenemen en kleding kunt drogen."
+          ],
+          [
+            "Hoe naar de start?",
+            "Let in de heuvelregio op de hoogteverschillen en je terugrit na de finish."
+          ]
+        ],
+        "links": [
+          "/hotels-bb",
+          "/gebied/berg-en-dal"
+        ]
+      },
+      "private": {
+        "title": "Bij iemand thuis",
+        "subtitle": "Een kamer bij een gastgezin",
+        "result": "Een gastgezin dat bij je past",
+        "tips": [
+          [
+            "Waar zoeken?",
+            "Zoek niet alleen in Nijmegen zelf. Lent, Malden en andere omliggende plaatsen zijn ook zoekrichtingen."
+          ],
+          [
+            "Wat regelen?",
+            "Vraag naar een eigen bed, sanitair, sleutel, ontbijt, huisregels en totale vergoeding."
+          ],
+          [
+            "Hoe naar de start?",
+            "Controleer de route vanuit het exacte huis en maak afspraken over vroeg vertrekken."
+          ]
+        ],
+        "links": [
+          "/particuliere-verhuur",
+          "/gebied"
+        ]
+      },
+      "group": {
+        "title": "Samen met een groep",
+        "subtitle": "Gezellig met elkaar",
+        "result": "Een verblijf voor je hele wandelgroep",
+        "tips": [
+          [
+            "Waar zoeken?",
+            "Bekijk groepshuizen, vakantiehuizen, tijdelijke slaaplocaties en aangrenzende kampeerplekken."
+          ],
+          [
+            "Wat regelen?",
+            "Tel aparte bedden en douches, vraag de totale groepsprijs en afspraken bij wijzigingen."
+          ],
+          [
+            "Hoe naar de start?",
+            "Zorg dat deelnemers met verschillende starttijden zelfstandig kunnen reizen."
+          ]
+        ],
+        "links": [
+          "/groepsverblijf",
+          "/gids/kosten"
+        ]
+      },
+      "other": {
+        "title": "Ik sta overal voor open",
+        "subtitle": "",
+        "result": "Meer mogelijkheden zonder je vast te leggen",
+        "tips": [
+          [
+            "Waar zoeken?",
+            "Vergelijk campings, kamers en groepsverblijven. Neem ook plaatsen buiten Nijmegen mee."
+          ],
+          [
+            "Wat regelen?",
+            "Bepaal welke voorzieningen je echt nodig hebt en je maximale totaalbudget."
+          ],
+          [
+            "Hoe naar de start?",
+            "Kies op de volledige vroege reis naar de Wedren en je terugweg."
+          ]
+        ],
+        "links": [
+          "/gebied",
+          "/gids/kosten"
+        ]
+      }
+    },
+    "linkLabels": {
+      "/campings": "Campings en camperplaatsen",
+      "/gebied/groesbeek": "Overnachten in Groesbeek",
+      "/gids/bereikbaarheid": "Vervoer naar de start",
+      "/hotels-bb": "Hotels en B&B's",
+      "/gebied": "Alle plaatsen rond Nijmegen",
+      "/gebied/berg-en-dal": "Overnachten in Berg en Dal",
+      "/particuliere-verhuur": "Logeren bij particulieren",
+      "/groepsverblijf": "Groepsverblijven",
+      "/gids/kosten": "Kosten vergelijken"
+    }
+  },
+  "en": {
+    "eyebrow": "NIJMEGEN · 20–23 JULY 2027",
+    "heading": "You walk the Four Days Marches. We'll help you look for a stay.",
+    "intro": "After a long walking day, you want a comfortable place to return to. Discover where to begin your accommodation search.",
+    "benefits": [
+      "Get your free search plan",
+      "No account or email needed",
+      "Optional help finding a stay"
+    ],
+    "finderTitle": "Where will you sleep?",
+    "finderIntro": "Choose what suits you. Get practical tips for your stay straight away.",
+    "label": "Choose your accommodation type",
+    "open": "I'm open to anything",
+    "openDesc": "Explore your options",
+    "back": "Choose again",
+    "resultLabel": "Your search plan",
+    "planNote": "This is guidance, not a list of available places.",
+    "helpTitle": "Would you like us to help you look?",
+    "helpText": "Leave your details only if you'd like us to review suitable options. You decide whether to connect with a provider afterwards.",
+    "helpCta": "Yes, help me find a stay",
+    "readMore": "Read the guide",
+    "resultClose": "Back to your search plan",
+    "fallback": "Explore accommodation options",
+    "noScript": "You can also read the guides or submit a request directly.",
+    "stayDates": "Tip: 18–24 July 2027 is an example of six nights, including sign-in and the four walking days.",
+    "dateLink": "Plan your nights",
+    "options": {
+      "camping": {
+        "title": "Tent or caravan",
+        "subtitle": "Sleep outdoors",
+        "result": "A campsite that fits your walking week",
+        "tips": [
+          [
+            "Where to look?",
+            "Explore Nijmegen, Groesbeek and Heumen, including temporary event campsites."
+          ],
+          [
+            "What to arrange?",
+            "Ask about level pitches, power, showers and quiet hours."
+          ],
+          [
+            "Getting to the start?",
+            "Check the full cycling or bus route from the entrance and back."
+          ]
+        ],
+        "links": [
+          "/campings",
+          "/gebied/groesbeek"
+        ]
+      },
+      "camper": {
+        "title": "Motorhome",
+        "subtitle": "Your own place",
+        "result": "Find a practical motorhome pitch",
+        "tips": [
+          [
+            "Where to look?",
+            "Explore sites outside the centre with a feasible route to the Wedren."
+          ],
+          [
+            "What to arrange?",
+            "Check vehicle length, ground, power, water and waste-water facilities."
+          ],
+          [
+            "Getting to the start?",
+            "Keep your vehicle parked where possible and plan cycling or public transport."
+          ]
+        ],
+        "links": [
+          "/campings",
+          "/gids/bereikbaarheid"
+        ]
+      },
+      "hotel": {
+        "title": "Hotel",
+        "subtitle": "Comfort and convenience",
+        "result": "A hotel that fits your start time",
+        "tips": [
+          [
+            "Where to look?",
+            "Compare exact Nijmegen addresses and rail towns such as Elst or Wijchen."
+          ],
+          [
+            "What to arrange?",
+            "Ask about a quiet room, early breakfast, luggage and total cost."
+          ],
+          [
+            "Getting to the start?",
+            "Calculate the complete journey to the Wedren, not just train time."
+          ]
+        ],
+        "links": [
+          "/hotels-bb",
+          "/gebied"
+        ]
+      },
+      "bb": {
+        "title": "B&B",
+        "subtitle": "A small and friendly stay",
+        "result": "A B&B where you can recover",
+        "tips": [
+          [
+            "Where to look?",
+            "Explore Nijmegen, Beek, Berg en Dal and other nearby villages."
+          ],
+          [
+            "What to arrange?",
+            "Ask about early independent access, takeaway breakfast and drying clothes."
+          ],
+          [
+            "Getting to the start?",
+            "Consider hills and your return journey after finishing."
+          ]
+        ],
+        "links": [
+          "/hotels-bb",
+          "/gebied/berg-en-dal"
+        ]
+      },
+      "private": {
+        "title": "Stay with a local",
+        "subtitle": "A room in a private home",
+        "result": "A host family that suits you",
+        "tips": [
+          [
+            "Where to look?",
+            "Consider Lent, Malden and other nearby towns as well as Nijmegen."
+          ],
+          [
+            "What to arrange?",
+            "Confirm beds, bathroom, keys, breakfast, house rules and the total price."
+          ],
+          [
+            "Getting to the start?",
+            "Check the route from the exact house and agree early departures."
+          ]
+        ],
+        "links": [
+          "/particuliere-verhuur",
+          "/gebied"
+        ]
+      },
+      "group": {
+        "title": "Stay together",
+        "subtitle": "With your walking group",
+        "result": "Accommodation for your whole group",
+        "tips": [
+          [
+            "Where to look?",
+            "Compare group houses, holiday homes, temporary venues and adjacent pitches."
+          ],
+          [
+            "What to arrange?",
+            "Count separate beds and showers, ask about total price and changes."
+          ],
+          [
+            "Getting to the start?",
+            "Make sure people with different start times can travel independently."
+          ]
+        ],
+        "links": [
+          "/groepsverblijf",
+          "/gids/kosten"
+        ]
+      },
+      "other": {
+        "title": "I'm open to anything",
+        "subtitle": "",
+        "result": "More options without committing",
+        "tips": [
+          [
+            "Where to look?",
+            "Compare campsites, rooms and group stays, including towns outside Nijmegen."
+          ],
+          [
+            "What to arrange?",
+            "Decide essential facilities and your maximum total budget."
+          ],
+          [
+            "Getting to the start?",
+            "Choose based on your entire early journey to the Wedren and back."
+          ]
+        ],
+        "links": [
+          "/gebied",
+          "/gids/kosten"
+        ]
+      }
+    },
+    "linkLabels": {
+      "/campings": "Campsites and motorhome pitches",
+      "/gebied/groesbeek": "Stay in Groesbeek",
+      "/gids/bereikbaarheid": "Transport to the start",
+      "/hotels-bb": "Hotels and B&Bs",
+      "/gebied": "Areas near Nijmegen",
+      "/gebied/berg-en-dal": "Stay in Berg en Dal",
+      "/particuliere-verhuur": "Private accommodation",
+      "/groepsverblijf": "Group stays",
+      "/gids/kosten": "Compare costs"
+    }
+  },
+  "de": {
+    "eyebrow": "NIJMEGEN · 20.–23. JULI 2027",
+    "heading": "Du wanderst. Wir helfen bei der Unterkunftssuche.",
+    "intro": "Nach einem langen Wandertag möchtest du an einem schönen Ort ankommen. Entdecke, wo du mit deiner Unterkunftssuche beginnen kannst.",
+    "benefits": [
+      "Direkt dein kostenloser Suchplan",
+      "Kein Konto und keine E-Mail nötig",
+      "Unverbindliche Hilfe bei der Suche"
+    ],
+    "finderTitle": "Wo möchtest du schlafen?",
+    "finderIntro": "Wähle, was zu dir passt. Du erhältst sofort praktische Tipps.",
+    "label": "Wähle deine Unterkunftsart",
+    "open": "Ich bin für alles offen",
+    "openDesc": "Entdecke deine Möglichkeiten",
+    "back": "Neu wählen",
+    "resultLabel": "Dein Suchplan",
+    "planNote": "Dies ist eine Entscheidungshilfe, keine Liste freier Plätze.",
+    "helpTitle": "Sollen wir bei der Suche helfen?",
+    "helpText": "Hinterlasse deine Daten nur, wenn wir passende Angebote prüfen sollen. Du entscheidest selbst, ob du anschließend Kontakt zum Anbieter möchtest.",
+    "helpCta": "Ja, helft mir bei der Suche",
+    "readMore": "Ratgeber lesen",
+    "resultClose": "Zurück zum Suchplan",
+    "fallback": "Unterkunftsmöglichkeiten entdecken",
+    "noScript": "Du kannst auch direkt die Ratgeber lesen oder eine Anfrage stellen.",
+    "stayDates": "Tipp: 18.–24. Juli 2027 sind beispielsweise sechs Nächte einschließlich Anmeldung und vier Wandertagen.",
+    "dateLink": "Nächte planen",
+    "options": {
+      "camping": {
+        "title": "Zelt oder Wohnwagen",
+        "subtitle": "Draußen übernachten",
+        "result": "Ein Campingplatz für deine Wanderwoche",
+        "tips": [
+          [
+            "Wo suchen?",
+            "Prüfe Nijmegen, Groesbeek und Heumen, auch temporäre Veranstaltungsplätze."
+          ],
+          [
+            "Was klären?",
+            "Frage nach ebenem Platz, Strom, Duschen und Nachtruhe."
+          ],
+          [
+            "Wie zum Start?",
+            "Prüfe den gesamten Rad- oder Busweg vom Eingang und zurück."
+          ]
+        ],
+        "links": [
+          "/campings",
+          "/gebied/groesbeek"
+        ]
+      },
+      "camper": {
+        "title": "Wohnmobil",
+        "subtitle": "Dein eigener Stellplatz",
+        "result": "Einen praktischen Wohnmobilstellplatz finden",
+        "tips": [
+          [
+            "Wo suchen?",
+            "Prüfe Plätze außerhalb des Zentrums mit praktikablem Weg zur Wedren."
+          ],
+          [
+            "Was klären?",
+            "Prüfe Fahrzeuglänge, Untergrund, Strom, Wasser und Abwasser."
+          ],
+          [
+            "Wie zum Start?",
+            "Lass das Fahrzeug möglichst stehen und plane Fahrrad oder ÖPNV."
+          ]
+        ],
+        "links": [
+          "/campings",
+          "/gids/bereikbaarheid"
+        ]
+      },
+      "hotel": {
+        "title": "Hotel",
+        "subtitle": "Komfort und Einfachheit",
+        "result": "Ein Hotel passend zu deiner Startzeit",
+        "tips": [
+          [
+            "Wo suchen?",
+            "Vergleiche Adressen in Nijmegen und Bahnorte wie Elst oder Wijchen."
+          ],
+          [
+            "Was klären?",
+            "Frage nach ruhigem Zimmer, frühem Frühstück, Gepäck und Gesamtpreis."
+          ],
+          [
+            "Wie zum Start?",
+            "Berechne den ganzen Weg zur Wedren, nicht nur die Zugfahrt."
+          ]
+        ],
+        "links": [
+          "/hotels-bb",
+          "/gebied"
+        ]
+      },
+      "bb": {
+        "title": "B&B",
+        "subtitle": "Klein und persönlich",
+        "result": "Ein B&B zur Erholung",
+        "tips": [
+          [
+            "Wo suchen?",
+            "Prüfe Nijmegen, Beek, Berg en Dal und weitere Orte."
+          ],
+          [
+            "Was klären?",
+            "Frage nach frühem Zugang, Frühstück zum Mitnehmen und Trocknen der Kleidung."
+          ],
+          [
+            "Wie zum Start?",
+            "Beachte Höhenunterschiede und Rückweg nach dem Ziel."
+          ]
+        ],
+        "links": [
+          "/hotels-bb",
+          "/gebied/berg-en-dal"
+        ]
+      },
+      "private": {
+        "title": "Bei Einheimischen",
+        "subtitle": "Zimmer bei Privatpersonen",
+        "result": "Eine passende Gastfamilie finden",
+        "tips": [
+          [
+            "Wo suchen?",
+            "Prüfe neben Nijmegen auch Lent, Malden und andere Orte."
+          ],
+          [
+            "Was klären?",
+            "Bestätige Bett, Bad, Schlüssel, Frühstück, Hausregeln und Gesamtpreis."
+          ],
+          [
+            "Wie zum Start?",
+            "Prüfe den Weg ab der genauen Adresse und vereinbare frühes Verlassen."
+          ]
+        ],
+        "links": [
+          "/particuliere-verhuur",
+          "/gebied"
+        ]
+      },
+      "group": {
+        "title": "Mit einer Gruppe",
+        "subtitle": "Gemeinsam übernachten",
+        "result": "Unterkunft für die ganze Wandergruppe",
+        "tips": [
+          [
+            "Wo suchen?",
+            "Vergleiche Gruppenhäuser, Ferienhäuser, temporäre Unterkünfte und benachbarte Stellplätze."
+          ],
+          [
+            "Was klären?",
+            "Zähle Einzelbetten und Duschen; kläre Gesamtpreis und Änderungen."
+          ],
+          [
+            "Wie zum Start?",
+            "Ermögliche selbstständige Anreise bei unterschiedlichen Startzeiten."
+          ]
+        ],
+        "links": [
+          "/groepsverblijf",
+          "/gids/kosten"
+        ]
+      },
+      "other": {
+        "title": "Ich bin für alles offen",
+        "subtitle": "",
+        "result": "Mehr Möglichkeiten ohne Festlegung",
+        "tips": [
+          [
+            "Wo suchen?",
+            "Vergleiche Camping, Zimmer und Gruppenunterkünfte auch außerhalb von Nijmegen."
+          ],
+          [
+            "Was klären?",
+            "Lege notwendige Ausstattung und dein Gesamtbudget fest."
+          ],
+          [
+            "Wie zum Start?",
+            "Wähle nach dem gesamten frühen Hin- und Rückweg zur Wedren."
+          ]
+        ],
+        "links": [
+          "/gebied",
+          "/gids/kosten"
+        ]
+      }
+    },
+    "linkLabels": {
+      "/campings": "Camping- und Wohnmobilstellplätze",
+      "/gebied/groesbeek": "Übernachten in Groesbeek",
+      "/gids/bereikbaarheid": "Verkehr zum Start",
+      "/hotels-bb": "Hotels und B&Bs",
+      "/gebied": "Orte rund um Nijmegen",
+      "/gebied/berg-en-dal": "Übernachten in Berg en Dal",
+      "/particuliere-verhuur": "Privatunterkünfte",
+      "/groepsverblijf": "Gruppenunterkünfte",
+      "/gids/kosten": "Kosten vergleichen"
+    }
+  }
+}
