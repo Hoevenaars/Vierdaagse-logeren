@@ -92,9 +92,9 @@
     },
     {
       "key": "home.intro",
-      "nl": "Vergelijk totale prijs, afstand tot de Wedren, vervoer en voorzieningen. Binnen twee minuten een shortlist van Vierdaagsecampings.",
-      "de": "Vergleiche Gesamtpreis, Distanz zur Wedren, Anreise und Ausstattung. In zwei Minuten eine Shortlist von Vierdaagse-Campings.",
-      "en": "Compare total price, distance to the Wedren, transport and facilities. A shortlist of Four Days Marches campsites in about two minutes.",
+      "nl": "Ontdek welke verblijfsmogelijkheden bij je plannen passen. We tonen geen live boekingsresultaten.",
+      "de": "Entdecke passende Unterkunftsmöglichkeiten. Wir zeigen keine Live-Buchungsergebnisse.",
+      "en": "Explore accommodation options that suit your plans. We do not show live booking results.",
       "vertaalstatus": {
         "de": "gecontroleerd",
         "en": "gecontroleerd"
@@ -162,9 +162,9 @@
     },
     {
       "key": "footer.disclosure",
-      "nl": "Vierdaagse Logeren is onafhankelijk van Stichting DE4D en de gemeente Nijmegen. Wij ontvangen geen boekingscommissie.",
-      "de": "Unabhängig von der Stichting DE4D und der Gemeinde Nijmegen. Keine Buchungsprovision.",
-      "en": "Independent of Stichting DE4D and the municipality of Nijmegen. No booking commission.",
+      "nl": "Vierdaagse Logeren is onafhankelijk van Stichting DE 4DAAGSE en de gemeente Nijmegen. Wij ontvangen geen boekingscommissie.",
+      "de": "Unabhängig von der Stichting DE 4DAAGSE und der Gemeinde Nijmegen. Keine Buchungsprovision.",
+      "en": "Independent of Stichting DE 4DAAGSE and the municipality of Nijmegen. No booking commission.",
       "vertaalstatus": {
         "de": "vastgelegd-niet-vertalen",
         "en": "vastgelegd-niet-vertalen"
@@ -212,9 +212,9 @@
     },
     {
       "key": "home.gebied.text",
-      "nl": "Vergelijk plaatsen rond Nijmegen op afstand en reistijd, van Malden tot Arnhem.",
-      "de": "Vergleiche Orte rund um Nijmegen nach Entfernung und Fahrzeit, von Malden bis Arnhem.",
-      "en": "Compare towns around Nijmegen by distance and travel time, from Malden to Arnhem.",
+      "nl": "Bekijk praktische, lokale informatie over de reis naar de Wedren.",
+      "de": "Lies praktische lokale Hinweise zur Anreise zur Wedren.",
+      "en": "Read practical local guidance on travelling to the Wedren.",
       "vertaalstatus": {
         "de": "gecontroleerd",
         "en": "gecontroleerd"

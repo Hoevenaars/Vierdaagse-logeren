@@ -27,3 +27,9 @@ test('cost and transport guides do not advertise fictitious quotes or timings',(
  for(const l of locales){assert.doesNotMatch(d.guides.kosten[l].body,/€\s*\d|Fictief rekenvoorbeeld|Fictional example|Fiktives Beispiel/);assert.doesNotMatch(d.guides.bereikbaarheid[l].body,/Rekenvoorbeeld, geen dienstregeling|Illustrative example, not a timetable|Rechenbeispiel, kein Fahrplan/);}
  assert.match(read('src/components/HomeView.astro'),/Geen live beschikbaarheid/);
 });
+
+test('retired CMS collections cannot recreate demo listings',()=>{
+ assert.ok(!existsSync(path('src/data/gebieden.json')));
+ for(const config of ['public/admin/config.yml','config.yml'])assert.doesNotMatch(read(config),/folder: "src\/data\/gebieden"|file: "src\/data\/(?:campings|hotels|locations|blarenzorg)\.json"/);
+ for(const name of ['submit-alert','submit-lead','submit-location','track'])assert.match(read('api/'+name+'.ts'),/status:410/);
+});

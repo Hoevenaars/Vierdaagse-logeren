@@ -29,7 +29,6 @@ import { readFile, writeFile, readdir } from 'node:fs/promises';
 import path from 'node:path';
 
 const ROOT = path.resolve(import.meta.dirname, '..');
-const GEBIEDEN_DIR = path.join(ROOT, 'src/data/gebieden');
 const SITE_STRINGS_FILE = path.join(ROOT, 'src/data/site-strings.json');
 
 const DEEPL_API_URL = 'https://api-free.deepl.com/v2/translate';
@@ -134,52 +133,6 @@ async function translateField(field, label) {
   return changed;
 }
 
-async function processGebieden() {
-  const files = (await readdir(GEBIEDEN_DIR)).filter((f) => f.endsWith('.json'));
-  const veldNamen = ['titel', 'seoBeschrijving', 'intro', 'afstand', 'typeVerblijf', 'praktisch'];
-
-  for (const file of files) {
-    const filePath = path.join(GEBIEDEN_DIR, file);
-    const data = JSON.parse(await readFile(filePath, 'utf-8'));
-    let anyChanged = false;
-    const rootStatus = { ...(data.vertaalstatus ?? {}) };
-
-    for (const lang of ['de', 'en']) {
-      if (rootStatus[lang] === 'gecontroleerd' || rootStatus[lang] === 'vastgelegd-niet-vertalen') {
-        continue;
-      }
-
-      let langChanged = false;
-      for (const veld of veldNamen) {
-        const field = data[veld];
-        if (!field?.nl?.trim()) continue;
-
-        const forceRefresh = rootStatus[lang] === 'leeg';
-        if (!forceRefresh && field[lang]?.trim()) continue;
-
-        const vertaling = await translate(field.nl, lang);
-        if (vertaling) {
-          field[lang] = vertaling;
-          langChanged = true;
-          anyChanged = true;
-          console.log(`  [${lang}] concept gegenereerd voor "${data.naam} — ${veld}"`);
-        }
-      }
-
-      if (langChanged || rootStatus[lang] === 'leeg') {
-        rootStatus[lang] = 'concept';
-        anyChanged = true;
-      }
-    }
-
-    if (anyChanged) {
-      data.vertaalstatus = rootStatus;
-      await writeFile(filePath, JSON.stringify(data, null, 2) + '\n', 'utf-8');
-      console.log(`Bijgewerkt: ${file}`);
-    }
-  }
-}
-
 async function processSiteStrings() {
   const data = JSON.parse(await readFile(SITE_STRINGS_FILE, 'utf-8'));
   let anyChanged = false;
@@ -201,7 +154,6 @@ async function main() {
     process.exit(1);
   }
   console.log('Vertaalconcepten genereren...');
-  await processGebieden();
   await processSiteStrings();
   console.log('Klaar.');
 }

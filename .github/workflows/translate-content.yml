@@ -8,7 +8,6 @@ on:
   push:
     branches: [main]
     paths:
-      - "src/data/gebieden/**.json"
       - "src/data/site-strings.json"
       - "scripts/translate-content.mjs"
 
@@ -47,7 +46,7 @@ jobs:
           git config user.name "vierdaagse-logeren-bot"
           git config user.email "actions@users.noreply.github.com"
           if ! git diff --quiet; then
-            git add src/data/gebieden src/data/site-strings.json
+            git add src/data/site-strings.json
             git commit -m "chore: vertaalconcepten bijwerken (DeepL) [skip ci]"
             git push
           else

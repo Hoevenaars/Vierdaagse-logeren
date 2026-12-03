@@ -1,61 +1,17 @@
 # Vierdaagse Logeren
 
-Astro-site (NL/EN/DE) die Vierdaagselopers helpt de juiste camping te vinden: totale prijs, afstand tot de Wedren, vervoer en voorzieningen.
+Astro (NL/EN/DE): gratis verblijfsgidsen, verblijfsfinder en aanmeldformulieren. Geen live voorraad, boekingen of prijsvergelijking. Aanmeldingen gaan naar de afgeschermde bestaande tabel; geen commerciële doorgifte zonder afzonderlijke toestemming.
 
-## Lokaal draaien
+## Lokaal
 
 ```sh
-npm install
+npm ci
 npm run dev
-```
-
-Dev-server: `http://localhost:4321`
-
-Achtergrondmodus (zoals in deze omgeving):
-
-```sh
-astro dev --background
-astro dev status
-astro dev logs
-astro dev stop
-```
-
-## Tests
-
-```sh
 npm test
-```
-
-Prijs- en rankingengines zijn deterministisch (`packages/pricing-engine`, `packages/ranking-engine`).
-
-## Build
-
-```sh
+npm run test:content
 npm run build
-npm run preview
 ```
 
-## Product
+Publieke accommodatieverwijzingen staan in `src/data/verified-stay-sources.json`: primaire bron, raadpleegdatum, status en expliciet onbekende beschikbaarheid. Geen seed-aanbod in productie. De 22 lokale gidsen staan in `src/data/area-guides.json`; `src/data/authority.json` bevat de verdiepende gidsen. Oude demo- en vergelijkroutes zijn verwijderd of verwijzen naar de actuele gids. Alleen het contactformulier en het aanmeldformulier zijn actief.
 
-- Keuzehulp op de homepage → `/campings`
-- Providerdetail: `/campings/[slug]`
-- Vergelijking (max. 3): `/vergelijk`
-- Data: `src/data/providers.ts` (zelfde model als `supabase/migrations`)
-- Agents nog uit: `src/lib/feature-flags.ts`
-
-## Content & CMS
-
-- Pagina-teksten: `src/data/`
-- Decap CMS: `/admin`
-- Campingvergelijking komt uit het gestandaardiseerde datamodel, niet uit Decap-listings
-
-## Environment variables
-
-Zie `.env.example`.
-
-## Documentatie
-
-- `docs/architecture.md`
-- `docs/data-model.md`
-- `docs/agent-rules.md`
-- Live site: https://vierdaagselogeren.nl
+Zie `docs/reliability-review.md` en `docs/lead-platform-mvp.md`. De oude SQL-migratie is niet het Fluweel-schema; pas deze niet toe op de gedeelde database.
