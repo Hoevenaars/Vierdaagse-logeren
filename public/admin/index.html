@@ -1,13 +1,51 @@
 <!doctype html>
-<html>
-  <head>
-    <meta charset="utf-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>Vierdaagse Logeren — Beheer</title>
-    <meta name="robots" content="noindex" />
-    <link rel="stylesheet" href="/admin/admin-custom.css" />
-  </head>
-  <body>
-    <script src="https://unpkg.com/decap-cms@3.15.1/dist/decap-cms.js"></script>
-  </body>
+<html lang="nl">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex,nofollow">
+  <meta name="referrer" content="no-referrer">
+  <title>Aanmeldingen | Vierdaagse Logeren</title>
+  <link rel="icon" href="/logos/logo-icon-effen.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="/admin/admin-custom.css">
+  <script src="/admin/aanmeldingen.js" defer></script>
+</head>
+<body>
+  <header><div class="top">
+    <img src="/logos/logo-horizontaal.svg" alt="Vierdaagse Logeren" height="36">
+    <button id="logout" type="button" class="link-button" hidden>Uitloggen</button>
+  </div></header>
+  <main>
+    <section id="login" class="login-panel" hidden>
+      <h1>Beheer</h1>
+      <p>Log in met je eigen GitHub-account om je aanmeldingen te bekijken.</p>
+      <p id="login-message" class="error" role="status" hidden></p>
+      <a class="primary" href="/api/auth">Inloggen met GitHub</a>
+    </section>
+    <p id="loading" role="status">Aanmeldingen ophalen…</p>
+    <section id="failure" hidden>
+      <h1>Beheer niet beschikbaar</h1>
+      <p id="failure-message" role="alert"></p>
+      <button id="retry" class="primary" type="button">Opnieuw proberen</button>
+    </section>
+    <section id="workspace" hidden>
+      <div class="heading"><h1>Aanmeldingen</h1><button id="refresh" class="link-button" type="button">Vernieuwen</button></div>
+      <div class="tabs" role="group" aria-label="Type aanmelding">
+        <button id="walkers" class="tab" type="button" aria-pressed="true">Lopers <span id="walker-count">0</span></button>
+        <button id="providers" class="tab" type="button" aria-pressed="false">Aanbieders <span id="provider-count">0</span></button>
+      </div>
+      <div class="filters">
+        <label class="sr-only" for="search">Zoeken</label>
+        <input id="search" type="search" placeholder="Zoek naam, e-mail of voorkeur…" autocomplete="off">
+        <label class="sr-only" for="status-filter">Status</label>
+        <select id="status-filter"><option value="">Alle statussen</option><option value="new">Nieuw</option><option value="reviewed">In behandeling</option><option value="closed">Afgehandeld</option></select>
+      </div>
+      <div class="summary" id="summary" aria-live="polite"></div>
+      <p id="notice" role="status" hidden></p>
+      <div id="rows" class="rows"></div>
+      <p id="empty" class="empty" hidden></p>
+    </section>
+  </main>
+  <noscript>Schakel JavaScript in om je aanmeldingen te bekijken.</noscript>
+</body>
 </html>

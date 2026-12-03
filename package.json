@@ -13,7 +13,8 @@
     "translate": "node scripts/translate-content.mjs",
     "test:content": "node --test scripts/authority-content.test.mjs",
     "test:seo": "node scripts/seo-audit.mjs",
-    "postbuild": "npm run test:seo"
+    "postbuild": "npm run test:seo && npm run test:admin",
+    "test:admin": "tsx --test scripts/admin.test.ts"
   },
   "dependencies": {
     "@astrojs/sitemap": "^3.7.3",

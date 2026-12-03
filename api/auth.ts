@@ -1,18 +1,11 @@
-// Start van de OAuth-flow voor Decap CMS.
-// Vereist environment variables: OAUTH_GITHUB_CLIENT_ID, OAUTH_GITHUB_CLIENT_SECRET
-// (aan te maken via GitHub → Settings → Developer settings → OAuth Apps)
-
-export default async function handler(req: any, res: any) {
-  const clientId = process.env.OAUTH_GITHUB_CLIENT_ID;
-
-  if (!clientId) {
-    res.status(500).send('OAUTH_GITHUB_CLIENT_ID ontbreekt in environment variables.');
-    return;
-  }
-
-  const redirectUri = `https://${req.headers.host}/api/callback`;
-  const authorizeUrl = `https://github.com/login/oauth/authorize?client_id=${clientId}&redirect_uri=${encodeURIComponent(redirectUri)}&scope=repo,user`;
-
-  res.writeHead(302, { Location: authorizeUrl });
+import { CALLBACK, FLOW, cookie, newFlow, noStore, ready } from '../src/lib/admin-auth.mjs';
+export default function handler(req:any,res:any) {
+  noStore(res);
+  if(req.method!=='GET')return res.status(405).end();
+  if(req.headers.host!=='www.vierdaagselogeren.nl'||!ready()||!process.env.OAUTH_GITHUB_CLIENT_ID||!process.env.OAUTH_GITHUB_CLIENT_SECRET)return res.status(503).send('Beheer is tijdelijk niet beschikbaar.');
+  const flow=newFlow();
+  res.setHeader('Set-Cookie',cookie(FLOW,flow.token,600));
+  const query=new URLSearchParams({client_id:process.env.OAUTH_GITHUB_CLIENT_ID,redirect_uri:CALLBACK,scope:'read:user',state:flow.state,code_challenge:flow.challenge,code_challenge_method:'S256',allow_signup:'false',login:'Hoevenaars'});
+  res.writeHead(302,{Location:'https://github.com/login/oauth/authorize?'+query.toString()});
   res.end();
 }
