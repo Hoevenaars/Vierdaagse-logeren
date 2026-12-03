@@ -17,8 +17,8 @@ de:{name:'Name',location:'Name der Unterkunft',email:'E-Mail-Adresse',town:'Ort'
 const values=['other','camping','camper','hotel','bb','private','group'];
 ---
 <section class:list={['signup',{'embedded':embedded,'walker':walker}]}>
-<Heading>{walker?(embedded?w.formTitle:platform.search):platform.offer}</Heading>
-<p class="form-intro">{walker?w.formIntro:platform.providerIntro}</p>
+<Heading>{walker?(embedded?(locale==='nl'?'Zoek met mij mee':locale==='de'?'Helft mir bei der Suche':'Help me find a stay'):platform.search):platform.offer}</Heading>
+<p class="form-intro">{walker?(embedded?(locale==='nl'?'Waar mogen we je bereiken als er passend aanbod is?':locale==='de'?'Wie erreichen wir dich bei einem passenden Angebot?':'How can we contact you if there is a suitable offer?'):w.formIntro):platform.providerIntro}</p>
 <form action="/api/submit-signup" method="post" data-platform-signup data-done={walker?w.done:c.done} data-error={walker?w.error:c.error} data-busy={walker?w.busy:c.busy} data-send={walker?w.cta:c.send}>
 <input type="hidden" name="kind" value={kind}/><input type="hidden" name="locale" value={locale}/>
 {walker ? <>

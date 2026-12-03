@@ -1,7 +1,7 @@
 # Walker-first landing page
 
 ## Scope
-- Homepage presents the walker request inline, above informational sections; providers have a secondary CTA and footer route.
+- Homepage presents a free interactive stay finder above informational sections; providers have a secondary CTA and footer route. Each of seven accommodation choices reveals useful, localized guidance and relevant guide links immediately, without registration. An optional request form is preselected only after the visitor actively requests assistance. No search choices or contact fields are sent until the visitor explicitly submits the request. No promises of live inventory or guaranteed accommodation.
 - Same endpoint and existing minimum Fluweel table; no new fields required, no tracking, no third-party exports. Optional town, desired nights and budget only to assist the actual accommodation request. No collection of additional identifiers or sensitive data.
 - Full NL/EN/DE content, existing URLs, sources and SEO copy preserved.
 - Privacy disclosure explains that an ordinary request does not authorise selling personal data or sharing it commercially. Any proposed paid introduction must use a later separate, informed opt-in for a concrete recipient and purpose, disclose the fee and data, allow refusal/withdrawal, and preserve evidence. Existing requests are not eligible for paid sharing without that consent. No automated marketing or sale enabled by this PR.
