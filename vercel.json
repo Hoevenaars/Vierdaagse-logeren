@@ -153,6 +153,21 @@
       ],
       "destination": "https://www.vierdaagselogeren.nl/blarenzorg",
       "permanent": true
+    },
+    {
+      "source": "/campings/:legacy",
+      "destination": "/campings",
+      "permanent": true
+    },
+    {
+      "source": "/en/campings/:legacy",
+      "destination": "/en/campings",
+      "permanent": true
+    },
+    {
+      "source": "/de/campings/:legacy",
+      "destination": "/de/campings",
+      "permanent": true
     }
   ],
   "headers": [

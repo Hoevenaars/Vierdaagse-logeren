@@ -34,9 +34,9 @@
         "en": "Is Vierdaagse Logeren the official website of the event?"
       },
       "antwoord": {
-        "nl": "Nee. Vierdaagse Logeren is onafhankelijk van Stichting DE4D en de gemeente Nijmegen. Wij helpen bezoekers een slaapplek te vinden, los van de officiële organisatie. Meer hierover op [Over ons]({{overOnsPath}}).",
-        "de": "Nein. Vierdaagse Logeren ist unabhängig von der Stichting DE4D und der Gemeinde Nijmegen. Wir helfen Besuchern, eine Unterkunft zu finden, getrennt von der offiziellen Organisation. Mehr dazu unter [Über uns]({{overOnsPath}}).",
-        "en": "No. Vierdaagse Logeren is independent from Stichting DE4D and the municipality of Nijmegen. We help visitors find a place to stay, separate from the official organisation. More on [About us]({{overOnsPath}})."
+        "nl": "Nee. Vierdaagse Logeren is onafhankelijk van Stichting DE 4DAAGSE en de gemeente Nijmegen. Wij helpen bezoekers een slaapplek te vinden, los van de officiële organisatie. Meer hierover op [Over ons]({{overOnsPath}}).",
+        "de": "Nein. Vierdaagse Logeren ist unabhängig von der Stichting DE 4DAAGSE und der Gemeinde Nijmegen. Wir helfen Besuchern, eine Unterkunft zu finden, getrennt von der offiziellen Organisation. Mehr dazu unter [Über uns]({{overOnsPath}}).",
+        "en": "No. Vierdaagse Logeren is independent from Stichting DE 4DAAGSE and the municipality of Nijmegen. We help visitors find a place to stay, separate from the official organisation. More on [About us]({{overOnsPath}})."
       }
     },
     {
@@ -178,7 +178,7 @@
         "de": "Wo kann ich günstig übernachten?"
       },
       "antwoord": {
-        "nl": "Vergelijk verschillende verblijfstypes en de totaalprijs voor alle nachten en personen, inclusief vervoer. Gebruik het rekenvoorbeeld in de [kostengids]({{costPath}}).",
+        "nl": "Vergelijk verschillende verblijfstypes en de totaalprijs voor alle nachten en personen, inclusief vervoer. Gebruik de methode in de [kostengids]({{costPath}}).",
         "en": "Compare accommodation types and total costs for all nights and guests, including transport. Use our [cost guide]({{costPath}}).",
         "de": "Vergleiche Unterkunftsarten und Gesamtkosten für alle Nächte und Personen einschließlich Verkehr. Nutze den [Kostenratgeber]({{costPath}})."
       }
@@ -205,6 +205,18 @@
         "nl": "Wij gebruiken je gegevens om je aanvraag te behandelen. Voor het doorgeven van contactgegevens vragen we afzonderlijk toestemming. Lees onze [privacyverklaring]({{privacyPath}}).",
         "en": "We use your details to handle your enquiry. Sharing contact details requires separate consent. See our [privacy notice]({{privacyPath}}).",
         "de": "Wir verwenden deine Angaben für die Anfrage. Weitergabe von Kontaktdaten erfordert eine gesonderte Einwilligung. Siehe [Datenschutz]({{privacyPath}})."
+      }
+    },
+    {
+      "vraag": {
+        "nl": "Zijn de genoemde accommodaties aangesloten en beschikbaar?",
+        "en": "Are the listed accommodations partners or available?",
+        "de": "Sind die genannten Unterkünfte Partner oder verfügbar?"
+      },
+      "antwoord": {
+        "nl": "Nee, openbare bronverwijzingen betekenen niet dat een aanbieder is aangesloten of nog plek heeft. We vermelden de eigen website en raadpleegdatum. De aanbieder bevestigt de daadwerkelijke beschikbaarheid, prijs en boeking.",
+        "en": "Public references do not establish a partnership or vacancy. We provide the provider's own website and source date. The provider confirms actual availability, price and booking.",
+        "de": "Öffentliche Quellen bedeuten keine Partnerschaft oder freien Plätze. Wir nennen die Anbieterwebsite und das Abrufdatum. Der Anbieter bestätigt Verfügbarkeit, Preis und Buchung."
       }
     }
   ],

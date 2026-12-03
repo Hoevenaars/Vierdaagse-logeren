@@ -1,56 +1,8 @@
 ---
 import ContentPage from '../layouts/ContentPage.astro';
-import AanmeldFormulier from '../components/AanmeldFormulier.astro';
-import blarenzorgData from '../data/blarenzorg.json';
-import data from '../data/pages/blarenzorg.json';
-import { linkify, formatListingContact, listingContactLabel, listingExampleNote } from '../i18n/utils';
-
-const aanbieders = blarenzorgData.blarenzorg.filter((a: any) => a.status === 'gepubliceerd');
-const locale = 'nl' as const;
-function v(field: Record<string, string>) { return field[locale]?.trim() ? field[locale] : field.nl; }
-const links = { gidsPath: '/gids/wanneer-boeken' };
+const locale='nl' as const;
+const c={nl:{title:'Blarenzorg en massage tijdens de Vierdaagse',intro:'Voor actuele informatie over medische verzorging, blarenhulp en massage tijdens de Vierdaagse verwijzen we naar de officiële organisatie. We publiceren geen onbevestigde zorgaanbieders, tarieven of openingstijden.',medical:'Officiële medische informatie',massage:'Officiële informatie over massage',note:'Controleer de actuele voorwaarden en locaties bij de organisatie.'},en:{title:'Blister care and massage during the Four Days Marches',intro:'For current medical support, blister care and massage information, consult the official event organisation. We do not publish unconfirmed care providers, prices or opening hours.',medical:'Official medical information',massage:'Official massage information',note:'Confirm current arrangements and locations with the organiser.'},de:{title:'Blasenpflege und Massage während der Vierdaagse',intro:'Aktuelle Informationen zu medizinischer Betreuung, Blasenpflege und Massage findest du beim offiziellen Veranstalter. Wir veröffentlichen keine unbestätigten Anbieter, Preise oder Öffnungszeiten.',medical:'Offizielle medizinische Informationen',massage:'Offizielle Informationen zur Massage',note:'Prüfe aktuelle Bedingungen und Standorte beim Veranstalter.'}}[locale];
 ---
-
-<ContentPage title={v(data.paginaTitel)} description={v(data.seoBeschrijving)} locale={locale} h1={v(data.titel)}>
-  <p>{v(data.intro)}</p>
-
-  <h2>{v(data.verwachtTitel)}</h2>
-  <p>{v(data.verwachtTekst)}</p>
-
-  {aanbieders.length > 0 ? (
-    <>
-      <h2>{v(data.lijstTitel)}</h2>
-      <div class="location-list">
-        {aanbieders.map((a: any) => (
-          <div class="location-card">
-            <h3>{a.naam}, {a.plaats}</h3>
-            <p class="location-type">{a.type}</p>
-            <p>{a.beschrijving}</p>
-            <p class="location-contact">{formatListingContact(a.contact, locale) ? `${listingContactLabel(locale)}: ${formatListingContact(a.contact, locale)}` : listingExampleNote(locale)}</p>
-          </div>
-        ))}
-      </div>
-    </>
-  ) : (
-    <p class="callout callout--open">{v(data.leegTekst)}</p>
-  )}
-
-  <AanmeldFormulier
-    locale={locale}
-    categorie="blarenzorg"
-    typeOpties={['Blarenprikker', '(Sport)masseur', 'Pedicure', 'Podotherapeut', 'Anders']}
-    titel={v(data.aanmeldTitel)}
-    introtekst={v(data.aanmeldIntro)}
-  />
-
-  <h2>{v(data.slotTitel)}</h2>
-  <p set:html={linkify(v(data.slotTekst), links)} />
+<ContentPage title={c.title+' | Vierdaagse Logeren'} description={c.intro} locale={locale} h1={c.title} hideLead={true}>
+<p>{c.intro}</p><ul><li><a href="https://www.4daagse.nl/praktisch/medisch">{c.medical}</a></li><li><a href="https://www.4daagse.nl/praktisch/massage">{c.massage}</a></li></ul><p>{c.note}</p>
 </ContentPage>
-
-<style>
-  .location-list { display: grid; gap: var(--space-4); margin-bottom: var(--space-5); }
-  .location-card { border: 1px solid var(--color-border); border-radius: var(--radius-base); padding: var(--space-4); }
-  .location-card h3 { color: var(--color-primary); margin: 0 0 var(--space-1); }
-  .location-type { font-weight: 600; color: var(--color-accent-1); margin: 0 0 var(--space-2); }
-  .location-contact { font-size: var(--font-size-sm); opacity: 0.8; }
-</style>

@@ -2,14 +2,13 @@
 import type { Locale } from '../i18n/ui';
 import type { Provider } from '../../packages/database/src/index.ts';
 import type { SearchQuery } from '../lib/search';
-import { getPublishedProviders } from '../lib/providers';
 import { getLocalizedPath } from '../i18n/utils';
 import AuthorityContent from './AuthorityContent.astro';
 import VerifiedStaySources from './VerifiedStaySources.astro';
 import AlertCapture from './AlertCapture.astro';
 import AanmeldFormulier from './AanmeldFormulier.astro';
 interface Props {locale:Locale;heading:string;intro:string;providers?:Provider[];titleAddon?:string;query?:SearchQuery}
-const {locale,heading,providers=getPublishedProviders()}=Astro.props;
+const {locale,heading}=Astro.props;
 const c={
 nl:{intro:'Kamperen tijdens de Nijmeegse Vierdaagse? Denk aan een tent, caravan, camper of ingerichte tent. Geef je wensen door, ook als je nog geen specifieke camping op het oog hebt.',empty:'We controleren het aanbod voor 2027. Er zijn nog geen rechtstreeks aangemelde campings gepubliceerd. Hieronder vind je openbare bronnen voor je eigen zoektocht.',check:'Waar let je op bij een Vierdaagsecamping?',tips:['Reistijd naar de Wedren: controleer ook de verbinding vroeg in de ochtend.','Sanitair, stroom, parkeergelegenheid en nachtrust.','De totale prijs inclusief eventuele toeslagen en het minimumverblijf.','De actuele beschikbaarheid en annuleringsvoorwaarden bij de aanbieder.'],details:'Bekijk accommodatie',more:'Andere overnachtingsmogelijkheden',hotels:"Hotels en B&B's",priv:'Particuliere verhuur',areas:'Gebieden rond Nijmegen'},
 en:{intro:'Camping during the Nijmegen Four Days Marches? Consider a tent, caravan, camper or ready-pitched tent. Register your requirements even if you have not chosen a campsite yet.',empty:'We are reviewing offers for 2027. No directly registered campsites have been published yet. Public references for your search are listed below.',check:'What should you check?',tips:['Travel time to the Wedren, including early morning services.','Sanitary facilities, electricity, parking and quiet hours.','Total price including extra charges and minimum stay.','Current availability and cancellation terms with the provider.'],details:'View accommodation',more:'Other accommodation options',hotels:'Hotels and B&Bs',priv:'Private stays',areas:'Areas around Nijmegen'},
@@ -19,10 +18,10 @@ de:{intro:'Camping während der Vierdaagse Nijmegen? Ob Zelt, Wohnwagen, Wohnmob
 <section>
 <h1>{heading}</h1><p>{c.intro}</p>
 <AlertCapture locale={locale}/>
-{providers.length? <div class="list">{providers.map(p=><article><h2>{p.name}</h2><p>{p.city}</p><a href={getLocalizedPath('/campings/'+p.slug,locale)}>{c.details} →</a></article>)}</div> : <p>{c.empty}</p>}
-{getLocalizedPath('/campings',locale).replace(/\/$/,'')===Astro.url.pathname.replace(/\/$/,'') && <VerifiedStaySources locale={locale} category="camping"/>}
+<p>{c.empty}</p>
+<VerifiedStaySources locale={locale} category="camping"/>
 <h2>{c.check}</h2><ul>{c.tips.map(t=><li>{t}</li>)}</ul>
-{getLocalizedPath('/campings',locale).replace(/\/$/,'')===Astro.url.pathname.replace(/\/$/,'') && <AuthorityContent locale={locale} page="camping"/>}
+<AuthorityContent locale={locale} page="camping"/>
 <h2>{c.more}</h2><p><a href={getLocalizedPath('/hotels-bb',locale)}>{c.hotels}</a> · <a href={getLocalizedPath('/particuliere-verhuur',locale)}>{c.priv}</a> · <a href={getLocalizedPath('/gebied',locale)}>{c.areas}</a></p>
 <AanmeldFormulier locale={locale} categorie="camping" typeOpties={[]} titel="" introtekst=""/>
 </section>
