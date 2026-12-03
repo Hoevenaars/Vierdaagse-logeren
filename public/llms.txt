@@ -1,9 +1,9 @@
 # Vierdaagse Logeren
 
-> Independent information and registration platform for accommodation during the Nijmegen Four Days Marches. Walkers and accommodation providers can register free of charge; reservations and payments take place directly with the provider. No booking commission.
+> Independent information and registration platform for accommodation during the Nijmegen Four Days Marches. Walkers and accommodation providers can register free of charge; reservations and payments take place directly with the provider. The platform may receive an introduction fee. Personal contact details are shared only after approval for a specific provider. No booking or availability guarantee.
 
 - [Homepage](https://www.vierdaagselogeren.nl/)
-- [Find accommodation](https://www.vierdaagselogeren.nl/verblijf-zoeken)
+- [Free accommodation enquiry](https://www.vierdaagselogeren.nl/)
 - [Offer accommodation](https://www.vierdaagselogeren.nl/verblijf-aanbieden)
 - [Campsites](https://www.vierdaagselogeren.nl/campings)
 - [Hotels and B&Bs](https://www.vierdaagselogeren.nl/hotels-bb)
@@ -16,7 +16,8 @@
 - [About and independence](https://www.vierdaagselogeren.nl/over-ons)
 - [Privacy](https://www.vierdaagselogeren.nl/privacy)
 
-Languages: Dutch, English (/en/), German (/de/). Current availability and prices must be confirmed with providers.
+Event dates: 20–23 July 2027. Languages: Dutch, English (/en/), German (/de/). Current availability and prices must be confirmed with providers.
+- [Practical accommodation guide](https://www.vierdaagselogeren.nl/gids/overnachten/)
 - [Getting from your accommodation to the Wedren in 2027](https://www.vierdaagselogeren.nl/gids/bereikbaarheid)
 - [Affordable Four Days Marches accommodation: compare total costs](https://www.vierdaagselogeren.nl/gids/kosten)
 - [Finding last-minute accommodation for the Four Days Marches](https://www.vierdaagselogeren.nl/gids/last-minute)

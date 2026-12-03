@@ -15,9 +15,9 @@ const eventLogo='/images/4daagse-2027.webp';
 const hasPhoto=existsSync(resolve(process.cwd(),'public',photo.slice(1)));
 const hasEventLogo=existsSync(resolve(process.cwd(),'public',eventLogo.slice(1)));
 const h={
-nl:{first:'Vind jouw slaapplek voor de Nijmeegse',accent:'Vierdaagse',event:'20–23 juli 2027 · Nijmegen',link:'Officiële evenementinformatie',service:'Onafhankelijke verblijfshulp',benefits:['Verblijf in Nijmegen en omgeving','Voor individuele lopers en groepen','Gratis en vrijblijvend']},
-en:{first:'Find your place to stay for the Nijmegen',accent:'Four Days Marches',event:'20–23 July 2027 · Nijmegen',link:'Official event information',service:'Independent accommodation help',benefits:['Stays in and around Nijmegen','For solo walkers and groups','Free and non-binding']},
-de:{first:'Finde deinen Schlafplatz für die Nijmegener',accent:'Vierdaagse',event:'20.–23. Juli 2027 · Nijmegen',link:'Offizielle Veranstaltungsinformationen',service:'Unabhängige Unterkunftshilfe',benefits:['Unterkünfte in und um Nijmegen','Für Einzelwanderer und Gruppen','Kostenlos und unverbindlich']}
+nl:{first:'Vind jouw slaapplek voor de Nijmeegse',accent:'Vierdaagse 2027',event:'20–23 juli 2027 · Nijmegen',link:'Officiële evenementinformatie',service:'Onafhankelijke verblijfshulp',benefits:['Verblijf in Nijmegen en omgeving','Voor individuele lopers en groepen','Gratis en vrijblijvend']},
+en:{first:'Find your place to stay for the Nijmegen',accent:'Four Days Marches 2027',event:'20–23 July 2027 · Nijmegen',link:'Official event information',service:'Independent accommodation help',benefits:['Stays in and around Nijmegen','For solo walkers and groups','Free and non-binding']},
+de:{first:'Finde deinen Schlafplatz für die Nijmegener',accent:'Vierdaagse 2027',event:'20.–23. Juli 2027 · Nijmegen',link:'Offizielle Veranstaltungsinformationen',service:'Unabhängige Unterkunftshilfe',benefits:['Unterkünfte in und um Nijmegen','Für Einzelwanderer und Gruppen','Kostenlos und unverbindlich']}
 }[locale];
 ---
 <section class:list={['landing-hero',hasPhoto&&'has-photo']} aria-labelledby="hero-title">

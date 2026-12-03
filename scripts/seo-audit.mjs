@@ -1,0 +1,26 @@
+import assert from 'node:assert/strict';
+import { readFileSync, readdirSync, existsSync } from 'node:fs';
+import { join } from 'node:path';
+import { canonicalPagePath, isIndexablePath } from '../src/lib/seo-policy.mjs';
+const root='dist',site='https://www.vierdaagselogeren.nl';
+const read=p=>readFileSync(p,'utf8');
+const robots=read(join(root,'robots.txt'));
+assert.match(robots,/^User-agent: \*$/m);
+assert.match(robots,/^Allow: \/$/m);
+assert.match(robots,/^Disallow: \/admin\$$/m);
+assert.match(robots,/^Disallow: \/api\$$/m);
+assert.match(robots,/^Sitemap: https:\/\/www\.vierdaagselogeren\.nl\/sitemap-index\.xml$/m);
+const sitemapFiles=readdirSync(root).filter(x=>/^sitemap-\d+\.xml$/.test(x));
+assert.ok(sitemapFiles.length,'No generated sitemap');
+const locs=sitemapFiles.flatMap(file=>[...read(join(root,file)).matchAll(/<loc>(.*?)<\/loc>/gs)].map(m=>m[1]));
+assert.ok(locs.length>0,'Empty sitemap');
+const unique=new Set(locs);assert.equal(unique.size,locs.length,'Duplicate sitemap entries');
+const attrs=tag=>Object.fromEntries([...tag.matchAll(/([\w:-]+)="([^"]*)"/g)].map(m=>[m[1],m[2]]));
+const htmlAt=path=>{const dir=join(root,path.replace(/^\//,''));const file=join(dir,'index.html');const alt=dir.replace(/\/$/,'')+'.html';assert.ok(existsSync(file)||existsSync(alt),'Missing static page '+path);return read(existsSync(file)?file:alt);};
+const metadata=html=>({links:[...html.matchAll(/<link\b[^>]*>/g)].map(m=>attrs(m[0])),meta:[...html.matchAll(/<meta\b[^>]*>/g)].map(m=>attrs(m[0])),title:html.match(/<title>([\s\S]*?)<\/title>/)?.[1]?.trim()});
+const entries=new Map();const titles=new Map();
+for(const loc of locs){const u=new URL(loc);assert.equal(u.origin,site);assert.equal(u.pathname,canonicalPagePath(u.pathname));assert.ok(isIndexablePath(u.pathname),'Excluded path in sitemap '+loc);const m=metadata(htmlAt(u.pathname));assert.equal(m.links.find(x=>x.rel==='canonical')?.href,loc,'Canonical mismatch '+loc);assert.ok(m.title,'Missing title '+loc);assert.ok(m.meta.find(x=>x.name==='description')?.content?.trim(),'Missing description '+loc);assert.ok(!m.meta.some(x=>x.name==='robots'&&x.content?.includes('noindex')),'Noindex in sitemap '+loc);const alternates=Object.fromEntries(m.links.filter(x=>x.rel==='alternate'&&x.hreflang).map(x=>[x.hreflang,x.href]));for(const l of ['nl','en','de','x-default'])assert.ok(unique.has(alternates[l]),'Missing alternate '+l+' '+loc);assert.equal(alternates['x-default'],alternates.nl);entries.set(loc,alternates);if(!titles.has(m.title))titles.set(m.title,[]);titles.get(m.title).push(loc);}
+for(const [loc,alternates] of entries)for(const l of ['nl','en','de'])assert.deepEqual(entries.get(alternates[l]),alternates,'Nonreciprocal language links '+loc);
+for(const prefix of ['','/en','/de']){const path=prefix+'/verblijf-zoeken/';assert.ok(!unique.has(site+path),'Duplicate signup in sitemap');assert.ok(metadata(htmlAt(path)).meta.some(x=>x.name==='robots'&&x.content?.includes('noindex')),'Missing signup noindex '+path);}
+const duplicateTitles=[...titles].filter(([,urls])=>urls.length>1);if(duplicateTitles.length)console.warn('Duplicate title candidates:',JSON.stringify(duplicateTitles));
+console.log('SEO audit passed: '+locs.length+' canonical, indexable sitemap URLs with reciprocal language links.');

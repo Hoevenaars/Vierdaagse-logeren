@@ -9,3 +9,9 @@ Competitive review, 2026-12-03:
 - Primary intents: accommodation 2027, camping, hotel/B&B, private stays, group stays, become a host family, booking timing and region.
 - Before launch: build, verify all localized pages and hreflang, submit sitemap in Search Console, verify rate limits and actual signup persistence; review local information estimates. Obtain authentic testimonials only with consent; pursue legitimate editorial references from relevant regional organizations and providers.
 - No ranking guarantee; no measured competitor backlink, keyword or Lighthouse baseline yet. Track organic impressions, clicks, qualified submissions and conversions. Google guidance: https://developers.google.com/search/docs/appearance/ai-features . llms.txt is supplemental, not a Google ranking requirement.
+
+## Technical SEO maintenance
+- Robots.txt permits crawling of public pages and resources, while excluding administrative and API paths. It is not an access-control mechanism; obsolete public URLs remain crawlable so noindex can be read.
+- Canonical URLs, language alternates and sitemap all use a trailing slash. Dedicated noindex signup routes remain usable, but are omitted from the sitemap, with the homepage targeting the broad accommodation query. Legacy aliases, search/filter paths and the 404 page are excluded.
+- Build-time audit validates every sitemap entry, metadata, hreflang reciprocity, real static targets, and robots rules. No keyword-stuffed pages, invented lastmod, fake reviews or ranking guarantees.
+- Search Console submission, indexing requests and real search performance require an authorised Search Console account. Do not send indexing API requests for ordinary web pages. External references require editorial relevance and independent approval.

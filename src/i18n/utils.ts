@@ -20,8 +20,9 @@ export function getLocalizedPath(currentPath: string, targetLocale: Locale): str
   const segments = currentPath.split('/').filter(Boolean);
   if (segments[0] === 'en' || segments[0] === 'de') segments.shift();
   const rest = segments.join('/');
-  if (targetLocale === defaultLocale) return `/${rest}`;
-  return `/${targetLocale}/${rest}`;
+  const suffix = rest ? rest + '/' : '';
+  if (targetLocale === defaultLocale) return `/${suffix}`;
+  return `/${targetLocale}/${suffix}`;
 }
 
 /**

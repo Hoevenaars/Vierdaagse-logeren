@@ -1,6 +1,9 @@
+# Public accommodation guides, styles, images and scripts may be crawled.
 User-agent: *
 Allow: /
+Disallow: /admin$
 Disallow: /admin/
+Disallow: /api$
 Disallow: /api/
 
 Sitemap: https://www.vierdaagselogeren.nl/sitemap-index.xml

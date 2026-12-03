@@ -1,11 +1,12 @@
 // @ts-check
 import { defineConfig } from 'astro/config';
 import sitemap from '@astrojs/sitemap';
+import { isIndexablePath } from './src/lib/seo-policy.mjs';
 
 // https://astro.build/config
 export default defineConfig({
   site: 'https://www.vierdaagselogeren.nl',
-  integrations: [sitemap({ filter: page => !/\/(?:en\/|de\/)?(?:vergelijk|campings\/[^/]+)\/?$/.test(new URL(page).pathname) })],
+  integrations: [sitemap({ filter: page => isIndexablePath(new URL(page).pathname) })],
   redirects: {
     '/camping': '/campings',
     '/en/camping': '/en/campings',

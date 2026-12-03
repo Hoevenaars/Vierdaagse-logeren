@@ -10,6 +10,7 @@ import '@fontsource/fredoka/500.css';
 import '@fontsource/fredoka/600.css';
 import { languages, type Locale } from '../i18n/ui';
 import { useTranslations, getLocalizedPath } from '../i18n/utils';
+import { canonicalPagePath, isIndexablePath } from '../lib/seo-policy.mjs';
 
 interface Props {
   title: string;
@@ -22,7 +23,8 @@ const { title, description, locale, noindex = false } = Astro.props;
 const t = useTranslations(locale);
 const currentPath = Astro.url.pathname;
 const isHome = /^\/(?:en\/?|de\/?)?$/.test(currentPath);
-const canonicalUrl = new URL(currentPath, Astro.site);
+const canonicalUrl = new URL(canonicalPagePath(currentPath), Astro.site);
+const excludeFromIndex = noindex || !isIndexablePath(currentPath);
 const ogImageUrl = new URL('/og-image.png', Astro.site);
 
 // hreflang: alle taalversies van dezelfde pagina, plus x-default (NL, geen prefix)
@@ -40,25 +42,25 @@ const hreflangMap = {
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>{title}</title>
     <meta name="description" content={description} />
-    {noindex && <meta name="robots" content="noindex,follow" />}
+    <meta name="robots" content={excludeFromIndex ? "noindex,follow" : "index,follow,max-image-preview:large"} />
     <link rel="icon" href="/logos/logo-icon-effen.svg" type="image/svg+xml" />
     <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
     <link rel="manifest" href="/site.webmanifest" />
     <link rel="canonical" href={canonicalUrl} />
 
     {/* hreflang, wijst zoekmachines naar de juiste taalversie per zoeker */}
-    {Object.keys(languages).map((code) => (
+    {!excludeFromIndex && Object.keys(languages).map((code) => (
       <link
         rel="alternate"
         hreflang={hreflangMap[code as Locale]}
-        href={new URL(getLocalizedPath(currentPath, code as Locale), Astro.site)}
+        href={new URL(canonicalPagePath(getLocalizedPath(currentPath, code as Locale)), Astro.site)}
       />
     ))}
-    <link
+    {!excludeFromIndex && <link
       rel="alternate"
       hreflang="x-default"
-      href={new URL(getLocalizedPath(currentPath, 'nl'), Astro.site)}
-    />
+      href={new URL(canonicalPagePath(getLocalizedPath(currentPath, 'nl')), Astro.site)}
+    />}
 
     {/* Open Graph */}
     <meta property="og:type" content="website" />
@@ -75,7 +77,7 @@ const hreflangMap = {
     <meta name="twitter:description" content={description} />
     <meta name="twitter:image" content={ogImageUrl} />
 
-    <script type="application/ld+json" set:html={JSON.stringify({
+    {isHome && <script type="application/ld+json" set:html={JSON.stringify({
       '@context': 'https://schema.org',
       '@type': 'WebSite',
       name: 'Vierdaagse Logeren',
@@ -88,7 +90,7 @@ const hreflangMap = {
         email: 'contact@vierdaagselogeren.nl',
         logo: new URL('/logos/logo-icon-effen.svg', Astro.site).href,
       },
-    })} />
+    })} />}
   </head>
   <body class:list={[isHome?'landing-site':'editorial-site']}>
     <a href="#main" class="skip-link">Direct naar inhoud</a>
@@ -128,6 +130,9 @@ const hreflangMap = {
           <a href={getLocalizedPath('/gids/internationale-lopers', locale)}>{t('nav.intlGids')}</a>
           <a href={getLocalizedPath('/hotels-bb', locale)}>{t('nav.hotels')}</a>
           <a href={getLocalizedPath('/particuliere-verhuur', locale)}>{t('nav.particulier')}</a>
+          <a href={getLocalizedPath('/gids/overnachten',locale)}>{locale==='nl'?'Verblijfsgids':locale==='de'?'Unterkunftsratgeber':'Accommodation guide'}</a>
+          <a href={getLocalizedPath('/groepsverblijf',locale)}>{locale==='nl'?'Groepsverblijven':locale==='de'?'Gruppenunterkünfte':'Group stays'}</a>
+          <a href={getLocalizedPath('/gids/wanneer-boeken',locale)}>{locale==='nl'?'Wanneer boeken?':locale==='de'?'Wann buchen?':'When to book'}</a>
           <a href={getLocalizedPath('/gids/bereikbaarheid',locale)}>{locale==='nl'?'Vervoer naar de start':locale==='de'?'Verkehr zum Start':'Getting to the start'}</a>
           <a href={getLocalizedPath('/gids/kosten',locale)}>{locale==='nl'?'Kosten vergelijken':locale==='de'?'Kosten vergleichen':'Compare costs'}</a>
           <a href={getLocalizedPath('/gids/last-minute',locale)}>Last minute</a>

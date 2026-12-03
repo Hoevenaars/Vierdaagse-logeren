@@ -1,8 +1,6 @@
 ---
 import BaseLayout from '../../layouts/BaseLayout.astro';
 import HomeView from '../../components/HomeView.astro';
-import { platformCopy } from '../../lib/platform-copy';
 const locale='en' as const;
-const c=platformCopy[locale];
 ---
-<BaseLayout title={c.title+' | Vierdaagse Logeren'} description={c.intro} locale={locale}><HomeView locale={locale}/></BaseLayout>
+<BaseLayout title={"Four Days Marches 2027 accommodation in Nijmegen | Vierdaagse Logeren"} description={"Looking for a place to stay for the Nijmegen Four Days Marches 2027? Tell us your preference for camping, hotels, B&Bs or host families. Free enquiry."} locale={locale}><HomeView locale={locale}/></BaseLayout>

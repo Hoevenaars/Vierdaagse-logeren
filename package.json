@@ -11,7 +11,9 @@
     "preview": "astro preview",
     "test": "tsx --test packages/pricing-engine/src/calculate.test.ts packages/ranking-engine/src/rank.test.ts packages/mutation-policy/src/policy.test.ts",
     "translate": "node scripts/translate-content.mjs",
-    "test:content": "node --test scripts/authority-content.test.mjs"
+    "test:content": "node --test scripts/authority-content.test.mjs",
+    "test:seo": "node scripts/seo-audit.mjs",
+    "postbuild": "npm run test:seo"
   },
   "dependencies": {
     "@astrojs/sitemap": "^3.7.3",

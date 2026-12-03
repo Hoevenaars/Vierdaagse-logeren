@@ -5,5 +5,5 @@ import { walkerShortCopy } from '../lib/walker-short-copy';
 const locale='nl' as const;
 const c=walkerShortCopy[locale];
 ---
-<BaseLayout locale={locale} title={c.title+' | Vierdaagse Logeren'} description={c.intro}><div class="signup-wrap"><WalkerSignup locale={locale} standalone={true}/></div></BaseLayout>
+<BaseLayout locale={locale} noindex={true} title={c.title+' | Vierdaagse Logeren'} description={c.intro}><div class="signup-wrap"><WalkerSignup locale={locale} standalone={true}/></div></BaseLayout>
 <style>.signup-wrap{max-width:36rem;margin:0 auto 2rem}</style>
