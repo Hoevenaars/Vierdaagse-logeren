@@ -16,3 +16,6 @@ All non-home public pages use a restrained reading layout: readable measure, for
 
 ## Photo hero
 The approved photo-led desktop design is implemented with a full-width responsive hero, readable green overlay, live enquiry card, and subdued benefits/provider form below. The supplied local assets are optional at build time. Do not publish the logo until the organiser's permission has been confirmed. No affiliation claim is made. The footer has a short independent-service label instead of the former two-sentence disclaimer. Existing privacy controls and submission API are unchanged.
+
+## Consent copy v3
+Shortened the form in all three languages, removed the redundant uppercase tag, and placed the privacy notice link beside the concise partner disclosure. No broader consent: partner-contact preference remains optional, no data is shared without specific approval, and declining does not prevent assistance. The prior v2 wording remains in Git history. New registrations record `walker-2026-12-03-v3`; the API and existing database constraint accept v2 and v3 for compatibility. No historical records are rewritten.

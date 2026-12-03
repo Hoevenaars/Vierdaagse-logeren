@@ -13,7 +13,7 @@ const schema = z.object({
   message: optional(2000),
   privacy: z.literal('1'),
   partner_contact: z.literal('1').optional(),
-  consent_version: z.literal('walker-2026-12-03-v2').optional(),
+  consent_version: z.enum(['walker-2026-12-03-v2','walker-2026-12-03-v3']).optional(),
   website_hp: z.string().max(200).optional()
 }).refine(x => x.kind === 'walker' ? x.phone===null && (!x.partner_contact || !!x.consent_version) : !!x.town && !x.partner_contact && !x.consent_version);
 const json = (body: object, status = 200) => new Response(JSON.stringify(body), {status, headers: {'Content-Type':'application/json','Cache-Control':'no-store'}});
