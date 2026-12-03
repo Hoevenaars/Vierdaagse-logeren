@@ -9,10 +9,11 @@ const schema = z.object({
   accommodation_type: z.enum(['camping','camper','hotel','bb','private','group','other']),
   party_size: z.preprocess(x => x === '' || x == null ? null : Number(x), z.number().int().min(1).max(500).nullable()),
   town: optional(120),
+  phone: z.string().trim().max(40).optional().transform(x=>x||null).refine(x=>x===null||(/^[+0-9(). -]+$/.test(x)&&x.length>=3)),
   message: optional(2000),
   privacy: z.literal('1'),
   website_hp: z.string().max(200).optional()
-}).refine(x => x.kind === 'walker' || !!x.town);
+}).refine(x => x.kind === 'walker' ? x.phone===null : !!x.town);
 const json = (body: object, status = 200) => new Response(JSON.stringify(body), {status, headers: {'Content-Type':'application/json','Cache-Control':'no-store'}});
 export default async function handler(req: Request): Promise<Response> {
   if(req.method !== 'POST') return json({error:'Method not allowed'},405);

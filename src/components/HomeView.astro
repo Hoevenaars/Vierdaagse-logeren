@@ -1,7 +1,6 @@
 ---
 import type { Locale } from '../i18n/ui';
-import AuthorityContent from './AuthorityContent.astro';
-import EventFacts from './EventFacts.astro';
+import ProviderContact from './ProviderContact.astro';
 import WalkerSignup from './WalkerSignup.astro';
 import { walkerShortCopy } from '../lib/walker-short-copy';
 interface Props {locale:Locale}
@@ -17,10 +16,7 @@ const c=walkerShortCopy[locale];
  </div>
  <WalkerSignup locale={locale}/>
 </section>
-<section class="information" aria-label={c.info}>
- <EventFacts locale={locale}/>
- <AuthorityContent locale={locale} page="home"/>
-</section>
+<ProviderContact locale={locale}/>
 <style>
 .hero{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);align-items:center;gap:clamp(1.4rem,4vw,3.8rem);padding:clamp(1.2rem,4vw,3rem);background:var(--color-secondary);color:var(--color-text-dark);border-radius:1.45rem}
 .hero-copy{min-width:0}.eyebrow{display:flex;align-items:center;gap:.55rem;color:var(--color-primary);font-weight:600;letter-spacing:.065em;font-size:.76rem;margin:0 0 .8rem}.eyebrow span{display:inline-block;width:.55rem;height:.55rem;border-radius:100%;background:var(--color-accent-1)}

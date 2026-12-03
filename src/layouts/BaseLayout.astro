@@ -20,6 +20,7 @@ interface Props {
 const { title, description, locale, noindex = false } = Astro.props;
 const t = useTranslations(locale);
 const currentPath = Astro.url.pathname;
+const isHome = /^\/(?:en\/?|de\/?)?$/.test(currentPath);
 const canonicalUrl = new URL(currentPath, Astro.site);
 const ogImageUrl = new URL('/og-image.png', Astro.site);
 
@@ -115,7 +116,7 @@ const hreflangMap = {
 
     <footer>
       <div class="footer-inner">
-        <nav aria-label="Footer-navigatie">
+        {!isHome && <nav aria-label="Footer-navigatie">
           <a href={getLocalizedPath('/campings', locale)}>{t('nav.camping')}</a>
           <a href={getLocalizedPath('/gebied', locale)}>{t('nav.gebieden')}</a>
           <a href={getLocalizedPath('/over-ons', locale)}>{t('nav.overons')}</a>
@@ -130,8 +131,10 @@ const hreflangMap = {
           <a href={getLocalizedPath('/gids/last-minute',locale)}>Last minute</a>
           <a href={getLocalizedPath('/gids/bronnen',locale)}>{locale==='nl'?'Bronnen en werkwijze':locale==='de'?'Quellen und Grundsätze':'Sources and editorial policy'}</a>
           <a href={getLocalizedPath('/blarenzorg', locale)}>{t('nav.blarenzorg')}</a>
-        </nav>
-        <p class="provider-footer"><a href={getLocalizedPath('/verblijf-aanbieden', locale)}>{locale==='nl'?'Voor accommodatieaanbieders':locale==='de'?'Für Unterkunftsanbieter':'For accommodation providers'}</a></p>
+        </nav>}
+        {isHome && <nav aria-label="Footer"><a href={getLocalizedPath('/privacy',locale)}>{t('nav.privacy')}</a><a href={getLocalizedPath('/gebied',locale)}>{t('nav.gebieden')}</a><a href={getLocalizedPath('/campings',locale)}>{t('nav.camping')}</a><a href={getLocalizedPath('/faq',locale)}>{t('nav.faq')}</a></nav>}
+        {isHome && <p class="provider-footer"><a href={getLocalizedPath('/gids/overnachten',locale)}>{locale==='nl'?'Praktische verblijfsgids':locale==='de'?'Unterkunftsratgeber':'Accommodation guide'}</a></p>}
+        {!isHome && <p class="provider-footer"><a href={getLocalizedPath('/verblijf-aanbieden', locale)}>{locale==='nl'?'Voor accommodatieaanbieders':locale==='de'?'Für Unterkunftsanbieter':'For accommodation providers'}</a></p>}
         <p class="disclosure">{t('footer.disclosure')}</p>
         <p class="copyright">© 2026 Vierdaagse Logeren · <a href="mailto:contact@vierdaagselogeren.nl">contact@vierdaagselogeren.nl</a></p>
       </div>

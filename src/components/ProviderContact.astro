@@ -1,0 +1,30 @@
+---
+import type {Locale} from '../i18n/ui';
+import {getLocalizedPath} from '../i18n/utils';
+interface Props{locale:Locale}
+const {locale}=Astro.props;
+const c={
+nl:{title:'Bied jij wandelaars een fijne overnachtingsplek?',intro:'Heb je een camping, hotel, B&B of andere locatie? Laat je gegevens achter. We nemen contact op om de mogelijkheden te bespreken.',name:'Naam of bedrijfsnaam',email:'E-mailadres',phone:'Telefoonnummer (optioneel)',town:'Plaats',consent:'Ik geef toestemming om contact met mij op te nemen over mijn accommodatieaanbod.',policy:'Privacyverklaring',button:'Neem contact met mij op',done:'Bedankt! We nemen contact met je op.',error:'Verzenden mislukt. Probeer het opnieuw.',busy:'Verzenden…'},
+en:{title:'Can you offer walkers a comfortable stay?',intro:'Have a campsite, hotel, B&B or another venue? Leave your details and we will contact you to discuss the possibilities.',name:'Name or business name',email:'Email address',phone:'Phone number (optional)',town:'Town',consent:'I consent to being contacted about my accommodation offer.',policy:'Privacy notice',button:'Contact me',done:'Thank you! We will contact you.',error:'Sending failed. Please try again.',busy:'Sending…'},
+de:{title:'Bietest du Wanderern einen schönen Schlafplatz?',intro:'Hast du einen Campingplatz, ein Hotel, B&B oder eine andere Unterkunft? Hinterlasse deine Daten. Wir melden uns, um die Möglichkeiten zu besprechen.',name:'Name oder Firmenname',email:'E-Mail-Adresse',phone:'Telefonnummer (optional)',town:'Ort',consent:'Ich stimme einer Kontaktaufnahme zu meinem Unterkunftsangebot zu.',policy:'Datenschutz',button:'Kontaktiert mich',done:'Danke! Wir melden uns.',error:'Senden fehlgeschlagen. Bitte erneut versuchen.',busy:'Senden…'}
+}[locale];
+---
+<section class="provider-contact" data-provider-contact>
+<h2>{c.title}</h2><p>{c.intro}</p>
+<form action="/api/submit-signup" method="post" data-error={c.error} data-busy={c.busy} data-done={c.done}>
+<input type="hidden" name="kind" value="provider"/><input type="hidden" name="locale" value={locale}/><input type="hidden" name="accommodation_type" value="other"/>
+<div class="fields"><label>{c.name}<input name="name" required maxlength="120" autocomplete="organization"/></label><label>{c.email}<input name="email" type="email" required maxlength="254" autocomplete="email"/></label><label>{c.town}<input name="town" required maxlength="120" autocomplete="address-level2"/></label><label>{c.phone}<input name="phone" type="tel" maxlength="40" autocomplete="tel" pattern="[+0-9(). \-]{3,40}"/></label></div>
+<div class="hp" aria-hidden="true"><label>Website<input name="website_hp" tabindex="-1" autocomplete="off"/></label></div>
+<label class="consent"><input type="checkbox" name="privacy" value="1" required/><span>{c.consent} <a href={getLocalizedPath('/privacy',locale)}>{c.policy}</a></span></label>
+<button type="submit">{c.button}</button>
+</form><p role="status" tabindex="-1" aria-live="polite"></p>
+</section>
+<style>
+.provider-contact{max-width:48rem;margin:2.5rem auto 0;padding:1.2rem 0;border-top:1px solid var(--color-border);color:var(--color-text-dark)}h2{font-size:1.25rem;margin:0 0 .4rem}p{font-size:.9rem;color:#435A51;margin:.4rem 0 1rem}.fields{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:.65rem}label{display:grid;gap:.25rem;font-size:.82rem;font-weight:500;min-width:0}input{box-sizing:border-box;width:100%;min-width:0;min-height:42px;border:1px solid var(--color-border);border-radius:.5rem;padding:.6rem;font:inherit;font-size:1rem;background:white}.consent{display:flex;align-items:flex-start;gap:.5rem;margin:.75rem 0;font-size:.78rem}.consent input{width:1rem;height:1rem;min-height:0;flex-shrink:0;margin:.15rem 0;accent-color:var(--color-primary)}a{color:var(--color-primary)}button{background:white;border:1px solid var(--color-primary);color:var(--color-primary);border-radius:.5rem;font:inherit;font-size:.88rem;font-weight:600;padding:.65rem 1rem;cursor:pointer}button:disabled{opacity:.6}.hp{position:absolute;left:-10000px;width:1px;height:1px;overflow:hidden}[role=status]:empty{display:none}form[hidden]{display:none!important}@media(max-width:500px){.fields{grid-template-columns:1fr}}
+</style>
+<script>
+document.querySelectorAll<HTMLElement>('[data-provider-contact]').forEach(root=>{
+const form=root.querySelector<HTMLFormElement>('form')!,button=form.querySelector<HTMLButtonElement>('button')!,status=root.querySelector<HTMLElement>('[role=status]')!;
+form.addEventListener('submit',async event=>{event.preventDefault();if(button.disabled)return;button.disabled=true;status.textContent=form.dataset.busy||'...';try{const res=await fetch(form.action,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(Object.fromEntries(new FormData(form)))});const result=await res.json();if(!res.ok||result.success!==true)throw Error('registration');form.reset();form.hidden=true;status.textContent=form.dataset.done||'OK';status.focus();}catch{button.disabled=false;status.textContent=form.dataset.error||'Error';status.focus();}});
+});
+</script>
