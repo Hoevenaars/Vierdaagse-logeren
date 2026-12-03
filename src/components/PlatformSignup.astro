@@ -27,6 +27,7 @@ const values=['other','camping','camper','hotel','bb','private','group'];
 <label class="consent"><input name="privacy" type="checkbox" required value="1"/><span>{c.privacy} <a href={getLocalizedPath('/privacy',locale)}>{c.policy}</a></span></label>
 <button type="submit">{c.send}</button><p role="status" aria-live="polite"></p>
 </form>
+{!walker && <aside class="provider-guide"><h2>{locale==='nl'?'Wat maakt je aanbod interessant?':locale==='de'?'Was macht dein Angebot interessant?':'What makes your offer useful?'}</h2><p>{locale==='nl'?'Vermeld het aantal beschikbare slaapplaatsen, de nachten, voorzieningen, eventuele minimumverblijfsduur en hoe lopers naar de start kunnen reizen. Geef alleen bevestigde informatie door. Aanmelden is gratis; je regelt zelf de reservering en betaling.':locale==='de'?'Nenne Schlafplätze, Nächte, Ausstattung, Mindestaufenthalt und Verkehr zum Start. Gib nur bestätigte Informationen an. Die Anmeldung ist kostenlos; du regelst Buchung und Zahlung selbst.':'Include available beds or pitches, dates, facilities, minimum stay and transport to the starting area. Provide confirmed information only. Registration is free; you manage bookings and payments directly.'}</p><p><a href={getLocalizedPath('/gastgezin',locale)}>{locale==='nl'?'Lees onze gastgezingids':locale==='de'?'Gastgeberratgeber lesen':'Read our host guide'}</a></p></aside>}
 <p><a href={getLocalizedPath(walker?'/verblijf-aanbieden':'/verblijf-zoeken',locale)}>{walker?platform.offer:platform.search}</a></p>
 </section>
 <style>

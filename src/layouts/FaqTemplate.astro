@@ -1,7 +1,7 @@
 ---
 import ContentPage from './ContentPage.astro';
 import type { Locale } from '../i18n/ui';
-import { linkify } from '../i18n/utils';
+import { getLocalizedPath, linkify } from '../i18n/utils';
 
 interface Veld {
   nl: string;
@@ -38,7 +38,7 @@ function veld(v: Veld): string {
       <div itemscope itemprop="mainEntity" itemtype="https://schema.org/Question" class="faq-item">
         <h2 itemprop="name">{veld(item.vraag)}</h2>
         <div itemscope itemprop="acceptedAnswer" itemtype="https://schema.org/Answer">
-          <p itemprop="text" set:html={linkify(veld(item.antwoord), links)} />
+          <p itemprop="text" set:html={linkify(veld(item.antwoord), {...links,transportPath:getLocalizedPath('/gids/bereikbaarheid',locale),costPath:getLocalizedPath('/gids/kosten',locale),lastMinutePath:getLocalizedPath('/gids/last-minute',locale)})} />
         </div>
       </div>
     ))}
