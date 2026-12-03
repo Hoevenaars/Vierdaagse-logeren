@@ -19,5 +19,5 @@ de:{pending:'Campinginformationen werden geprüft',pendingInfo:'Dieser frühere 
 const heading=path.kind==='city'?c.city+' '+path.cityName:path.kind==='filter'?seoFilterCopy(path.filter,locale).title:provider?.name??c.pending;
 ---
 <BaseLayout title={heading+' | Vierdaagse Logeren'} description={provider?c.note:path.kind==='provider'?c.pendingInfo:heading} locale={locale} noindex={true}>
-{path.kind==='provider' ? <section><h1>{heading}</h1>{provider?<><p>{provider.city}</p><p>{c.note}</p><p><a href={provider.websiteUrl!} rel="noopener noreferrer">{c.source} →</a></p></>:<p>{c.pendingInfo}</p>}<p><a href={getLocalizedPath('/campings',locale)}>{c.browse}</a></p><AlertCapture locale={locale}/></section> : <CampingsView locale={locale} heading={heading} intro="" providers={candidates}/>}
+{path.kind==='provider' ? <section class="reading-page"><header class="reading-heading"><h1>{heading}</h1></header><div class="reading-content">{provider?<><p>{provider.city}</p><p>{c.note}</p><p><a href={provider.websiteUrl!} rel="noopener noreferrer">{c.source} →</a></p></>:<p>{c.pendingInfo}</p>}<p><a href={getLocalizedPath('/campings',locale)}>{c.browse}</a></p></div><AlertCapture locale={locale} defaultStay="camping"/></section> : <CampingsView locale={locale} heading={heading} intro="" providers={candidates}/>}
 </BaseLayout>

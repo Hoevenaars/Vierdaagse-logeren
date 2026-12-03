@@ -15,13 +15,14 @@ en:{intro:'Camping during the Nijmegen Four Days Marches? Consider a tent, carav
 de:{intro:'Camping während der Vierdaagse Nijmegen? Ob Zelt, Wohnwagen, Wohnmobil oder Mietzelt: Melde deine Wünsche auch ohne konkreten Campingplatz.',empty:'Wir prüfen das Angebot für 2027. Es sind noch keine direkt angemeldeten Campingplätze veröffentlicht. Unten findest du öffentliche Quellen für deine Suche.',check:'Worauf solltest du achten?',tips:['Fahrzeit zur Wedren, auch am frühen Morgen.','Sanitäranlagen, Strom, Parkplatz und Nachtruhe.','Gesamtpreis inklusive Zuschlägen und Mindestaufenthalt.','Aktuelle Verfügbarkeit und Stornierungsbedingungen beim Anbieter.'],details:'Unterkunft ansehen',more:'Weitere Unterkünfte',hotels:'Hotels und B&Bs',priv:'Privatunterkünfte',areas:'Orte rund um Nijmegen'}
 }[locale];
 ---
-<section>
-<h1>{heading}</h1><p>{c.intro}</p>
-<AlertCapture locale={locale}/>
+<section class="camping-guide reading-page">
+<header class="reading-heading"><h1>{heading}</h1></header>
+<div class="reading-content"><p>{c.intro}</p>
 {providers.length? <div class="list">{providers.map(p=><article><h2>{p.name}</h2><p>{p.city}</p><a href={getLocalizedPath('/campings/'+p.slug,locale)}>{c.details} →</a></article>)}</div> : <p>{c.empty}</p>}
 {getLocalizedPath('/campings',locale).replace(/\/$/,'')===Astro.url.pathname.replace(/\/$/,'') && <VerifiedStaySources locale={locale} category="camping"/>}
 <h2>{c.check}</h2><ul>{c.tips.map(t=><li>{t}</li>)}</ul>
 {getLocalizedPath('/campings',locale).replace(/\/$/,'')===Astro.url.pathname.replace(/\/$/,'') && <AuthorityContent locale={locale} page="camping"/>}
 <h2>{c.more}</h2><p><a href={getLocalizedPath('/hotels-bb',locale)}>{c.hotels}</a> · <a href={getLocalizedPath('/particuliere-verhuur',locale)}>{c.priv}</a> · <a href={getLocalizedPath('/gebied',locale)}>{c.areas}</a></p>
+</div><AlertCapture locale={locale} defaultStay="camping"/>
 </section>
-<style>.list{display:grid;gap:1rem;grid-template-columns:repeat(auto-fit,minmax(220px,1fr))}article{border:1px solid var(--color-border);border-radius:var(--radius-base);padding:1rem}a,h1{color:var(--color-primary)}li{margin:.5rem 0}</style>
+<style>.list{display:grid;gap:1rem;grid-template-columns:repeat(auto-fit,minmax(220px,1fr))}article{border:1px solid #DFE6DE;border-radius:.7rem;padding:1rem}.camping-guide{max-width:46rem;margin:0 auto}li{margin:.35rem 0}</style>

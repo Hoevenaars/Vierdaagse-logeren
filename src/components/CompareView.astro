@@ -6,4 +6,4 @@ interface Props {locale:Locale}
 const {locale}=Astro.props;
 const c={nl:['Vergelijken','We tonen geen vergelijkingen met ongecontroleerde prijzen. Bekijk het campingoverzicht of geef je wensen door.','Campings bekijken'],en:['Compare stays','We do not compare unverified prices. Browse the campsite information or register your preferences.','Browse campsites'],de:['Unterkünfte vergleichen','Wir vergleichen keine ungeprüften Preise. Sieh dir die Campingübersicht an oder teile uns deine Wünsche mit.','Campingübersicht']}[locale];
 ---
-<h1>{c[0]}</h1><p>{c[1]}</p><p><a href={getLocalizedPath('/campings',locale)}>{c[2]}</a></p><AlertCapture locale={locale}/>
+<section class="reading-page"><header class="reading-heading"><h1>{c[0]}</h1></header><div class="reading-content"><p>{c[1]}</p><p><a href={getLocalizedPath('/campings',locale)}>{c[2]}</a></p></div><AlertCapture locale={locale}/></section>

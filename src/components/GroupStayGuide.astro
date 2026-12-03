@@ -12,7 +12,7 @@ en:{title:'Group accommodation for the Nijmegen Four Days Marches 2027',intro:'T
 de:{title:'Gruppenunterkunft für die Vierdaagse Nijmegen 2027',intro:'Reist du mit einer Wandergruppe an? Ferienhäuser, Gruppenhäuser, temporäre Schlafstellen und Campingplätze mit benachbarten Stellplätzen kommen infrage. Gib die gesamte Personenzahl in einer Anfrage an.',heading:'Praktische Hinweise für Gruppen',tips:['Prüfe einzelne Betten und Bettwäsche.','Vereinbare Aufenthaltsdaten und Änderungen.','Prüfe Sanitäranlagen, frühes Frühstück, Verkehr und Gesamtpreis.'],cta:'Gruppenunterkunft suchen'}
 }[locale];
 ---
-<ContentPage title={c.title+' | Vierdaagse Logeren'} description={c.intro} locale={locale} h1={c.title}>
+<ContentPage title={c.title+' | Vierdaagse Logeren'} description={c.intro} locale={locale} h1={c.title} defaultStay="group">
 <p>{c.intro}</p>
 <VerifiedStaySources locale={locale} category="group"/>
 <h2>{c.heading}</h2><ul>{c.tips.map(x=><li>{x}</li>)}</ul>

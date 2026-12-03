@@ -1,5 +1,6 @@
 ---
 import '../styles/tokens.css';
+import '../styles/editorial.css';
 // Self-hosted via @fontsource, geen request naar een externe font-CDN bij het
 // laden van de pagina. Zie beslissing in 23_DECISION_LOG.md (restyle juli 2026).
 import '@fontsource/inter/400.css';
@@ -89,7 +90,7 @@ const hreflangMap = {
       },
     })} />
   </head>
-  <body>
+  <body class:list={[!isHome && 'editorial-site']}>
     <a href="#main" class="skip-link">Direct naar inhoud</a>
 
     <header>
@@ -111,6 +112,7 @@ const hreflangMap = {
     </header>
 
     <main id="main">
+      {!isHome && <div class="reading-back"><a href={getLocalizedPath('/',locale)}><span aria-hidden="true">←</span> {locale==='nl'?'Terug naar home':locale==='de'?'Zur Startseite':'Back to home'}</a></div>}
       <slot />
     </main>
 

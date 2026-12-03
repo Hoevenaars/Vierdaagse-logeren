@@ -10,6 +10,6 @@ const regions=['city','north','south','hills','maas','rail','west','east'] as co
 ---
 <ContentPage title={c.title+' | Vierdaagse Logeren'} description={c.desc} locale={locale} h1={c.title}>
 <p>{c.intro}</p><p><a href={getLocalizedPath('/gids/bereikbaarheid',locale)}>{c.guide} →</a></p>
-{regions.map(region=><section><h2>{c[region]}</h2><ul class="area-grid">{Object.entries(areas).filter(([,a])=>a.region===region).map(([slug,a])=><li><a href={getLocalizedPath('/gebied/'+slug,locale)}>{a.name} →</a></li>)}</ul></section>)}
+{regions.map(region=><section class="area-section"><h2>{c[region]}</h2><ul class="area-grid">{Object.entries(areas).filter(([,a])=>a.region===region).map(([slug,a])=><li><a href={getLocalizedPath('/gebied/'+slug,locale)}>{a.name} →</a></li>)}</ul></section>)}
 </ContentPage>
-<style>.area-grid{list-style:none;padding:0!important;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,200px),1fr));gap:.6rem}.area-grid a{display:block;border:1px solid var(--color-border);border-radius:var(--radius-base);padding:.7rem;text-decoration:none}.area-grid a:hover{text-decoration:underline}</style>
+<style>.area-section{margin:1.5rem 0}.area-section h2{margin-bottom:.55rem}.area-grid{list-style:none;padding:0!important;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,190px),1fr));column-gap:1rem;row-gap:0;margin:0}.area-grid li{margin:0}.area-grid a{display:block;border-bottom:1px solid #E0E5DF;padding:.6rem 0;text-decoration:none;font-weight:500}.area-grid a:hover{text-decoration:underline}</style>

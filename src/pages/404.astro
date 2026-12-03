@@ -13,10 +13,10 @@ import '../styles/tokens.css';
   <body>
     <main class="not-found">
       <img src="/logos/logo-horizontaal.svg" alt="Vierdaagse Logeren" height="40" />
-      <h1>404, Deze pagina bestaat niet</h1>
-      <p>De pagina die je zoekt is niet gevonden. Ga terug naar de homepage of de campingvergelijker:</p>
+      <h1>Deze pagina kunnen we niet vinden</h1>
+      <p>Misschien is de pagina verplaatst. Via de homepage helpen we je graag verder.</p>
       <ul>
-        <li><a href="/">Nederlands</a></li>
+        <li><a href="/">Naar de homepage</a></li>
         <li><a href="/campings">Campings</a></li>
         <li><a href="/en/">English</a></li>
         <li><a href="/de/">Deutsch</a></li>
@@ -44,11 +44,12 @@ import '../styles/tokens.css';
         list-style: none;
         padding: 0;
         display: flex;
-        gap: var(--space-4);
+        gap: var(--space-3);
+        flex-wrap: wrap;
         justify-content: center;
       }
       a {
-        color: var(--color-accent-1);
+        color: var(--color-primary);
         font-weight: 600;
         text-decoration: none;
       }

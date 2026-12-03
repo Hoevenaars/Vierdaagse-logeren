@@ -7,5 +7,5 @@ const {locale,defaultStay}=Astro.props;
 const allowed=['other','camping','camper','hotel','bb','private','group'];
 const selected=defaultStay&&allowed.includes(defaultStay)?defaultStay as StayValue:undefined;
 ---
-<div class="inline-signup"><WalkerSignup locale={locale} defaultStay={selected}/></div>
-<style>.inline-signup{max-width:36rem;margin:1.25rem auto 2rem}</style>
+<aside class="inline-signup" aria-label={locale==='nl'?'Hulp bij het zoeken':locale==='de'?'Hilfe bei der Suche':'Help finding accommodation'}><WalkerSignup locale={locale} defaultStay={selected} quiet={true}/></aside>
+<style>.inline-signup{max-width:46rem;margin:2.5rem auto 0;padding-top:1.5rem;border-top:1px solid #E5E8E2}</style>

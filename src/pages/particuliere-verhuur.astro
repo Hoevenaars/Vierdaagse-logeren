@@ -5,6 +5,6 @@ import authority from '../data/authority.json';
 const locale='nl' as const;
 const c=authority.pages.private[locale];
 ---
-<ContentPage title={c.title+' | Vierdaagse Logeren'} description={c.desc} locale={locale} h1={c.title}>
+<ContentPage title={c.title+' | Vierdaagse Logeren'} description={c.desc} locale={locale} h1={c.title} defaultStay="private">
 <AuthorityContent locale={locale} page="private"/>
 </ContentPage>

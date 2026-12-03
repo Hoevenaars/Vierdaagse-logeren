@@ -18,7 +18,7 @@ de:{heading:category==='camping'?'Campingplätze mit eigenen Informationen für 
 ---
 <section class="source-list">
 <h2>{c.heading}</h2><p>{c.intro}</p>
-<ul>{entries.map(e=><li><h3>{e.name} · {e.town}</h3><p>{e[locale]}</p><a href={e.url} rel="noopener noreferrer">{c.source} →</a></li>)}</ul>
+<ul>{entries.map(e=><li><div class="source-heading"><h3>{e.name}</h3><span>{e.town}</span></div><p>{e[locale]}</p><a href={e.url} rel="noopener noreferrer">{c.source} →</a></li>)}</ul>
 <p class="checked">{c.checked}</p>
 </section>
-<style>.source-list{margin:2rem 0}.source-list ul{list-style:none;padding:0;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,240px),1fr));gap:.8rem}.source-list li{padding:1rem;border:1px solid var(--color-border);border-radius:var(--radius-base)}h3{margin:0;color:var(--color-primary)}p{margin:.5rem 0}.source-list a{font-weight:600;color:var(--color-primary)}.checked{font-size:.875rem}</style>
+<style>.source-list{margin:2rem 0}.source-list ul{list-style:none;padding:0;display:grid;gap:0;margin:1rem 0}.source-list li{padding:1rem 0;border-bottom:1px solid #E0E5DF}.source-list li:first-child{border-top:1px solid #E0E5DF}.source-heading{display:flex;align-items:baseline;gap:.5rem 1rem;flex-wrap:wrap;justify-content:space-between}.source-heading h3{font-size:1.12rem;font-weight:500;margin:0;color:var(--color-text-dark)}.source-heading span{font-size:.82rem;color:#526058}.source-list p{margin:.5rem 0}.source-list li p{font-size:.93rem}.source-list a{font-weight:500;color:var(--color-primary);font-size:.87rem}.checked{font-size:.82rem;color:#526058}</style>
