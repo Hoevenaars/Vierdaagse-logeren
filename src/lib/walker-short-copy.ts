@@ -4,7 +4,7 @@ export const walkerShortCopy = {
     title:'Overnachten tijdens de Vierdaagse 2027?',
     intro:'Bespaar jezelf het zoekwerk. Geef je voorkeur door en wij bekijken of er een passende slaapplaats voor je is.',
     benefits:['Helemaal gratis','Vrijblijvend','Geen account nodig'],
-    formTitle:'Zoek gratis met ons mee',
+    formTitle:'Wij helpen jou zoeken!',
     formIntro:'Laat je gegevens achter. We nemen contact op als er passend aanbod is.',
     party:'Aantal personen',name:'Naam',email:'E-mailadres',preference:'Hoe wil je overnachten?',
     choose:'Kies je voorkeur',types:['Geen voorkeur','Tent of caravan','Camper','Hotel','B&B','Bij iemand thuis / gastgezin','Groepsverblijf'],
