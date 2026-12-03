@@ -1,0 +1,20 @@
+---
+import AuthorityContent from './AuthorityContent.astro';
+import ContentPage from '../layouts/ContentPage.astro';
+import {getLocalizedPath} from '../i18n/utils';
+import type {Locale} from '../i18n/ui';
+interface Props {locale:Locale}
+const {locale}=Astro.props;
+const c={
+nl:{title:'Gastgezin worden tijdens de Vierdaagse 2027',intro:'Heb je een logeerkamer, een vrij bed of een andere geschikte slaapplaats in Nijmegen of omgeving? Meld je gratis aan als gastgezin. Je bepaalt zelf welke nachten je aanbiedt, welke voorzieningen beschikbaar zijn en welke vergoeding je afspreekt.',cta:'Meld je gratis aan als gastgezin',heading:'Wat spreek je vooraf af?',items:['Welke nachten en hoeveel slaapplaatsen beschikbaar zijn.','De totale vergoeding, eventuele toeristenbelasting en wat is inbegrepen.','Aankomst, vertrek, sanitair, ontbijt en huisregels.','Hoe gasten vroeg in de ochtend bij de Wedren komen.','Controleer de gemeentelijke regels voor tijdelijke verhuur en eventuele toestemming van verhuurder of verzekeraar.'],why:'Geen commissie en geen reservering via ons platform. Wij beoordelen je aanmelding en bekijken welke aanvragen passen. We delen contactgegevens pas met afzonderlijke toestemming. Je maakt zelf afspraken met de wandelaar.',other:'Informatie voor wandelaars die bij een particulier willen slapen'},
+en:{title:'Become a host family for the Nijmegen Four Days Marches 2027',intro:'Have a spare bedroom, bed or other suitable space in or near Nijmegen? Register as a host for free. You decide which nights you offer, the facilities provided and the price agreed with guests.',cta:'Register as a host family for free',heading:'What should you agree in advance?',items:['Available nights and number of beds.','Total price, any tourist tax and what is included.','Arrival, departure, facilities, breakfast and house rules.','Early morning transport to the Wedren.','Check local short-stay rental rules and any necessary landlord or insurer permission.'],why:'No commission or bookings through our platform. We review your registration and relevant requests. Contact details are shared only with separate consent. Arrange the stay directly with the walker.',other:'Information for walkers seeking private accommodation'},
+de:{title:'Gastfamilie werden während der Vierdaagse 2027',intro:'Hast du ein Gästezimmer, freies Bett oder eine andere geeignete Schlafstelle in Nijmegen und Umgebung? Melde dich kostenlos an. Du bestimmst Nächte, Ausstattung und Preis selbst.',cta:'Kostenlos als Gastfamilie anmelden',heading:'Was solltest du vorher vereinbaren?',items:['Verfügbare Nächte und Anzahl der Schlafplätze.','Gesamtpreis, eventuelle Kurtaxe und enthaltene Leistungen.','Ankunft, Abreise, Sanitäranlagen, Frühstück und Hausregeln.','Anreise zur Wedren am frühen Morgen.','Prüfe kommunale Regeln für kurzfristige Vermietung sowie nötige Genehmigungen von Vermieter oder Versicherung.'],why:'Keine Provision oder Buchung über unsere Plattform. Wir prüfen die Anmeldung und passende Anfragen. Kontaktdaten werden nur mit gesonderter Einwilligung weitergegeben. Vereinbare den Aufenthalt direkt mit dem Wanderer.',other:'Informationen für Wanderer, die eine Privatunterkunft suchen'}
+}[locale];
+---
+<ContentPage title={c.title+' | Vierdaagse Logeren'} description={c.intro} locale={locale} h1={c.title} hideLead={true}>
+<p>{c.intro}</p><p><a class="action" href={getLocalizedPath('/verblijf-aanbieden',locale)+'?type=private'}>{c.cta} →</a></p>
+<h2>{c.heading}</h2><ul>{c.items.map(x=><li>{x}</li>)}</ul><p>{c.why}</p>
+<p><a href={getLocalizedPath('/particuliere-verhuur',locale)}>{c.other}</a></p>
+<AuthorityContent page="host" locale={locale}/>
+</ContentPage>
+<style>.action{display:inline-block;background:var(--color-primary);color:var(--color-text-light)!important;padding:.8rem 1rem;border-radius:var(--radius-base);text-decoration:none}</style>

@@ -1,0 +1,19 @@
+---
+import type { Locale } from '../i18n/ui';
+import { getLocalizedPath } from '../i18n/utils';
+interface Props {locale:Locale}
+const {locale}=Astro.props;
+const c={
+nl:{title:'Praktisch: de Vierdaagse 2027',date:'Wandeldagen',days:'20 t/m 23 juli 2027',registration:'Aanmelddagen burgerdeelnemers',regdays:'18 juli 13.00–17.00 · 19 juli 10.00–17.00',start:'Start en finish burgerdeelnemers',stay:'Hoeveel nachten heb ik nodig?',answer:'Plan je aankomst vóór je aanmeldmoment en je vertrek na de laatste wandeldag. Een verblijf van zondag 18 tot zaterdag 24 juli is bijvoorbeeld zes nachten. Controleer wat bij jouw planning past.',transport:'Kies je verblijf op bereikbaarheid, niet alleen afstand. Controleer de vroegste bus of trein, een veilige fietsroute en de terugweg na de finish.',sources:'Officiële bronnen',checked:'Informatie geraadpleegd op 3 december 2026.',offer:'Slaapplaats beschikbaar als particulier?'},
+en:{title:'Practical information: Four Days Marches 2027',date:'Walking days',days:'20–23 July 2027',registration:'Civilian sign-in days',regdays:'18 July 13:00–17:00 · 19 July 10:00–17:00',start:'Civilian start and finish',stay:'How many nights do I need?',answer:'Plan to arrive before your registration appointment and leave after the final walking day. A stay from Sunday 18 to Saturday 24 July is six nights, for example. Check what fits your schedule.',transport:'Choose accommodation based on travel options, not distance alone. Check early bus or train services, a safe cycling route and your return journey.',sources:'Official sources',checked:'Information consulted on 3 December 2026.',offer:'Can you offer a room as a private host?'},
+de:{title:'Praktische Informationen: Vierdaagse 2027',date:'Wandertage',days:'20.–23. Juli 2027',registration:'Anmeldetage ziviler Teilnehmer',regdays:'18. Juli 13–17 Uhr · 19. Juli 10–17 Uhr',start:'Start und Ziel ziviler Teilnehmer',stay:'Wie viele Nächte brauche ich?',answer:'Plane deine Anreise vor der Anmeldung und deine Abreise nach dem letzten Wandertag. Von Sonntag, 18. Juli, bis Samstag, 24. Juli, sind es beispielsweise sechs Nächte. Prüfe deinen persönlichen Zeitplan.',transport:'Wähle die Unterkunft nach Erreichbarkeit, nicht nur nach Entfernung. Prüfe frühe Bus- oder Zugverbindungen, sichere Fahrradrouten und den Rückweg.',sources:'Offizielle Quellen',checked:'Informationen abgerufen am 3. Dezember 2026.',offer:'Kannst du privat eine Schlafstelle anbieten?'}
+}[locale];
+---
+<section class="facts">
+<h2>{c.title}</h2>
+<dl><div><dt>{c.date}</dt><dd>{c.days}</dd></div><div><dt>{c.registration}</dt><dd>{c.regdays}</dd></div><div><dt>{c.start}</dt><dd>Wedren · Waldeck Pyrmontsingel 40, Nijmegen</dd></div></dl>
+<h3>{c.stay}</h3><p>{c.answer}</p><p>{c.transport}</p>
+<p class="sources">{c.sources}: <a href="https://www.4daagse.nl/en/media">4Daagse 2027</a> · <a href="https://www.4daagse.nl/de-4daagseweek/aanmelden">4Daagse</a> · <a href="https://9292.nl/">9292</a>. {c.checked}</p>
+<p><a href={getLocalizedPath('/gastgezin',locale)}>{c.offer} →</a></p>
+</section>
+<style>.facts{margin:2rem 0}.facts dl{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,200px),1fr));gap:.75rem}.facts dl div{border:1px solid var(--color-border);border-radius:var(--radius-base);padding:1rem}.facts dt{font-size:.875rem}.facts dd{font-weight:700;margin:0;color:var(--color-primary)}.facts h3{margin-bottom:0}.facts p{margin:.5rem 0}.sources{font-size:.875rem}.facts a{color:var(--color-primary);font-weight:600}</style>

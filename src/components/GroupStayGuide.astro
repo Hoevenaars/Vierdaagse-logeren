@@ -1,0 +1,20 @@
+---
+import AuthorityContent from './AuthorityContent.astro';
+import ContentPage from '../layouts/ContentPage.astro';
+import VerifiedStaySources from './VerifiedStaySources.astro';
+import {getLocalizedPath} from '../i18n/utils';
+import type {Locale} from '../i18n/ui';
+interface Props{locale:Locale}
+const {locale}=Astro.props;
+const c={
+nl:{title:'Groepsaccommodatie tijdens de Vierdaagse 2027',intro:'Samen met je wandelgroep overnachten in of rond Nijmegen? Denk aan groepshuizen, vakantiehuizen, tijdelijke slaaplocaties en campings met gezamenlijke plaatsen. Geef in één aanvraag het totale aantal personen door.',heading:'Praktisch voor groepen',tips:['Controleer hoeveel aparte bedden beschikbaar zijn en of beddengoed inbegrepen is.','Spreek af of iedereen dezelfde nachten blijft en hoe wijzigingen worden afgehandeld.','Controleer sanitair, vroeg ontbijt, vervoer en de totale groepsprijs.'],cta:'Zoek een groepsverblijf'},
+en:{title:'Group accommodation for the Nijmegen Four Days Marches 2027',intro:'Travelling with a walking group? Consider holiday homes, group houses, temporary sleeping venues and campsites with adjacent pitches. Register the total number of guests in one request.',heading:'Practical considerations for groups',tips:['Check separate beds and whether linen is included.','Agree on dates and how changes are handled.','Check facilities, early breakfast, transport and total group price.'],cta:'Find group accommodation'},
+de:{title:'Gruppenunterkunft für die Vierdaagse Nijmegen 2027',intro:'Reist du mit einer Wandergruppe an? Ferienhäuser, Gruppenhäuser, temporäre Schlafstellen und Campingplätze mit benachbarten Stellplätzen kommen infrage. Gib die gesamte Personenzahl in einer Anfrage an.',heading:'Praktische Hinweise für Gruppen',tips:['Prüfe einzelne Betten und Bettwäsche.','Vereinbare Aufenthaltsdaten und Änderungen.','Prüfe Sanitäranlagen, frühes Frühstück, Verkehr und Gesamtpreis.'],cta:'Gruppenunterkunft suchen'}
+}[locale];
+---
+<ContentPage title={c.title+' | Vierdaagse Logeren'} description={c.intro} locale={locale} h1={c.title}>
+<p>{c.intro}</p><p><a href={getLocalizedPath('/verblijf-zoeken',locale)+'?type=group'}>{c.cta} →</a></p>
+<VerifiedStaySources locale={locale} category="group"/>
+<h2>{c.heading}</h2><ul>{c.tips.map(x=><li>{x}</li>)}</ul>
+<AuthorityContent page="group" locale={locale}/>
+</ContentPage>

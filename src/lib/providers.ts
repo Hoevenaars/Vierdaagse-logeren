@@ -6,7 +6,8 @@ export function getAllProviders(): Provider[] {
 }
 
 export function getPublishedProviders(): Provider[] {
-  return providers.filter((provider) => provider.status === 'active' || provider.status === 'sold_out');
+  // Legacy seed records are not independently verified. Keep them for audit, not publication.
+  return providers.filter(p => p.status === 'active' && p.verified && Boolean(p.websiteUrl) && p.pricingRules.some(r => Boolean(r.sourceUrl) && !r.sourceUrl?.includes('vierdaagselogeren.nl/bronnen/handmatig')));
 }
 
 export function getProviderBySlug(slug: string): Provider | undefined {

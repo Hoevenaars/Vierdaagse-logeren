@@ -2,50 +2,22 @@
 import type { Locale } from '../i18n/ui';
 import BaseLayout from '../layouts/BaseLayout.astro';
 import CampingsView from './CampingsView.astro';
-import ProviderDetailView from './ProviderDetailView.astro';
-import { seoFilterCopy, type CampingPathKind } from '../lib/routes';
-import { getProviderBySlug, getProvidersByCity, getPublishedProviders } from '../lib/providers';
-import { defaultSearchQuery, providersForSeoFilter, type SearchQuery } from '../lib/search';
-
-interface Props {
-  locale: Locale;
-  path: CampingPathKind;
-}
-
-const { locale, path } = Astro.props;
-const provider = path.kind === 'provider' ? getProviderBySlug(path.slug) : undefined;
-const cityProviders = path.kind === 'city' ? getProvidersByCity(path.citySlug) : undefined;
-const filterCopy = path.kind === 'filter' ? seoFilterCopy(path.filter, locale) : null;
-const filterProviders = path.kind === 'filter' ? providersForSeoFilter(getPublishedProviders(), path.filter) : undefined;
-const heading = path.kind === 'city'
-  ? (locale === 'de' ? `Vierdaagse-Campings ${path.cityName}` : locale === 'en' ? `Four Days Marches campsites in ${path.cityName}` : `Vierdaagsecampings ${path.cityName}`)
-  : filterCopy?.title ?? '';
-const intro = path.kind === 'city'
-  ? (locale === 'de'
-      ? `Campings in ${path.cityName} zum Vergleich von Gesamtpreis und Distanz zur Wedren.`
-      : locale === 'en'
-        ? `Campsites in ${path.cityName}, comparable on total price and distance to the Wedren.`
-        : `Campings en wandelterreinen in ${path.cityName}, vergelijkbaar op totale prijs en afstand tot de Wedren.`)
-  : filterCopy?.intro ?? '';
-
-const query: SearchQuery = defaultSearchQuery();
-if (path.kind === 'filter' && path.filter === 'met-stroom') query.electricity = true;
-if (path.kind === 'filter' && path.filter === 'met-camper') query.stayType = 'camper';
+import AlertCapture from './AlertCapture.astro';
+import { seoFilterCopy,type CampingPathKind } from '../lib/routes';
+import { getProviderBySlug,getProvidersByCity,getPublishedProviders } from '../lib/providers';
+import { providersForSeoFilter } from '../lib/search';
+import { getLocalizedPath } from '../i18n/utils';
+interface Props {locale:Locale;path:CampingPathKind}
+const {locale,path}=Astro.props;
+const provider=path.kind==='provider'?getProviderBySlug(path.slug):undefined;
+const candidates=path.kind==='city'?getProvidersByCity(path.citySlug):path.kind==='filter'?providersForSeoFilter(getPublishedProviders(),path.filter):[];
+const c={
+nl:{pending:'Campinginformatie wordt gecontroleerd',pendingInfo:'Deze oude vermelding is niet beschikbaar zolang de informatie niet onafhankelijk is gecontroleerd.',browse:'Bekijk het campingoverzicht',source:'Website van de aanbieder',note:'Controleer actuele prijzen en beschikbaarheid rechtstreeks bij de aanbieder.',city:'Vierdaagsecampings'},
+en:{pending:'Campsite information under review',pendingInfo:'This previous listing is unavailable until its information has been independently checked.',browse:'Browse campsite information',source:'Provider website',note:'Check current prices and availability directly with the provider.',city:'Four Days Marches campsites in'},
+de:{pending:'Campinginformationen werden geprüft',pendingInfo:'Dieser frühere Eintrag ist erst nach unabhängiger Prüfung wieder verfügbar.',browse:'Campingübersicht ansehen',source:'Website des Anbieters',note:'Prüfe aktuelle Preise und Verfügbarkeit direkt beim Anbieter.',city:'Vierdaagse-Campingplätze in'}
+}[locale];
+const heading=path.kind==='city'?c.city+' '+path.cityName:path.kind==='filter'?seoFilterCopy(path.filter,locale).title:provider?.name??c.pending;
 ---
-
-{provider ? (
-  <BaseLayout title={provider.content.metaTitle} description={provider.content.metaDescription} locale={locale}>
-    <ProviderDetailView locale={locale} provider={provider} />
-  </BaseLayout>
-) : (
-  <BaseLayout title={`${heading} | Vierdaagse Logeren`} description={intro} locale={locale}>
-    <CampingsView
-      locale={locale}
-      heading={heading}
-      intro={intro}
-      providers={cityProviders ?? filterProviders}
-      titleAddon={filterProviders ? `${filterProviders.length}` : undefined}
-      query={query}
-    />
-  </BaseLayout>
-)}
+<BaseLayout title={heading+' | Vierdaagse Logeren'} description={provider?c.note:path.kind==='provider'?c.pendingInfo:heading} locale={locale} noindex={true}>
+{path.kind==='provider' ? <section><h1>{heading}</h1>{provider?<><p>{provider.city}</p><p>{c.note}</p><p><a href={provider.websiteUrl!} rel="noopener noreferrer">{c.source} →</a></p></>:<p>{c.pendingInfo}</p>}<p><a href={getLocalizedPath('/campings',locale)}>{c.browse}</a></p><AlertCapture locale={locale}/></section> : <CampingsView locale={locale} heading={heading} intro="" providers={candidates}/>}
+</BaseLayout>

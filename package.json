@@ -10,7 +10,8 @@
     "build": "astro build",
     "preview": "astro preview",
     "test": "tsx --test packages/pricing-engine/src/calculate.test.ts packages/ranking-engine/src/rank.test.ts packages/mutation-policy/src/policy.test.ts",
-    "translate": "node scripts/translate-content.mjs"
+    "translate": "node scripts/translate-content.mjs",
+    "test:content": "node --test scripts/authority-content.test.mjs"
   },
   "dependencies": {
     "@astrojs/sitemap": "^3.7.3",

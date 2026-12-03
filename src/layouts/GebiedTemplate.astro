@@ -1,88 +1,30 @@
 ---
 import ContentPage from './ContentPage.astro';
-import type { Locale } from '../i18n/ui';
-import { useTranslations } from '../i18n/utils';
-
-interface GebiedVeld {
-  nl: string;
-  de: string;
-  en: string;
-}
-
-interface GebiedData {
-  slug: string;
-  naam: string;
-  titel: GebiedVeld;
-  seoBeschrijving: GebiedVeld;
-  intro: GebiedVeld;
-  afstand: GebiedVeld;
-  typeVerblijf: GebiedVeld;
-  praktisch: GebiedVeld;
-}
-
-interface Props {
-  data: GebiedData;
-  locale: Locale;
-}
-
-const { data, locale } = Astro.props;
-const t = useTranslations(locale);
-
-// Val terug op NL zolang een vertaling nog leeg is (concept nog niet gecontroleerd).
-function veld(v: GebiedVeld): string {
-  return v[locale]?.trim() ? v[locale] : v.nl;
-}
-
-// Onderscheid "nog in te vullen" van een echte, afgeronde tip, zodat een halve
-// gemeentepagina er niet uitziet als een complete. Zie brandbook-restyle-notitie.
-function isPlaceholder(text: string): boolean {
-  return /^\[.*\]$/.test(text.trim());
-}
-
-const labels = {
-  afstand: { nl: 'Afstand tot Nijmegen/de route', de: 'Entfernung nach Nijmegen/zur Route', en: 'Distance to Nijmegen/the route' },
-  type: { nl: 'Type verblijf in dit gebied', de: 'Unterkunftsarten in dieser Region', en: 'Type of stay in this area' },
-  praktisch: { nl: 'Praktisch', de: 'Praktisches', en: 'Practical info' },
-  verder: { nl: 'Verder zoeken', de: 'Weiter suchen', en: 'Keep looking' },
-  camping: { nl: 'Campings bekijken', de: 'Campingplätze ansehen', en: 'Browse campsites' },
-  hotels: { nl: "Hotels & B&B's bekijken", de: 'Hotels & B&Bs ansehen', en: 'Browse hotels & B&Bs' },
-  particulier: { nl: 'Particuliere verhuur bekijken', de: 'Privatunterkünfte ansehen', en: 'Browse private stays' },
-  gidsLink: { nl: 'Gids: wanneer moet je boeken?', de: 'Ratgeber: Wann solltest du buchen?', en: 'Guide: when should you book?' },
-} as const;
-
-const afstandText = veld(data.afstand);
-const typeText = veld(data.typeVerblijf);
-const praktischText = veld(data.praktisch);
+import {getLocalizedPath} from '../i18n/utils';
+import type {Locale} from '../i18n/ui';
+import {platformCopy} from '../lib/platform-copy';
+import areas from '../data/area-guides.json';
+interface Area{ name:string; region:string; near:string[]; nl:string[]; en:string[]; de:string[] }
+interface Props{data:{slug:string;naam:string};locale:Locale}
+const {data,locale}=Astro.props;
+const area=(areas as Record<string,Area>)[data.slug];
+const href=(path:string)=>getLocalizedPath(path,locale);
+const c={
+nl:{title:'Overnachten in '+area.name+' tijdens de Vierdaagse 2027',desc:'Zoek een verblijf in '+area.name+' tijdens de Nijmeegse Vierdaagse. Lokale informatie over bereikbaarheid, vervoer en slaapplaatsen.',local:'Waarom hier overnachten?',travel:'Zo bereik je de Wedren',check:'Wat controleer je bij je accommodatie?',items:['De exacte nachten, het bedtype en de totale prijs voor je gezelschap.','De reis van het verblijf naar de start en terug, op je eigen starttijd.','Vroege toegang, sanitair, ontbijt en mogelijkheden om te herstellen.','De definitieve beschikbaarheid en voorwaarden rechtstreeks bij de aanbieder.'],alternative:'Vergelijk ook deze plaatsen',options:'Verblijfstypes',sources:'Bronnen en reisplanning',note:'Geen reistijd of beschikbaarheid gegarandeerd. Controleer de verbinding voor jouw adres en wandeldag. Bronverwijzingen geraadpleegd op 3 december 2026.',transport:'Gids: vervoer naar de Wedren',cost:'Gids: totale verblijfskosten',all:'Alle gebieden',request:'Geef je zoekplaats door in het opmerkingenveld.'},
+en:{title:'Stay in '+area.name+' during the Four Days Marches 2027',desc:'Find accommodation in '+area.name+' with local transport and practical information for Nijmegen Four Days Marches.',local:'Why stay here?',travel:'Getting to the Wedren',check:'What to check with your accommodation',items:['Exact dates, beds and total price for your party.','The entire journey to the start and back for your own start time.','Early access, bathroom facilities, breakfast and recovery.','Availability and booking terms directly with the provider.'],alternative:'Compare nearby areas',options:'Accommodation types',sources:'Sources and journey planning',note:'No guaranteed journey times or availability. Check your address and event date. Sources consulted on 3 December 2026.',transport:'Guide: transport to the Wedren',cost:'Guide: total costs',all:'All areas',request:'Mention your preferred area in the notes.'},
+de:{title:'Übernachten in '+area.name+' während der Vierdaagse 2027',desc:'Unterkunft in '+area.name+' zur Vierdaagse Nijmegen finden: lokale Informationen, Verkehr und Schlafplätze.',local:'Warum hier übernachten?',travel:'Anreise zur Wedren',check:'Was bei der Unterkunft prüfen?',items:['Genaue Nächte, Betten und Gesamtpreis für deine Gruppe.','Gesamter Hin- und Rückweg passend zur eigenen Startzeit.','Früher Zugang, Sanitär, Frühstück und Erholung.','Verfügbarkeit und Bedingungen direkt beim Anbieter.'],alternative:'Benachbarte Orte vergleichen',options:'Unterkunftsarten',sources:'Quellen und Reiseplanung',note:'Keine garantierten Fahrzeiten oder Verfügbarkeit. Prüfe deine Adresse und den Wandertag. Quellen abgerufen am 3. Dezember 2026.',transport:'Ratgeber: Verkehr zur Wedren',cost:'Ratgeber: Gesamtkosten',all:'Alle Orte',request:'Nenne deinen Wunschort im Kommentarfeld.'}
+}[locale];
+const sourceList=[['4Daagse','https://www.4daagse.nl/voorbereiden/vervoer'],['9292','https://9292.nl/'],...(area.region==='maas'?[['Arriva Maaslijn','https://www.arriva.nl/plan-je-reis/dienstregeling/aanpassingen-in-de-dienstregeling/de-maaslijn/'],['ProRail Maaslijn','https://www.prorail.nl/projecten/maaslijn']]:[]),...(area.region==='rail'||area.region==='north'||area.region==='city'?[['NS','https://www.ns.nl/reizen/bestemmingen/nijmegen']]:[]),...(area.region==='hills'||area.region==='east'?[['Visit Nijmegen','https://www.visitnijmegen.com/berg-en-dal/fietsen']]:[])];
+const p=platformCopy[locale];
 ---
-
-<ContentPage
-  title={`${veld(data.titel)} | Vierdaagse Logeren`}
-  description={veld(data.seoBeschrijving)}
-  locale={locale}
-  h1={veld(data.titel)}
->
-  <p>{veld(data.intro)}</p>
-
-  <h2>{labels.afstand[locale]}</h2>
-  <p class={isPlaceholder(afstandText) ? 'callout callout--open' : 'callout callout--tip'}>
-    {afstandText}
-  </p>
-
-  <h2>{labels.type[locale]}</h2>
-  <p class={isPlaceholder(typeText) ? 'callout callout--open' : 'callout callout--tip'}>
-    {typeText}
-  </p>
-
-  <h2>{labels.praktisch[locale]}</h2>
-  <p class={isPlaceholder(praktischText) ? 'callout callout--open' : 'callout callout--tip'}>
-    {praktischText}
-  </p>
-
-  <h2>{labels.verder[locale]}</h2>
-  <ul>
-    <li><a href={`/${locale === 'nl' ? '' : locale + '/'}camping`}>{labels.camping[locale]}</a></li>
-    <li><a href={`/${locale === 'nl' ? '' : locale + '/'}hotels-bb`}>{labels.hotels[locale]}</a></li>
-    <li><a href={`/${locale === 'nl' ? '' : locale + '/'}particuliere-verhuur`}>{labels.particulier[locale]}</a></li>
-    <li><a href={`/${locale === 'nl' ? '' : locale + '/'}gids/wanneer-boeken`}>{labels.gidsLink[locale]}</a></li>
-  </ul>
+<ContentPage title={c.title+' | Vierdaagse Logeren'} description={c.desc} locale={locale} h1={c.title} article={true}>
+<p>{area[locale][0]}</p>
+<p><a href={href('/verblijf-zoeken')}>{p.search} →</a> · {c.request}</p>
+<h2>{c.travel}</h2><p>{area[locale][1]}</p>
+<p><a href={href('/gids/bereikbaarheid')}>{c.transport}</a></p>
+<h2>{c.check}</h2><ul>{c.items.map(x=><li>{x}</li>)}</ul><p><a href={href('/gids/kosten')}>{c.cost}</a></p>
+<h2>{c.options}</h2><p>{['/campings','/hotels-bb','/particuliere-verhuur','/groepsverblijf'].map((path,i)=><><a href={href(path)}>{p.links[[0,1,2,4][i]]}</a>{i<3?' · ':''}</>)}</p>
+<h2>{c.alternative}</h2><ul>{area.near.map(slug=><li><a href={href('/gebied/'+slug)}>{(areas as Record<string,Area>)[slug].name}</a></li>)}</ul><p><a href={href('/gebied')}>{c.all}</a></p>
+<h2>{c.sources}</h2><p>{c.note}</p><p>{sourceList.map(([name,url],i)=><><a href={url}>{name}</a>{i<sourceList.length-1?' · ':''}</>)}</p>
+<p><a href={href('/verblijf-aanbieden')}>{p.offer} →</a></p>
 </ContentPage>

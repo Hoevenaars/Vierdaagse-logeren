@@ -1,14 +1,8 @@
 ---
 import BaseLayout from '../../layouts/BaseLayout.astro';
 import HomeView from '../../components/HomeView.astro';
-
-const locale = 'de' as const;
+import { platformCopy } from '../../lib/platform-copy';
+const locale='de' as const;
+const c=platformCopy[locale];
 ---
-
-<BaseLayout
-  title="Vierdaagse Logeren | Finde den Vierdaagse-Campingplatz, der zu dir passt"
-  description="Vergleiche Vierdaagse-Campingplätze nach Gesamtpreis, Distanz zur Wedren, Anreise und Ausstattung."
-  locale={locale}
->
-  <HomeView locale={locale} />
-</BaseLayout>
+<BaseLayout title={c.title+' | Vierdaagse Logeren'} description={c.intro} locale={locale}><HomeView locale={locale}/></BaseLayout>

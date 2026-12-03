@@ -1,0 +1,15 @@
+---
+import ContentPage from '../layouts/ContentPage.astro';
+import areas from '../data/area-guides.json';
+import {getLocalizedPath} from '../i18n/utils';
+import type {Locale} from '../i18n/ui';
+interface Props{locale:Locale}
+const {locale}=Astro.props;
+const c={nl:{title:'Overnachten rond Nijmegen tijdens de Vierdaagse 2027',desc:'Vergelijk 22 plaatsen rond Nijmegen op ligging, vervoersmogelijkheden en praktische verblijfstips.',intro:'Zoek op het adres en de volledige reis naar de Wedren. Een dorp buiten Nijmegen kan goed passen, maar controleer de eerste bus of trein en de terugweg. We geven geen onbevestigde reistijden of beschikbaarheid.',north:'Ten noorden van de Waal',city:'Nijmegen',rail:'Plaatsen met treinstation',west:'Westelijk en aan de Maas',south:'Ten zuiden van Nijmegen',maas:'Langs de Maaslijn',hills:'Heuvelgebied',east:'Riviergebied en oostelijke regio',guide:'Lees de vervoersgids'},en:{title:'Where to stay around Nijmegen in 2027',desc:'Compare 22 places around Nijmegen by location, transport options and practical accommodation advice.',intro:'Search by exact address and the full journey to the Wedren. A village outside Nijmegen may work if early transport and the return are feasible. We do not give unconfirmed journey times or vacancies.',north:'North of the Waal',city:'Nijmegen',rail:'Rail towns',west:'West and near the Maas',south:'South of Nijmegen',maas:'Maaslijn railway',hills:'Hills',east:'Eastern river region',guide:'Read the transport guide'},de:{title:'Übernachten rund um Nijmegen 2027',desc:'22 Orte rund um Nijmegen nach Lage, Verkehr und praktischen Unterkunftstipps vergleichen.',intro:'Suche nach genauer Adresse und gesamtem Weg zur Wedren. Ein Dorf außerhalb kann passen, wenn frühe Verbindung und Rückweg funktionieren. Wir nennen keine unbestätigten Fahrzeiten oder freien Plätze.',north:'Nördlich der Waal',city:'Nijmegen',rail:'Orte mit Bahnhof',west:'Westen und Maas',south:'Südlich von Nijmegen',maas:'Maaslijn-Bahnstrecke',hills:'Hügelland',east:'Östliches Flussgebiet',guide:'Verkehrsratgeber lesen'}}[locale];
+const regions=['city','north','south','hills','maas','rail','west','east'] as const;
+---
+<ContentPage title={c.title+' | Vierdaagse Logeren'} description={c.desc} locale={locale} h1={c.title}>
+<p>{c.intro}</p><p><a href={getLocalizedPath('/gids/bereikbaarheid',locale)}>{c.guide} →</a></p>
+{regions.map(region=><section><h2>{c[region]}</h2><ul class="area-grid">{Object.entries(areas).filter(([,a])=>a.region===region).map(([slug,a])=><li><a href={getLocalizedPath('/gebied/'+slug,locale)}>{a.name} →</a></li>)}</ul></section>)}
+</ContentPage>
+<style>.area-grid{list-style:none;padding:0!important;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,200px),1fr));gap:.6rem}.area-grid a{display:block;border:1px solid var(--color-border);border-radius:var(--radius-base);padding:.7rem;text-decoration:none}.area-grid a:hover{text-decoration:underline}</style>

@@ -1,0 +1,44 @@
+---
+import type { Locale } from '../i18n/ui';
+import { getLocalizedPath } from '../i18n/utils';
+import { platformCopy } from '../lib/platform-copy';
+interface Props { locale: Locale; kind:'walker'|'provider' }
+const {locale,kind}=Astro.props;
+const walker=kind==='walker';
+const platform=platformCopy[locale];
+const c={
+nl:{name:'Naam',location:'Naam accommodatie',email:'E-mailadres',town:'Plaats',type:'Verblijfstype',party:'Aantal personen',capacity:'Capaciteit (optioneel)',message:'Wensen of bijzonderheden (optioneel)',privacy:'Ik geef toestemming om mijn aanvraag te verwerken en mij hierover te mailen.',policy:'Privacyverklaring',send:'Gratis aanmelden',busy:'Bezig…',done:'Bedankt! Je aanmelding is ontvangen.',error:'Aanmelden mislukt. Probeer het opnieuw.',types:['Geen voorkeur','Camping','Camperplaats','Hotel','B&B','Particulier verblijf','Vakantiehuis / groepsverblijf']},
+en:{name:'Name',location:'Accommodation name',email:'Email address',town:'Town',type:'Accommodation type',party:'Number of people',capacity:'Capacity (optional)',message:'Preferences or details (optional)',privacy:'I consent to processing my request and receiving relevant emails.',policy:'Privacy notice',send:'Register for free',busy:'Submitting…',done:'Thank you! Your registration has been received.',error:'Registration failed. Please try again.',types:['No preference','Campsite','Camper pitch','Hotel','B&B','Private accommodation','Holiday home / group stay']},
+de:{name:'Name',location:'Name der Unterkunft',email:'E-Mail-Adresse',town:'Ort',type:'Unterkunftsart',party:'Anzahl Personen',capacity:'Kapazität (optional)',message:'Wünsche oder Besonderheiten (optional)',privacy:'Ich stimme der Verarbeitung meiner Anfrage und dazugehörigen E-Mails zu.',policy:'Datenschutzerklärung',send:'Kostenlos anmelden',busy:'Wird gesendet…',done:'Danke! Deine Anmeldung ist eingegangen.',error:'Anmeldung fehlgeschlagen. Bitte erneut versuchen.',types:['Keine Präferenz','Campingplatz','Wohnmobilstellplatz','Hotel','B&B','Privatunterkunft','Ferienhaus / Gruppenunterkunft']}
+}[locale];
+const values=['other','camping','camper','hotel','bb','private','group'];
+---
+<section class="signup">
+<h1>{walker?platform.search:platform.offer}</h1><p>{walker?platform.walkerIntro:platform.providerIntro}</p>
+<form action="/api/submit-signup" method="post" data-platform-signup data-done={c.done} data-error={c.error} data-busy={c.busy}>
+<input type="hidden" name="kind" value={kind}/><input type="hidden" name="locale" value={locale}/>
+<label>{walker?c.name:c.location}<input name="name" required maxlength="120" autocomplete={walker?'name':'organization'}/></label>
+<label>{c.email}<input name="email" type="email" required maxlength="254" autocomplete="email"/></label>
+{!walker && <label>{c.town}<input name="town" required maxlength="120" autocomplete="address-level2"/></label>}
+<label>{c.type}<select name="accommodation_type" required>{values.map((v,i)=><option value={v} selected={walker?i===0:i===1}>{!walker&&i===0?(locale==='nl'?'Anders':locale==='de'?'Sonstiges':'Other'):c.types[i]}</option>)}</select></label>
+<label>{walker?c.party:c.capacity}<input type="number" name="party_size" min="1" max="500" required={walker} value={walker?1:undefined}/></label>
+<label>{c.message}<textarea name="message" rows="3" maxlength="2000"></textarea></label>
+<div class="hp" aria-hidden="true"><label>Website<input name="website_hp" tabindex="-1" autocomplete="off"/></label></div>
+<label class="consent"><input name="privacy" type="checkbox" required value="1"/><span>{c.privacy} <a href={getLocalizedPath('/privacy',locale)}>{c.policy}</a></span></label>
+<button type="submit">{c.send}</button><p role="status" aria-live="polite"></p>
+</form>
+{!walker && <aside class="provider-guide"><h2>{locale==='nl'?'Wat maakt je aanbod interessant?':locale==='de'?'Was macht dein Angebot interessant?':'What makes your offer useful?'}</h2><p>{locale==='nl'?'Vermeld het aantal beschikbare slaapplaatsen, de nachten, voorzieningen, eventuele minimumverblijfsduur en hoe lopers naar de start kunnen reizen. Geef alleen bevestigde informatie door. Aanmelden is gratis; je regelt zelf de reservering en betaling.':locale==='de'?'Nenne Schlafplätze, Nächte, Ausstattung, Mindestaufenthalt und Verkehr zum Start. Gib nur bestätigte Informationen an. Die Anmeldung ist kostenlos; du regelst Buchung und Zahlung selbst.':'Include available beds or pitches, dates, facilities, minimum stay and transport to the starting area. Provide confirmed information only. Registration is free; you manage bookings and payments directly.'}</p><p><a href={getLocalizedPath('/gastgezin',locale)}>{locale==='nl'?'Lees onze gastgezingids':locale==='de'?'Gastgeberratgeber lesen':'Read our host guide'}</a></p></aside>}
+<p><a href={getLocalizedPath(walker?'/verblijf-aanbieden':'/verblijf-zoeken',locale)}>{walker?platform.offer:platform.search}</a></p>
+</section>
+<style>
+.signup{max-width:40rem;margin:0 auto 2rem}h1{color:var(--color-primary);line-height:1.15}form{background:var(--color-secondary);padding:clamp(1rem,4vw,2rem);border-radius:var(--radius-base);display:grid;gap:.85rem}label{display:grid;gap:.25rem;font-weight:600}input,select,textarea{min-width:0;font:inherit;border:1px solid var(--color-border);border-radius:var(--radius-base);padding:.7rem;background:white}.consent{display:flex;align-items:flex-start;font-weight:400}.consent input{margin:.4rem .3rem 0 0}button{background:var(--color-primary);color:var(--color-text-light);font:inherit;font-weight:700;border:0;border-radius:var(--radius-base);padding:.85rem;cursor:pointer}button:disabled{opacity:.6}.hp{position:absolute;left:-10000px;width:1px;height:1px;overflow:hidden}p[role=status]{margin:0}a{color:var(--color-primary)}
+</style>
+<script>
+document.querySelectorAll<HTMLFormElement>('form[data-platform-signup]').forEach(form=>{
+const button=form.querySelector('button')!,status=form.querySelector('[role=status]')!;
+const stayType=new URLSearchParams(location.search).get('type');
+const select=form.querySelector<HTMLSelectElement>('select[name="accommodation_type"]');
+if(stayType&&select&&Array.from(select.options).some(option=>option.value===stayType))select.value=stayType;
+form.addEventListener('submit',async e=>{e.preventDefault();if(button.disabled)return;button.disabled=true;status.textContent=form.dataset.busy||'...';try{const result=await fetch(form.action,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(Object.fromEntries(new FormData(form)))});if(!result.ok)throw Error('registration');form.reset();status.textContent=form.dataset.done||'OK';}catch{status.textContent=form.dataset.error||'Error';}finally{button.disabled=false;}});
+});
+</script>

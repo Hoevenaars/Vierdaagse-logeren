@@ -162,9 +162,9 @@
     },
     {
       "key": "footer.disclosure",
-      "nl": "Deze site bevat affiliate-links. Vierdaagse Logeren is onafhankelijk van Stichting DE4D en de gemeente Nijmegen.",
-      "de": "Diese Website enthält Affiliate-Links. Vierdaagse Logeren ist unabhängig von der Stichting DE4D und der Gemeinde Nijmegen.",
-      "en": "This site contains affiliate links. Vierdaagse Logeren is independent from Stichting DE4D and the municipality of Nijmegen.",
+      "nl": "Vierdaagse Logeren is onafhankelijk van Stichting DE4D en de gemeente Nijmegen. Wij ontvangen geen boekingscommissie.",
+      "de": "Unabhängig von der Stichting DE4D und der Gemeinde Nijmegen. Keine Buchungsprovision.",
+      "en": "Independent of Stichting DE4D and the municipality of Nijmegen. No booking commission.",
       "vertaalstatus": {
         "de": "vastgelegd-niet-vertalen",
         "en": "vastgelegd-niet-vertalen"

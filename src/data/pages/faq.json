@@ -22,9 +22,9 @@
         "en": "When should I book for the Four Days Marches?"
       },
       "antwoord": {
-        "nl": "Zo vroeg mogelijk, zodra de data bekend zijn. Campings en centrale hotels raken vaak al maanden van tevoren vol. Lees de [volledige gids]({{gidsPath}}) voor een concrete planning.",
-        "de": "So früh wie möglich, sobald die Termine bekannt gegeben werden. Campingplätze und zentrale Hotels sind oft schon Monate im Voraus ausgebucht. Sieh dir den [vollständigen Ratgeber]({{gidsPath}}) für einen konkreten Zeitplan an.",
-        "en": "As early as possible, as soon as the dates are announced. Campsites and central hotels often fill up months in advance. See the [full guide]({{gidsPath}}) for a concrete timeline."
+        "nl": "Begin zodra je weet welke nachten en voorzieningen je nodig hebt. Vraag naar de boekings- en annuleringsvoorwaarden als deelname nog niet zeker is. Lees de [boekingsgids]({{gidsPath}}).",
+        "en": "Start when you know your dates and essential requirements. Ask about booking and cancellation terms if your participation is uncertain. See our [booking guide]({{gidsPath}}).",
+        "de": "Beginne, sobald Nächte und notwendige Ausstattung klar sind. Prüfe Buchungs- und Stornierungsbedingungen bei unsicherer Teilnahme. Siehe [Buchungsratgeber]({{gidsPath}})."
       }
     },
     {
@@ -46,21 +46,21 @@
         "en": "What does an overnight stay cost during the Four Days Marches?"
       },
       "antwoord": {
-        "nl": "We vergelijken de [totale verblijfskosten van Vierdaagsecampings]({{campingPath}}): standplaats, personen, stroom, parkeren en verplichte toeslagen. Hotels en particuliere verhuur blijven naslag, niet de kernvergelijking.",
-        "de": "Wir vergleichen die [Gesamtkosten von Vierdaagse-Campings]({{campingPath}}): Stellplatz, Personen, Strom, Parken und Pflichtgebühren. Hotels und Privatunterkünfte bleiben Nachschlage-Seiten.",
-        "en": "We compare [total stay costs of Four Days Marches campsites]({{campingPath}}): pitch, people, electricity, parking and mandatory fees. Hotels and private stays remain reference pages."
+        "nl": "De kosten hangen af van het type verblijf, aantal personen, afstand tot Nijmegen en verblijfsduur. Vraag de aanbieder om de totale prijs, inclusief toeristenbelasting, stroom of parkeren waar van toepassing. Wij publiceren geen ongecontroleerde prijzen.",
+        "en": "Costs depend on the type of accommodation, group size, distance to Nijmegen and length of stay. Ask the provider for the full price including applicable tourist tax, electricity or parking. We do not publish unverified prices.",
+        "de": "Die Kosten hängen von Unterkunftsart, Personenzahl, Entfernung nach Nijmegen und Aufenthaltsdauer ab. Frage den Anbieter nach dem Gesamtpreis inklusive etwaiger Kurtaxe, Strom- oder Parkgebühren. Wir veröffentlichen keine ungeprüften Preise."
       }
     },
     {
       "vraag": {
-        "nl": "Hoe werkt de keuzehulp?",
-        "de": "Wie funktioniert die Auswahlhilfe?",
-        "en": "How does the match tool work?"
+        "nl": "Hoe vind ik een passende overnachting?",
+        "en": "How do I find suitable accommodation?",
+        "de": "Wie finde ich eine passende Unterkunft?"
       },
       "antwoord": {
-        "nl": "Op de homepage kies je verblijfstype, gezelschap en wat belangrijk is. Daarna zie je maximaal drie primaire matches plus overige relevante [Vierdaagsecampings]({{campingPath}}), met matchscore, totale prijs en afstand tot de Wedren.",
-        "de": "Auf der Startseite wählst du Unterkunftsart, Gruppe und Prioritäten. Danach siehst du bis zu drei Haupttreffer plus weitere [Vierdaagse-Campings]({{campingPath}}), mit Matchscore, Gesamtpreis und Distanz zur Wedren.",
-        "en": "On the homepage you choose stay type, group size and what matters. You then see up to three primary matches plus other relevant [campsites]({{campingPath}}), with match score, total price and distance to the Wedren."
+        "nl": "Meld je gratis aan en geef je wensen door. Wij bekijken passende mogelijkheden; je reserveert rechtstreeks bij de aanbieder.",
+        "en": "Register your preferences for free. We review suitable options; you book directly with the provider.",
+        "de": "Melde deine Wünsche kostenlos an. Wir prüfen passende Möglichkeiten; du buchst direkt beim Anbieter."
       }
     },
     {
@@ -70,9 +70,9 @@
         "en": "Can I stay with a local?"
       },
       "antwoord": {
-        "nl": "Ja, particuliere verhuur (een kamer, tuin of oprit bij iemand thuis) is een populair en vaak goedkoper alternatief. Bekijk onze pagina over [particuliere verhuur]({{particulierPath}}) voor meer info.",
-        "de": "Ja, Privatunterkünfte (ein Zimmer, Garten oder Stellplatz bei jemandem zu Hause) sind eine beliebte und oft günstigere Alternative. Schau dir unsere Seite zu [Privatunterkünften]({{particulierPath}}) an.",
-        "en": "Yes, private stays (a room, garden, or driveway at someone’s home) are a popular and often more affordable alternative. Check our [private stays]({{particulierPath}}) page for more info."
+        "nl": "Ja. Een gastgezin of particuliere kamer kan passen. Spreek bed, sanitair, toegang en totale vergoeding vooraf af. Bekijk [particuliere verhuur]({{particulierPath}}).",
+        "en": "Yes. A host family or private room may suit you. Confirm beds, facilities, access and total price in advance. See [private stays]({{particulierPath}}).",
+        "de": "Ja. Gastfamilie oder Privatzimmer können passen. Kläre Bett, Sanitär, Zugang und Gesamtpreis. Siehe [Privatunterkünfte]({{particulierPath}})."
       }
     },
     {
@@ -82,9 +82,9 @@
         "en": "Are there options outside Nijmegen?"
       },
       "antwoord": {
-        "nl": "Zeker. Plaatsen als Wijchen, Groesbeek en Cuijk liggen aan de route en bieden vaak meer beschikbaarheid dan Nijmegen zelf. Vergelijk reistijden op de [gebiedpagina's]({{gebiedPath}}).",
-        "de": "Auf jeden Fall. Orte wie Wijchen, Groesbeek und Cuijk liegen an der Strecke und bieten oft mehr Verfügbarkeit als Nijmegen selbst. Vergleiche die Fahrzeiten auf den [Gebietsseiten]({{gebiedPath}}).",
-        "en": "Definitely. Towns like Wijchen, Groesbeek, and Cuijk are along the route and often offer more availability than Nijmegen itself. Compare travel times on the [area pages]({{gebiedPath}})."
+        "nl": "Ja. Onderzoek ook Groesbeek, Lent, Wijchen, Elst en plaatsen langs de Maaslijn. De volledige reis op je eigen starttijd is belangrijker dan afstand alleen. Bekijk de [gebiedsgids]({{gebiedPath}}).",
+        "en": "Yes. Explore Groesbeek, Lent, Wijchen, Elst and Maaslijn towns. The full journey at your start time matters more than distance alone. See the [area guide]({{gebiedPath}}).",
+        "de": "Ja. Prüfe Groesbeek, Lent, Wijchen, Elst und Orte an der Maaslijn. Der gesamte Weg zur eigenen Startzeit ist wichtiger als Entfernung allein. Siehe [Ortsratgeber]({{gebiedPath}})."
       }
     },
     {
@@ -94,9 +94,117 @@
         "en": "Do you earn money if I book through you?"
       },
       "antwoord": {
-        "nl": "Bij sommige boekingen ontvangen wij een kleine commissie via affiliate-links. Dit heeft geen invloed op onze aanbevelingen en kost jou niets extra. Zie ook onze [privacyverklaring]({{privacyPath}}).",
-        "de": "Bei manchen Buchungen erhalten wir eine kleine Provision über Affiliate-Links. Das beeinflusst unsere Empfehlungen nicht und kostet dich nichts extra. Siehe auch unsere [Datenschutzerklärung]({{privacyPath}}).",
-        "en": "For some bookings we receive a small commission through affiliate links. This does not affect our recommendations and costs you nothing extra. See also our [privacy notice]({{privacyPath}})."
+        "nl": "Nee. Aanmelden is gratis. Wij ontvangen geen boekingscommissie en verwerken geen reserveringen of betalingen.",
+        "en": "No. Registration is free. We receive no booking commission and do not process reservations or payments.",
+        "de": "Nein. Die Anmeldung ist kostenlos. Wir erhalten keine Buchungsprovision und bearbeiten keine Reservierungen oder Zahlungen."
+      }
+    },
+    {
+      "vraag": {
+        "nl": "Wanneer is de Nijmeegse Vierdaagse in 2027?",
+        "en": "When are the Nijmegen Four Days Marches in 2027?",
+        "de": "Wann findet die Vierdaagse Nijmegen 2027 statt?"
+      },
+      "antwoord": {
+        "nl": "De wandeldagen zijn 20 tot en met 23 juli 2027. Burgerdeelnemers melden zich op 18 of 19 juli bij de Wedren. Bron: [4Daagse](https://www.4daagse.nl/de-4daagseweek/aanmelden) en [officiële evenementdata](https://www.4daagse.nl/en/media).",
+        "en": "The walking days are 20–23 July 2027. Civilian participants register at the Wedren on 18 or 19 July. Sources: [4Daagse](https://www.4daagse.nl/de-4daagseweek/aanmelden) and [official event dates](https://www.4daagse.nl/en/media).",
+        "de": "Die Wandertage finden vom 20. bis 23. Juli 2027 statt. Zivile Teilnehmer melden sich am 18. oder 19. Juli an der Wedren an. Quellen: [4Daagse](https://www.4daagse.nl/de-4daagseweek/aanmelden) und [offizielle Veranstaltungstermine](https://www.4daagse.nl/en/media)."
+      }
+    },
+    {
+      "vraag": {
+        "nl": "Moet ik betalen om een aanvraag te doen?",
+        "en": "Do I have to pay to register a request?",
+        "de": "Muss ich für eine Anfrage bezahlen?"
+      },
+      "antwoord": {
+        "nl": "Nee. Een aanvraag is gratis en vrijblijvend. Je betaalt eventuele verblijfskosten rechtstreeks aan de aanbieder nadat jullie afspraken hebben gemaakt. Een aanvraag is geen reservering.",
+        "en": "No. Registration is free and non-binding. Any accommodation costs are paid directly to the provider after you agree on the stay. A request is not a reservation.",
+        "de": "Nein. Die Anfrage ist kostenlos und unverbindlich. Unterkunftskosten zahlst du nach Vereinbarung direkt an den Anbieter. Eine Anfrage ist keine Reservierung."
+      }
+    },
+    {
+      "vraag": {
+        "nl": "Kan ik mijn logeerkamer of huis aanbieden?",
+        "en": "Can I offer my spare room or house?",
+        "de": "Kann ich mein Gästezimmer oder Haus anbieten?"
+      },
+      "antwoord": {
+        "nl": "Ja. Meld je aan als particuliere aanbieder of gastgezin. Je bepaalt zelf capaciteit, beschikbare nachten, vergoeding en voorzieningen. Controleer vooraf de regels in je gemeente.",
+        "en": "Yes. Register as a private host or host family. You decide capacity, available nights, price and facilities. Check municipal rules beforehand.",
+        "de": "Ja. Melde dich als privater Gastgeber oder Gastfamilie an. Du bestimmst Kapazität, Nächte, Preis und Ausstattung. Prüfe vorher die kommunalen Regeln."
+      }
+    },
+    {
+      "vraag": {
+        "nl": "Kan ik ook een aanvraag doen als groep?",
+        "en": "Can I submit a request as a group?",
+        "de": "Kann ich als Gruppe eine Anfrage stellen?"
+      },
+      "antwoord": {
+        "nl": "Ja. Geef in één aanvraag aan met hoeveel personen je komt en wat voor verblijf je zoekt. We kunnen geen beschikbaarheid garanderen.",
+        "en": "Yes. Include the number of people and preferred accommodation type in one request. Availability cannot be guaranteed.",
+        "de": "Ja. Gib Personenzahl und gewünschte Unterkunft in einer Anfrage an. Verfügbarkeit kann nicht garantiert werden."
+      }
+    },
+    {
+      "vraag": {
+        "nl": "Hoeveel nachten moet ik boeken?",
+        "en": "How many nights do I need?",
+        "de": "Wie viele Nächte brauche ich?"
+      },
+      "antwoord": {
+        "nl": "Een voorbeeld is zondag 18 tot zaterdag 24 juli 2027: zes nachten, inclusief aanmelden en de vier wandeldagen. Pas de data aan je eigen planning aan.",
+        "en": "One example is Sunday 18 to Saturday 24 July 2027: six nights including sign-in and the four walking days. Adjust for your schedule.",
+        "de": "Ein Beispiel ist Sonntag, 18., bis Samstag, 24. Juli 2027: sechs Nächte einschließlich Anmeldung und vier Wandertagen. Passe die Daten an deine Planung an."
+      }
+    },
+    {
+      "vraag": {
+        "nl": "Hoe kom ik vroeg bij de Wedren?",
+        "en": "How do I reach the Wedren early?",
+        "de": "Wie komme ich früh zur Wedren?"
+      },
+      "antwoord": {
+        "nl": "Plan de hele reis op jouw starttijd, inclusief lopen, overstappen en fietsstalling. Controleer de actuele dienstregeling en afsluitingen. Lees de [vervoersgids]({{transportPath}}).",
+        "en": "Plan the complete journey for your start time, including walks, transfers and bike parking. Check event services and closures. See our [transport guide]({{transportPath}}).",
+        "de": "Plane den gesamten Weg zur Startzeit einschließlich Fußwegen, Umstieg und Fahrradabstellung. Prüfe Fahrpläne und Sperrungen. Siehe [Verkehrsratgeber]({{transportPath}})."
+      }
+    },
+    {
+      "vraag": {
+        "nl": "Waar kan ik goedkoop overnachten?",
+        "en": "Where can I stay affordably?",
+        "de": "Wo kann ich günstig übernachten?"
+      },
+      "antwoord": {
+        "nl": "Vergelijk verschillende verblijfstypes en de totaalprijs voor alle nachten en personen, inclusief vervoer. Gebruik het rekenvoorbeeld in de [kostengids]({{costPath}}).",
+        "en": "Compare accommodation types and total costs for all nights and guests, including transport. Use our [cost guide]({{costPath}}).",
+        "de": "Vergleiche Unterkunftsarten und Gesamtkosten für alle Nächte und Personen einschließlich Verkehr. Nutze den [Kostenratgeber]({{costPath}})."
+      }
+    },
+    {
+      "vraag": {
+        "nl": "Kan ik last minute nog een verblijf vinden?",
+        "en": "Can I find a last-minute stay?",
+        "de": "Kann ich kurzfristig eine Unterkunft finden?"
+      },
+      "antwoord": {
+        "nl": "Dat hangt af van beschikbaarheid. Verruim je zoekgebied en accommodatievoorkeur, controleer annuleringen bij aanbieders en bekijk de [lastminutegids]({{lastMinutePath}}). Wij garanderen geen vrije plaatsen.",
+        "en": "It depends on availability. Broaden your area and stay type, check cancellations directly and see our [last-minute guide]({{lastMinutePath}}). We do not guarantee vacancies.",
+        "de": "Das hängt von der Verfügbarkeit ab. Erweitere Suchgebiet und Unterkunftsart, frage nach Stornierungen und lies den [Last-Minute-Ratgeber]({{lastMinutePath}}). Wir garantieren keine freien Plätze."
+      }
+    },
+    {
+      "vraag": {
+        "nl": "Hoe worden mijn contactgegevens gedeeld?",
+        "en": "How are my contact details shared?",
+        "de": "Wie werden meine Kontaktdaten weitergegeben?"
+      },
+      "antwoord": {
+        "nl": "Wij gebruiken je gegevens om je aanvraag te behandelen. Voor het doorgeven van contactgegevens vragen we afzonderlijk toestemming. Lees onze [privacyverklaring]({{privacyPath}}).",
+        "en": "We use your details to handle your enquiry. Sharing contact details requires separate consent. See our [privacy notice]({{privacyPath}}).",
+        "de": "Wir verwenden deine Angaben für die Anfrage. Weitergabe von Kontaktdaten erfordert eine gesonderte Einwilligung. Siehe [Datenschutz]({{privacyPath}})."
       }
     }
   ],

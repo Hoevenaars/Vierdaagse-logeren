@@ -1,0 +1,12 @@
+---
+import ContentPage from '../layouts/ContentPage.astro';
+import AuthorityContent from './AuthorityContent.astro';
+import authority from '../data/authority.json';
+import type { Locale } from '../i18n/ui';
+interface Props{locale:Locale;slug:keyof typeof authority.guides}
+const {locale,slug}=Astro.props;
+const c=authority.guides[slug][locale];
+---
+<ContentPage title={c.title+' | Vierdaagse Logeren'} description={c.desc} locale={locale} h1={c.title} article={true} hideLead={slug==='bronnen'}>
+<AuthorityContent page={slug} locale={locale} guide={true}/>
+</ContentPage>
