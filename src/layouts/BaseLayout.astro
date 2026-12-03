@@ -112,9 +112,8 @@ const hreflangMap = {
         <nav id="main-nav" class="main-nav" aria-label="Hoofdnavigatie">
           <ul>
             <li><a href={getLocalizedPath('/campings', locale)}>{t('nav.camping')}</a></li>
-            <li><a href={getLocalizedPath('/verblijf-zoeken', locale)}>{platform.search}</a></li>
             <li><a href={getLocalizedPath('/gebied', locale)}>{t('nav.gebieden')}</a></li>
-            <li><a href={getLocalizedPath('/verblijf-aanbieden', locale)}>{platform.offer}</a></li>
+            <li><a class="nav-cta" href={/^\/(?:en\/|de\/)?$/.test(currentPath)?'#zoekverblijf':getLocalizedPath('/verblijf-zoeken', locale)}>{platform.search} →</a></li>
           </ul>
         </nav>
         <div class="lang-switch" role="group" aria-label="Taal wisselen">
@@ -137,6 +136,7 @@ const hreflangMap = {
     <footer>
       <div class="footer-inner">
         <nav aria-label="Footer-navigatie">
+          <a href={getLocalizedPath('/verblijf-aanbieden', locale)}>{platform.offer}</a>
           <a href={getLocalizedPath('/over-ons', locale)}>{t('nav.overons')}</a>
           <a href={getLocalizedPath('/faq', locale)}>{t('nav.faq')}</a>
           <a href={getLocalizedPath('/contact', locale)}>{t('nav.contact')}</a>
@@ -205,6 +205,7 @@ const hreflangMap = {
         flex-wrap: wrap;
       }
       nav ul {
+        align-items:center;
         list-style: none;
         display: flex;
         gap: var(--space-4);
@@ -216,6 +217,8 @@ const hreflangMap = {
         text-decoration: none;
         font-weight: 600;
       }
+      .main-nav .nav-cta{display:inline-block;background:var(--color-primary);color:white;border-radius:.55rem;padding:.55rem .85rem;font-family:var(--font-family-base);font-size:.9rem;white-space:nowrap}
+      .main-nav .nav-cta:hover,.main-nav .nav-cta:focus-visible{background:var(--color-text-dark);color:white;text-decoration:none}
       nav a:hover,
       nav a:focus-visible {
         color: var(--color-primary);
@@ -299,6 +302,7 @@ const hreflangMap = {
         .main-nav.is-open { display: block; }
         .main-nav ul {
           flex-direction: column;
+          align-items:stretch;
           gap: var(--space-2);
           padding: var(--space-2) 0;
         }
