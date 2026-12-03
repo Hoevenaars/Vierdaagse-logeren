@@ -19,7 +19,6 @@ const p=platformCopy[locale];
 ---
 <ContentPage title={c.title+' | Vierdaagse Logeren'} description={c.desc} locale={locale} h1={c.title} article={true}>
 <p>{area[locale][0]}</p>
-<p><a href={href('/verblijf-zoeken')}>{p.search} →</a> · {c.request}</p>
 <h2>{c.travel}</h2><p>{area[locale][1]}</p>
 <p><a href={href('/gids/bereikbaarheid')}>{c.transport}</a></p>
 <h2>{c.check}</h2><ul>{c.items.map(x=><li>{x}</li>)}</ul><p><a href={href('/gids/kosten')}>{c.cost}</a></p>

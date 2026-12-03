@@ -1,8 +1,9 @@
 ---
 import BaseLayout from '../../layouts/BaseLayout.astro';
-import PlatformSignup from '../../components/PlatformSignup.astro';
-import { platformCopy } from '../../lib/platform-copy';
+import WalkerSignup from '../../components/WalkerSignup.astro';
+import { walkerShortCopy } from '../../lib/walker-short-copy';
 const locale='en' as const;
-const c=platformCopy[locale];
+const c=walkerShortCopy[locale];
 ---
-<BaseLayout locale={locale} title={c.search+' | Vierdaagse Logeren 2027'} description={c.walkerIntro}><PlatformSignup locale={locale} kind="walker" /></BaseLayout>
+<BaseLayout locale={locale} title={c.title+' | Vierdaagse Logeren'} description={c.intro}><div class="signup-wrap"><WalkerSignup locale={locale} standalone={true}/></div></BaseLayout>
+<style>.signup-wrap{max-width:36rem;margin:0 auto 2rem}</style>

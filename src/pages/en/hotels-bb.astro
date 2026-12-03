@@ -2,12 +2,9 @@
 import ContentPage from '../../layouts/ContentPage.astro';
 import AuthorityContent from '../../components/AuthorityContent.astro';
 import authority from '../../data/authority.json';
-import {getLocalizedPath} from '../../i18n/utils';
-import {platformCopy} from '../../lib/platform-copy';
 const locale='en' as const;
 const c=authority.pages.hotel[locale];
 ---
 <ContentPage title={c.title+' | Vierdaagse Logeren'} description={c.desc} locale={locale} h1={c.title}>
-<p><a href={getLocalizedPath('/verblijf-zoeken',locale)+'?type=hotel'}>{platformCopy[locale].search} →</a></p>
 <AuthorityContent locale={locale} page="hotel"/>
 </ContentPage>

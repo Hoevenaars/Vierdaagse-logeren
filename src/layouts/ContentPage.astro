@@ -18,8 +18,8 @@ const { title, description, locale, h1, hideLead = false, article = false } = As
   {article && <script type="application/ld+json" set:html={JSON.stringify({'@context':'https://schema.org','@type':'Article',headline:h1,description,inLanguage:locale,mainEntityOfPage:new URL(Astro.url.pathname,Astro.site).href,author:{'@type':'Organization',name:'Vierdaagse Logeren',url:new URL('/over-ons',Astro.site).href},publisher:{'@type':'Organization',name:'Vierdaagse Logeren',url:Astro.site?.href},dateModified:'2026-12-03'})}/>}
   <article class="content-page">
     <h1>{h1}</h1>
-    <slot />
     {!hideLead && !/\/(?:privacy|contact|over-ons|blarenzorg)\/?$/.test(Astro.url.pathname) && <AlertCapture locale={locale}/>}
+    <slot />
   </article>
 </BaseLayout>
 

@@ -12,7 +12,7 @@ const schema = z.object({
   message: optional(2000),
   privacy: z.literal('1'),
   website_hp: z.string().max(200).optional()
-}).refine(x => x.kind === 'walker' ? x.party_size !== null : !!x.town);
+}).refine(x => x.kind === 'walker' || !!x.town);
 const json = (body: object, status = 200) => new Response(JSON.stringify(body), {status, headers: {'Content-Type':'application/json','Cache-Control':'no-store'}});
 export default async function handler(req: Request): Promise<Response> {
   if(req.method !== 'POST') return json({error:'Method not allowed'},405);
