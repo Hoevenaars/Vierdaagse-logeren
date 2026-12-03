@@ -5,7 +5,10 @@
         "dates",
         "registration",
         "transport",
-        "overnight"
+        "overnight",
+        "landscape",
+        "stations",
+        "maaslijn"
       ],
       "links": [
         "/gids/bereikbaarheid",
@@ -178,7 +181,10 @@
         "bike",
         "stations",
         "maaslijn",
-        "dates"
+        "dates",
+        "railtravel",
+        "sustainability",
+        "landscape"
       ],
       "links": [
         "/gebied",
@@ -285,12 +291,12 @@
   },
   "sources": {
     "dates": [
-      "Gemeente Nijmegen – 4Daagse en Vierdaagsefeesten",
-      "https://www.nijmegen.nl/vierdaagse/4daagse-en-vierdaagsefeesten/"
+      "4Daagse – 109e editie, 20–23 juli 2027",
+      "https://www.4daagse.nl/en/media"
     ],
     "registration": [
       "4Daagse – Aanmelden",
-      "https://www.4daagse.nl/de-4daagseweek/aanmelden"
+      "https://www.4daagse.nl/de-4daagseweek/aanmelden/"
     ],
     "transport": [
       "4Daagse – Vervoer",
@@ -313,12 +319,20 @@
       "https://www.arriva.nl/plan-je-reis/dienstregeling/aanpassingen-in-de-dienstregeling/de-maaslijn/"
     ],
     "landscape": [
-      "Visit Nijmegen – Fietsen in het Rijk van Nijmegen",
-      "https://www.visitnijmegen.com/routes/fietsen"
+      "Visit Nijmegen – Fietsen in Berg en Dal",
+      "https://www.visitnijmegen.com/berg-en-dal/fietsen"
     ],
     "rental": [
       "Gemeente Nijmegen – Eigen woning tijdelijk verhuren",
       "https://www.nijmegen.nl/diensten/wonen/tijdelijke-verhuur-woning/"
+    ],
+    "railtravel": [
+      "4Daagse – Openbaar vervoer",
+      "https://www.4daagse.nl/voorbereiden/vervoer/openbaar-vervoer"
+    ],
+    "sustainability": [
+      "4Daagse – Duurzaamheid en vervoersafspraken",
+      "https://www.4daagse.nl/over-de-4daagse/duurzaamheid"
     ]
   },
   "labels": {

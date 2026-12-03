@@ -1,0 +1,454 @@
+{
+  "nijmegen-centrum": {
+    "name": "Nijmegen Centrum",
+    "region": "city",
+    "near": [
+      "lent",
+      "malden"
+    ],
+    "nl": [
+      "Een kamer in het centrum kan de dagelijkse reis beperken. Zoek op het adres van de Wedren, niet op het algemene begrip centrum. De binnenstad en omgeving van de Waalkade zijn tijdens de feestweek ook uitgaansgebied.",
+      "Vraag of je kamer aan een drukke straat of aan een binnenplaats ligt, of je voor dag en dauw zelfstandig naar buiten kunt en of ontbijt op jouw starttijd aansluit. Wie met de trein aankomt, controleert ook de wandeling vanaf Nijmegen Centraal."
+    ],
+    "en": [
+      "A central room can reduce daily travel. Check the exact route to the Wedren rather than relying on a city-centre label. The inner city and Waal waterfront also host festivities.",
+      "Ask about street-facing rooms, quiet rooms, early access and breakfast. Check the walk from Nijmegen Centraal if arriving by train."
+    ],
+    "de": [
+      "Ein Zimmer im Zentrum kann den täglichen Weg verkürzen. Prüfe den genauen Weg zur Wedren, nicht nur die Bezeichnung Zentrum. Innenstadt und Waalufer sind auch Veranstaltungsorte.",
+      "Frage nach Straßenlage, Nachtruhe, frühem Zugang und Frühstück. Prüfe bei Bahnanreise den Fußweg vom Hauptbahnhof."
+    ]
+  },
+  "lent": {
+    "name": "Lent",
+    "region": "north",
+    "near": [
+      "oosterhout-gld",
+      "bemmel",
+      "nijmegen-centrum"
+    ],
+    "nl": [
+      "Lent ligt ten noorden van de Waal. Voor het civiele startterrein moet je de rivier oversteken. De Waalbrug of De Oversteek kan onderdeel van je fietsroute zijn; kies de route op basis van je exacte adres.",
+      "Station Nijmegen Lent is een mogelijke optie voor wie per trein reist. Controleer de eerste verbinding, het aansluitende voettraject en de toegang tot de bruggen tijdens de evenementweek. Vraag bij een verblijf naar fietsopslag."
+    ],
+    "en": [
+      "Lent is north of the Waal; the civilian starting area is across the river. Depending on your address, the Waalbrug or De Oversteek may form part of a cycling route.",
+      "Nijmegen Lent station is an option to investigate. Check the first service, the onward walk and event access to bridges. Ask about bicycle storage."
+    ],
+    "de": [
+      "Lent liegt nördlich der Waal; der zivile Start liegt auf der anderen Seite. Je nach Adresse kommen Waalbrug oder De Oversteek für die Radfahrt infrage.",
+      "Prüfe Bahnhof Nijmegen Lent, erste Verbindung, Fußweg und Brückenzugang während der Veranstaltung. Frage nach Fahrradaufbewahrung."
+    ]
+  },
+  "oosterhout-gld": {
+    "name": "Oosterhout (Gelderland)",
+    "region": "north",
+    "near": [
+      "lent",
+      "elst"
+    ],
+    "nl": [
+      "Dit is Oosterhout in de gemeente Overbetuwe, niet Oosterhout in Noord-Brabant. Je zoekt hier ten noorden van de Waal, buiten de Nijmeegse binnenstad.",
+      "Onderzoek een fietsroute via Lent en een alternatief via een station. Reserveer pas als de hele rivieroversteek en vroege verbinding haalbaar zijn. Vraag of je op het verblijfsterrein kunt ontbijten en je fiets veilig kunt stallen."
+    ],
+    "en": [
+      "This is Oosterhout in Overbetuwe, not Oosterhout in North Brabant. The village is north of the Waal, outside central Nijmegen.",
+      "Investigate cycling via Lent and a rail alternative. Confirm the river crossing and early travel before booking; ask about breakfast and bicycle storage."
+    ],
+    "de": [
+      "Gemeint ist Oosterhout in Overbetuwe, nicht der Ort in Nordbrabant. Das Dorf liegt nördlich der Waal.",
+      "Prüfe eine Radroute über Lent und eine Bahnalternative. Bestätige Flussquerung und frühe Anreise; frage nach Frühstück und Fahrradaufbewahrung."
+    ]
+  },
+  "bemmel": {
+    "name": "Bemmel",
+    "region": "north",
+    "near": [
+      "lent",
+      "elst"
+    ],
+    "nl": [
+      "Bemmel ligt in Lingewaard tussen Nijmegen en Arnhem, aan de noordkant van de Waal. De plaats kan passen als je buiten de stad wilt verblijven en bereid bent je vervoer vooraf te organiseren.",
+      "Plan een fiets- of busroute vanaf het precieze verblijf, inclusief rivieroversteek. Onderzoek een alternatief via Elst of Nijmegen Lent. Kies niet uitsluitend op een korte autorit: afsluitingen kunnen je route veranderen."
+    ],
+    "en": [
+      "Bemmel is in Lingewaard between Nijmegen and Arnhem, north of the Waal. It may suit walkers who prefer staying outside the city and can arrange transport.",
+      "Plan cycling or bus travel from the exact address, including the river crossing. Investigate an alternative via Elst or Nijmegen Lent. Normal driving times do not account for event closures."
+    ],
+    "de": [
+      "Bemmel liegt in Lingewaard zwischen Nijmegen und Arnhem nördlich der Waal. Der Ort kann bei organisiertem Verkehr eine Alternative zur Stadt sein.",
+      "Plane Rad- oder Busfahrt ab der Adresse samt Flussquerung. Prüfe Elst oder Nijmegen Lent als Alternative. Normale Autofahrzeiten berücksichtigen keine Sperrungen."
+    ]
+  },
+  "elst": {
+    "name": "Elst",
+    "region": "rail",
+    "near": [
+      "bemmel",
+      "arnhem",
+      "lent"
+    ],
+    "nl": [
+      "Elst ligt tussen Arnhem en Nijmegen en heeft een treinstation. Een verblijf in de buurt van dat station is een mogelijke uitvalsbasis wanneer je de trein naar Nijmegen wilt gebruiken.",
+      "Controleer of de eerste trein van jouw wandeldag aansluit op je start en hoe je vanaf Nijmegen naar de Wedren loopt. Een kamer aan de rand van Elst vraagt mogelijk ook een fiets- of busrit naar het station."
+    ],
+    "en": [
+      "Elst is between Arnhem and Nijmegen and has a railway station. Accommodation near the station may work for a rail-based stay.",
+      "Check whether the first train fits your start and how to reach the Wedren from Nijmegen station. A room on the edge of Elst may require cycling or a bus first."
+    ],
+    "de": [
+      "Elst liegt zwischen Arnhem und Nijmegen und hat einen Bahnhof. Eine Unterkunft in Bahnhofsnähe kann sich für die Bahnanreise eignen.",
+      "Prüfe ersten Zug und Fußweg zur Wedren. Bei einer Unterkunft am Ortsrand kann zusätzlich eine Rad- oder Busfahrt nötig sein."
+    ]
+  },
+  "wijchen": {
+    "name": "Wijchen",
+    "region": "rail",
+    "near": [
+      "beuningen",
+      "grave",
+      "nijmegen-centrum"
+    ],
+    "nl": [
+      "Wijchen ligt ten westen van Nijmegen en heeft een eigen treinstation. Zoek op een adres met een praktische verbinding naar dat station of een haalbare fietsroute richting Nijmegen.",
+      "Een verblijf in het buitengebied van Wijchen is iets anders dan een kamer bij het station. Neem de eerste en laatste kilometers mee, ook op de terugweg. Vraag naar vroeg ontbijt en de bereikbaarheid op alle vier wandeldagen."
+    ],
+    "en": [
+      "Wijchen is west of Nijmegen and has a railway station. Look for an address with practical station access or a suitable cycling route.",
+      "A rural stay differs from a room near the station. Include first and last miles in both directions. Check early breakfast and access on all four walking days."
+    ],
+    "de": [
+      "Wijchen liegt westlich von Nijmegen und besitzt einen Bahnhof. Suche nach einer Adresse mit gutem Bahnhofszugang oder geeigneter Radroute.",
+      "Eine ländliche Unterkunft unterscheidet sich von einem Zimmer am Bahnhof. Berücksichtige erste und letzte Teilstrecken in beide Richtungen. Prüfe Frühstück und Zugang an allen vier Tagen."
+    ]
+  },
+  "beuningen": {
+    "name": "Beuningen",
+    "region": "west",
+    "near": [
+      "wijchen",
+      "druten"
+    ],
+    "nl": [
+      "Beuningen ligt westelijk van Nijmegen aan de zuidkant van de Waal. Wie hier logeert, hoeft niet vanzelfsprekend een grote rivier over om de stad te bereiken.",
+      "Vergelijk de fietsroute naar de Wedren met de busverbinding vanaf het precieze adres. Een eventuele combinatie met Nijmegen Dukenburg of een ander station moet inclusief overstap worden getoetst. Vraag hoe laat je zelfstandig kunt vertrekken."
+    ],
+    "en": [
+      "Beuningen lies west of Nijmegen on the south side of the Waal. A journey into the city need not require a major river crossing.",
+      "Compare the cycling route with the bus from the actual address. If using Dukenburg or another station, include transfers. Check early independent departure."
+    ],
+    "de": [
+      "Beuningen liegt westlich von Nijmegen südlich der Waal. Für den Weg zur Stadt ist nicht zwangsläufig eine große Flussquerung nötig.",
+      "Vergleiche Radroute und Bus ab deiner Adresse. Bei Nutzung von Dukenburg oder einem anderen Bahnhof Umstiege einrechnen. Kläre frühes selbstständiges Verlassen."
+    ]
+  },
+  "malden": {
+    "name": "Malden",
+    "region": "south",
+    "near": [
+      "heumen",
+      "molenhoek",
+      "nijmegen-centrum"
+    ],
+    "nl": [
+      "Malden ligt direct ten zuiden van Nijmegen. Een verblijf in of rond het dorp kan passen als je wilt fietsen en buiten de binnenstad wilt slapen. Heumensoord ligt in deze regio, maar de civiele start is de Wedren.",
+      "Gebruik de daadwerkelijke startlocatie op jouw deelnemersinformatie. Onderzoek vanuit Malden de fietsroute of bus, en controleer of je na afloop voldoende voorzieningen bij je verblijf hebt. Een korte afstand tot Heumensoord zegt niets over de route naar de Wedren."
+    ],
+    "en": [
+      "Malden lies just south of Nijmegen and may suit cyclists staying outside the centre. Heumensoord is in this area, but the civilian start is the Wedren.",
+      "Use the start location in your participant instructions. Check bicycle or bus travel and facilities after finishing. Proximity to Heumensoord does not establish proximity to the Wedren."
+    ],
+    "de": [
+      "Malden liegt südlich von Nijmegen und kann für Radfahrer außerhalb des Zentrums passen. Heumensoord liegt in der Region; zivile Teilnehmer starten jedoch an der Wedren.",
+      "Nutze deinen tatsächlichen Startort. Prüfe Rad- oder Busfahrt und Einrichtungen nach dem Zieleinlauf. Nähe zu Heumensoord bedeutet nicht Nähe zur Wedren."
+    ]
+  },
+  "heumen": {
+    "name": "Heumen",
+    "region": "south",
+    "near": [
+      "malden",
+      "molenhoek",
+      "mook"
+    ],
+    "nl": [
+      "Het dorp Heumen ligt zuidelijk van Nijmegen, bij de Maas en het Maas-Waalkanaal. Maak onderscheid tussen een adres in het dorp en een accommodatie elders in de gemeente Heumen.",
+      "Wie de fiets gebruikt, controleert de veilige oversteek van kanalen en de aansluiting richting Malden of Nijmegen. Zoek voor openbaar vervoer op de precieze halte en je eigen starttijd. Vraag op een buitenlocatie naar bereikbaarheid van sanitair en maaltijden."
+    ],
+    "en": [
+      "Heumen village lies south of Nijmegen near the Maas and Maas-Waal canal. Distinguish the village from other addresses in the municipality.",
+      "Cyclists should check canal crossings and routes towards Malden or Nijmegen. For public transport, plan from the exact stop and start time. Ask rural hosts about facilities and meals."
+    ],
+    "de": [
+      "Das Dorf Heumen liegt südlich von Nijmegen bei Maas und Maas-Waal-Kanal. Unterscheide das Dorf von anderen Adressen in der Gemeinde.",
+      "Prüfe Kanalquerungen und Routen nach Malden oder Nijmegen. Plane ÖPNV ab der genauen Haltestelle und Startzeit. Frage bei ländlicher Lage nach Sanitär und Mahlzeiten."
+    ]
+  },
+  "mook": {
+    "name": "Mook",
+    "region": "maas",
+    "near": [
+      "molenhoek",
+      "groesbeek",
+      "gennep"
+    ],
+    "nl": [
+      "Mook ligt aan de Maas in Noord-Limburg, aan de rand van het heuvelgebied. Wie hier wil fietsen, moet niet alleen de afstand maar ook de gekozen hellingen bekijken.",
+      "Station Mook-Molenhoek ligt niet bij ieder verblijf in Mook op loopafstand. Reken het traject naar het station mee en raadpleeg Arriva voor werkzaamheden op de Maaslijn. Kijk ook naar Molenhoek en de route via Malden."
+    ],
+    "en": [
+      "Mook lies beside the Maas in northern Limburg at the edge of the hills. Check the gradients as well as cycling distance.",
+      "Mook-Molenhoek station is not walkable from every address. Include access to the station and consult Arriva for Maaslijn works. Consider Molenhoek and routes via Malden."
+    ],
+    "de": [
+      "Mook liegt an der Maas in Nordlimburg am Rand des Hügellands. Prüfe Steigungen ebenso wie Radstrecke.",
+      "Bahnhof Mook-Molenhoek ist nicht von jeder Adresse zu Fuß erreichbar. Berücksichtige den Zubringerweg und Arriva-Bauarbeiten. Prüfe Molenhoek und Wege über Malden."
+    ]
+  },
+  "molenhoek": {
+    "name": "Molenhoek",
+    "region": "maas",
+    "near": [
+      "mook",
+      "malden",
+      "heumen"
+    ],
+    "nl": [
+      "Molenhoek ligt op de overgang tussen de regio Nijmegen en Noord-Limburg. Station Mook-Molenhoek ligt aan de Maaslijn. Dat maakt het interessant om zowel fiets als trein te onderzoeken.",
+      "De spoorlijn wordt vernieuwd; een normale dienstregeling is geen toezegging voor juli 2027. Controleer de werkelijke looproute naar het station en het laatste deel naar de Wedren. Vraag of je bij het verblijf een fiets kunt stallen als terugvaloptie."
+    ],
+    "en": [
+      "Molenhoek is between the Nijmegen region and northern Limburg. Mook-Molenhoek station is on the Maaslijn, making both bicycle and rail worth investigating.",
+      "The line is being modernised; regular schedules do not guarantee services in July 2027. Check station access and the final walk to the Wedren. Ask about bicycle storage as a backup."
+    ],
+    "de": [
+      "Molenhoek liegt zwischen Nijmegen und Nordlimburg. Bahnhof Mook-Molenhoek liegt an der Maaslijn; Rad und Bahn sind prüfenswerte Optionen.",
+      "Die Strecke wird modernisiert. Normale Fahrpläne garantieren keine Fahrt im Juli 2027. Prüfe Bahnhofsweg und letzten Fußweg. Frage nach Fahrradaufbewahrung als Alternative."
+    ]
+  },
+  "groesbeek": {
+    "name": "Groesbeek",
+    "region": "hills",
+    "near": [
+      "berg-en-dal",
+      "mook",
+      "beek-ubbergen"
+    ],
+    "nl": [
+      "Groesbeek ligt in het heuvelachtige Rijk van Nijmegen. Je kunt in deze regio zoeken naar campings, kamers en vakantieverblijven zonder midden in de stad te slapen. De precieze route over of langs de stuwwal bepaalt hoe zwaar de dagelijkse fietsrit wordt.",
+      "Groesbeek heeft geen regulier reizigerstreinstation. Plan daarom eerst een bus- of fietsroute naar de Wedren. Controleer niet alleen de ochtendrit bergaf, maar ook de terugrit na een lange wandeldag. Vraag naar opladen en veilig stallen als je een e-bike gebruikt."
+    ],
+    "en": [
+      "Groesbeek is in the hilly Rijk van Nijmegen. Look for camping, rooms and holiday stays outside the city. Your chosen route over or around the ridge determines the cycling effort.",
+      "Groesbeek has no regular passenger rail station. Plan bus or bicycle travel first, including the uphill return after walking. Check charging and secure storage for an e-bike."
+    ],
+    "de": [
+      "Groesbeek liegt im hügeligen Rijk van Nijmegen. Camping, Zimmer und Ferienunterkünfte außerhalb der Stadt kommen infrage. Die gewählte Route über oder um den Höhenzug bestimmt den Aufwand.",
+      "Groesbeek hat keinen regulären Personenbahnhof. Plane Bus oder Fahrrad samt Rückweg bergauf. Frage nach Laden und sicherer Abstellung für E-Bikes."
+    ]
+  },
+  "berg-en-dal": {
+    "name": "Berg en Dal",
+    "region": "hills",
+    "near": [
+      "groesbeek",
+      "beek-ubbergen",
+      "nijmegen-centrum"
+    ],
+    "nl": [
+      "De naam Berg en Dal beschrijft hier het dorp, niet iedere locatie binnen de gelijknamige gemeente. De regio bevat zowel hooggelegen bosrijke delen als lager gelegen polders.",
+      "Vraag het exacte adres en bekijk het hoogteprofiel naar de Wedren. Twee accommodaties met dezelfde afstand kunnen een verschillend zware fietsrit hebben. Controleer busopties, oplaadmogelijkheden en nachtrust voordat je reserveert."
+    ],
+    "en": [
+      "This guide covers the village of Berg en Dal, not every address in the municipality. The wider region includes wooded hills and low-lying polders.",
+      "Check the exact address and elevation profile. Equal distances may involve very different cycling effort. Check buses, charging and quiet hours before booking."
+    ],
+    "de": [
+      "Dieser Ratgeber betrifft das Dorf Berg en Dal, nicht jede Adresse der Gemeinde. Die Region umfasst bewaldete Höhen und tiefe Polder.",
+      "Prüfe genaue Adresse und Höhenprofil. Gleiche Entfernungen können unterschiedliche Anstrengung bedeuten. Prüfe Bus, Laden und Nachtruhe."
+    ]
+  },
+  "beek-ubbergen": {
+    "name": "Beek-Ubbergen",
+    "region": "hills",
+    "near": [
+      "berg-en-dal",
+      "nijmegen-centrum",
+      "millingen-aan-de-rijn"
+    ],
+    "nl": [
+      "Beek en Ubbergen liggen aan de voet van de stuwwal, oostelijk van Nijmegen. Een adres onderaan de helling is voor fietsers anders dan een accommodatie hogerop.",
+      "Bekijk of je route langs de helling of door het lagere landschap loopt. Vraag bij een kamer naar de mogelijkheid om vroeg te vertrekken. Wie per bus reist, controleert halte, eerste rit en eventuele omleiding tijdens de Vierdaagse."
+    ],
+    "en": [
+      "Beek and Ubbergen lie at the foot of the ridge east of Nijmegen. A low-lying address differs from a stay higher up.",
+      "Check whether the route follows the ridge or lower ground. Confirm early access and, for buses, the stop, first service and possible event diversions."
+    ],
+    "de": [
+      "Beek und Ubbergen liegen am Fuß des Höhenzugs östlich von Nijmegen. Eine tiefe Lage unterscheidet sich von einer Unterkunft weiter oben.",
+      "Prüfe Route am Hang oder im Flachland. Kläre frühen Zugang sowie Haltestelle, erste Fahrt und mögliche Busumleitungen."
+    ]
+  },
+  "millingen-aan-de-rijn": {
+    "name": "Millingen aan de Rijn",
+    "region": "east",
+    "near": [
+      "beek-ubbergen",
+      "berg-en-dal"
+    ],
+    "nl": [
+      "Millingen aan de Rijn ligt oostelijk van Nijmegen, bij de Rijn en het poldergebied. Het is een andere zoekrichting dan de dorpen op de heuvelrug.",
+      "Een langere fietsroute over dijken vraagt aandacht voor wind, verlichting en de terugweg. Er is geen regulier reizigerstreinstation in Millingen; controleer busverbindingen en eventuele overstappen. Verifieer een eventuele veerverbinding voordat je daarop vertrouwt."
+    ],
+    "en": [
+      "Millingen aan de Rijn is east of Nijmegen near the Rhine and polder landscape, a different search area from the ridge villages.",
+      "Longer dike cycling requires attention to wind, lighting and return travel. There is no regular passenger rail station; check buses and transfers. Confirm any ferry before relying on it."
+    ],
+    "de": [
+      "Millingen aan de Rijn liegt östlich von Nijmegen bei Rhein und Poldern, anders als die Orte auf dem Höhenzug.",
+      "Längere Deichfahrten erfordern Beachtung von Wind, Beleuchtung und Rückweg. Es gibt keinen regulären Personenbahnhof; prüfe Bus und Umstiege. Bestätige etwaige Fährverbindungen."
+    ]
+  },
+  "cuijk": {
+    "name": "Cuijk",
+    "region": "maas",
+    "near": [
+      "mook",
+      "boxmeer",
+      "grave"
+    ],
+    "nl": [
+      "Cuijk ligt aan de Maas in Noord-Brabant en heeft een station op de Maaslijn. Het is een mogelijke zoekplaats als je de spoorverbinding richting Nijmegen kunt gebruiken.",
+      "Controleer de afstand tot station Cuijk, de eerste trein en het aansluitende traject naar de Wedren. Raadpleeg de actuele Maaslijnwerkzaamheden. Als je met de fiets komt, onderzoek dan de route langs of over de Maas en de dagelijkse terugreis."
+    ],
+    "en": [
+      "Cuijk lies beside the Maas in North Brabant and has a Maaslijn station. It is an option if the rail journey to Nijmegen works.",
+      "Check station access, first train and onward travel to the Wedren. Consult current Maaslijn works. Cyclists should investigate the route near or across the Maas and the return journey."
+    ],
+    "de": [
+      "Cuijk liegt an der Maas in Nordbrabant mit einem Bahnhof an der Maaslijn. Bei passender Bahnverbindung ist es eine Option.",
+      "Prüfe Bahnhofsweg, ersten Zug, Anschluss zur Wedren und aktuelle Bauarbeiten. Radfahrer sollten Wege entlang oder über die Maas und Rückfahrt prüfen."
+    ]
+  },
+  "boxmeer": {
+    "name": "Boxmeer",
+    "region": "maas",
+    "near": [
+      "cuijk",
+      "gennep"
+    ],
+    "nl": [
+      "Boxmeer ligt verder zuidelijk aan de Maaslijn dan Cuijk. Een verblijf hier kan interessant zijn als je een kamer of groepsverblijf zoekt buiten de directe Nijmeegse regio.",
+      "Een extra afstand op de kaart is niet het enige criterium; de eerste trein en mogelijke werkzaamheden zijn bepalend. Plan ook een terugvaloptie bij een gemiste aansluiting en vraag naar de toegang tot je accommodatie na de finish."
+    ],
+    "en": [
+      "Boxmeer is farther south on the Maaslijn than Cuijk. It may offer a different search area for rooms or group stays.",
+      "The first train and possible works matter more than distance alone. Plan a backup for missed connections and check access to accommodation after finishing."
+    ],
+    "de": [
+      "Boxmeer liegt an der Maaslijn weiter südlich als Cuijk. Der Ort erweitert die Suche nach Zimmern oder Gruppenunterkünften.",
+      "Erster Zug und mögliche Bauarbeiten sind wichtiger als Entfernung allein. Plane eine Alternative bei verpassten Anschlüssen und kläre Zugang nach dem Ziel."
+    ]
+  },
+  "gennep": {
+    "name": "Gennep",
+    "region": "east",
+    "near": [
+      "mook",
+      "cuijk",
+      "boxmeer"
+    ],
+    "nl": [
+      "Gennep ligt in Noord-Limburg bij de Niers en de Maas. Het dorp of de stad verder van Nijmegen kan een optie zijn wanneer je de hele reis zelf kunt organiseren.",
+      "Gennep heeft geen regulier reizigerstreinstation. Onderzoek busvervoer of een combinatie met een station in de regio. Wie wil fietsen moet de afstand over vier dagen heen en terug serieus meenemen. Vraag naar praktische alternatieven bij slecht weer."
+    ],
+    "en": [
+      "Gennep is in northern Limburg near the Niers and Maas. It may work if you can organise the full journey independently.",
+      "Gennep has no regular passenger rail station. Investigate buses or travel to a regional station. Consider four days of cycling in both directions and a bad-weather backup."
+    ],
+    "de": [
+      "Gennep liegt in Nordlimburg bei Niers und Maas. Bei selbst organisiertem Verkehr kann es passen.",
+      "Gennep hat keinen regulären Personenbahnhof. Prüfe Bus oder Verbindung zu einem regionalen Bahnhof. Berücksichtige vier Tage Radfahrt in beide Richtungen und Schlechtwetteralternativen."
+    ]
+  },
+  "grave": {
+    "name": "Grave",
+    "region": "west",
+    "near": [
+      "wijchen",
+      "cuijk"
+    ],
+    "nl": [
+      "Grave ligt in Noord-Brabant aan de Maas. De ligging aan de andere kant van de rivier ten opzichte van Nijmegen maakt de keuze van een brug en route belangrijk.",
+      "Controleer bij een fiets- of autoroute de oversteek en mogelijke afsluitingen. Grave heeft geen regulier reizigerstreinstation; onderzoek een bus of combinatie met Wijchen of Cuijk. Boek niet op basis van een normale autorit alleen."
+    ],
+    "en": [
+      "Grave is in North Brabant beside the Maas. Its location across the river from Nijmegen makes bridge and route choice important.",
+      "Check crossings and closures for cycling or driving. Grave has no regular passenger station; investigate bus or travel via Wijchen or Cuijk. Do not book based on normal driving time alone."
+    ],
+    "de": [
+      "Grave liegt in Nordbrabant an der Maas. Die Lage auf der anderen Flussseite macht Brückenwahl und Route wichtig.",
+      "Prüfe Querungen und Sperrungen für Rad oder Auto. Grave hat keinen regulären Personenbahnhof; prüfe Bus oder Zubringer nach Wijchen oder Cuijk."
+    ]
+  },
+  "druten": {
+    "name": "Druten",
+    "region": "west",
+    "near": [
+      "beuningen",
+      "wijchen"
+    ],
+    "nl": [
+      "Druten ligt ten westen van Nijmegen in het Land van Maas en Waal. Het is een ruimere zoekregio voor wie niet afhankelijk is van een kamer dicht bij de Wedren.",
+      "Er is geen regulier reizigerstreinstation in Druten. Controleer vroege busverbindingen of vervoer naar een station. Voor een lange fietsroute langs de Waal tellen wind, verlichting en de terugweg mee. Maak afspraken over parkeren als je met de auto reist."
+    ],
+    "en": [
+      "Druten is west of Nijmegen in the Land van Maas en Waal. It broadens the search for walkers who do not require a room near the Wedren.",
+      "There is no regular passenger railway station. Check early buses or transport to a station. For a longer cycle along the Waal, consider wind, lighting and return travel. Confirm parking."
+    ],
+    "de": [
+      "Druten liegt westlich von Nijmegen im Land van Maas en Waal. Es erweitert die Suche ohne zwingende Nähe zur Wedren.",
+      "Es gibt keinen regulären Personenbahnhof. Prüfe frühe Busse oder Zubringer zum Bahnhof. Berücksichtige Wind, Beleuchtung und Rückweg am Waal; kläre Parkplatz."
+    ]
+  },
+  "arnhem": {
+    "name": "Arnhem",
+    "region": "rail",
+    "near": [
+      "elst",
+      "lent"
+    ],
+    "nl": [
+      "Arnhem ligt noordelijk van Nijmegen en is per spoor verbonden met de regio. Een hotel of B&B in Arnhem kan een alternatief zijn als je het vervoer tijdens de evenementweek kunt verifiëren.",
+      "Kies niet automatisch voor een kamer bij een willekeurig station: toets de route naar Nijmegen en vervolgens de Wedren op jouw gewenste aankomsttijd. Houd rekening met vroeg vertrek en een mogelijke late terugreis. Arnhem Centraal is een vertrekpunt om te onderzoeken."
+    ],
+    "en": [
+      "Arnhem is north of Nijmegen and has rail connections to the region. A hotel or B&B may be an alternative if event-week transport is confirmed.",
+      "Do not assume any station-side room is suitable. Check your train, arrival time and final walk to the Wedren. Consider early departure and late return. Arnhem Centraal is a starting point to investigate."
+    ],
+    "de": [
+      "Arnhem liegt nördlich von Nijmegen und ist per Bahn verbunden. Hotel oder B&B können bei bestätigtem Veranstaltungsverkehr passen.",
+      "Nicht jedes Zimmer am Bahnhof passt. Prüfe Zug, Ankunft und Fußweg zur Wedren. Berücksichtige frühe Abfahrt und späte Rückfahrt. Arnhem Centraal ist ein Ausgangspunkt."
+    ]
+  },
+  "oss": {
+    "name": "Oss",
+    "region": "rail",
+    "near": [
+      "wijchen",
+      "grave"
+    ],
+    "nl": [
+      "Oss ligt westelijk van Nijmegen in Noord-Brabant en is via het spoor met Nijmegen verbonden. Het is een ruime zoekradius, vooral wanneer je bereid bent te reizen voor je verblijfstype.",
+      "Maak de keuze op de eerste bruikbare trein, het traject naar het station en de laatste wandeling naar de Wedren. Een kamer op afstand is alleen aantrekkelijk wanneer die planning voor alle vier dagen werkt. Vraag naar terugreis en annuleringsvoorwaarden."
+    ],
+    "en": [
+      "Oss is west of Nijmegen in North Brabant and connected by rail. It offers a wider search radius when willing to travel for your chosen accommodation.",
+      "Check the first usable train, station access and final walk to the Wedren. A distant room is only useful if the plan works on all four days. Ask about return travel and cancellation."
+    ],
+    "de": [
+      "Oss liegt westlich von Nijmegen in Nordbrabant mit Bahnverbindung. Es erweitert den Suchradius bei Reisebereitschaft.",
+      "Prüfe ersten brauchbaren Zug, Bahnhofszugang und Fußweg zur Wedren. Eine entfernte Unterkunft passt nur bei funktionierendem Plan an allen vier Tagen. Kläre Rückfahrt und Stornierung."
+    ]
+  }
+}

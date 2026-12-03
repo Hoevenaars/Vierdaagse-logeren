@@ -15,3 +15,6 @@ The information layer is static and separated from the two lead forms. No databa
 3. Collect provider-confirmed facts (dates, capacity, facilities, price terms and route details). Publish verified references and useful original research rather than extrapolating.
 4. Check official transport and event details before the event; record actual changes, not automated freshness stamps.
 5. Seek relevant references from accommodation operators, walking clubs and regional tourism organisations. No bought links or fake reviews.
+
+## Local guides
+22 existing place slugs retained in all three languages. Removed speculative trip times, price/popularity claims and station shorthand from rendered guides. New area-guide data contains local travel considerations, related areas and practical decision links; future exact route metrics require address-specific evidence. No new database tables.
