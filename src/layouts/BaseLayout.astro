@@ -136,7 +136,6 @@ const hreflangMap = {
     <footer>
       <div class="footer-inner">
         <nav aria-label="Footer-navigatie">
-          <a href={getLocalizedPath('/verblijf-aanbieden', locale)}>{platform.offer}</a>
           <a href={getLocalizedPath('/over-ons', locale)}>{t('nav.overons')}</a>
           <a href={getLocalizedPath('/faq', locale)}>{t('nav.faq')}</a>
           <a href={getLocalizedPath('/contact', locale)}>{t('nav.contact')}</a>
@@ -150,6 +149,7 @@ const hreflangMap = {
           <a href={getLocalizedPath('/gids/bronnen',locale)}>{locale==='nl'?'Bronnen en werkwijze':locale==='de'?'Quellen und Grundsätze':'Sources and editorial policy'}</a>
           <a href={getLocalizedPath('/blarenzorg', locale)}>{t('nav.blarenzorg')}</a>
         </nav>
+        <p class="provider-footer"><a href={getLocalizedPath('/verblijf-aanbieden', locale)}>{locale==='nl'?'Voor accommodatieaanbieders':locale==='de'?'Für Unterkunftsanbieter':'For accommodation providers'}</a></p>
         <p class="disclosure">{t('footer.disclosure')}</p>
         <p class="copyright">© 2026 Vierdaagse Logeren · <a href="mailto:contact@vierdaagselogeren.nl">contact@vierdaagselogeren.nl</a></p>
       </div>
@@ -262,6 +262,9 @@ const hreflangMap = {
         gap: var(--space-4);
         margin-bottom: var(--space-3);
       }
+      .provider-footer {margin:var(--space-3) 0;font-size:var(--font-size-sm)}
+      .provider-footer a {color:var(--color-text-dark);font-weight:500;text-underline-offset:3px}
+      .provider-footer a:hover {color:var(--color-primary)}
       .disclosure {
         font-size: var(--font-size-sm);
         color: var(--color-text-dark);

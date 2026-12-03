@@ -26,5 +26,4 @@ const p=platformCopy[locale];
 <h2>{c.options}</h2><p>{['/campings','/hotels-bb','/particuliere-verhuur','/groepsverblijf'].map((path,i)=><><a href={href(path)}>{p.links[[0,1,2,4][i]]}</a>{i<3?' · ':''}</>)}</p>
 <h2>{c.alternative}</h2><ul>{area.near.map(slug=><li><a href={href('/gebied/'+slug)}>{(areas as Record<string,Area>)[slug].name}</a></li>)}</ul><p><a href={href('/gebied')}>{c.all}</a></p>
 <h2>{c.sources}</h2><p>{c.note}</p><p>{sourceList.map(([name,url],i)=><><a href={url}>{name}</a>{i<sourceList.length-1?' · ':''}</>)}</p>
-<p><a href={href('/verblijf-aanbieden')}>{p.offer} →</a></p>
 </ContentPage>
