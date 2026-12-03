@@ -1,4 +1,6 @@
 ---
+import { existsSync } from 'node:fs';
+import { resolve } from 'node:path';
 import type { Locale } from '../i18n/ui';
 import ProviderContact from './ProviderContact.astro';
 import WalkerSignup from './WalkerSignup.astro';
@@ -6,21 +8,59 @@ import { walkerShortCopy } from '../lib/walker-short-copy';
 interface Props {locale:Locale}
 const {locale}=Astro.props;
 const c=walkerShortCopy[locale];
+// Static build checks avoid broken images and external hotlinks. Only publish
+// assets after the intended commercial use has been cleared with rights holders.
+const photo='/images/zevenheuvelenweg.webp';
+const eventLogo='/images/4daagse-2027.webp';
+const hasPhoto=existsSync(resolve(process.cwd(),'public',photo.slice(1)));
+const hasEventLogo=existsSync(resolve(process.cwd(),'public',eventLogo.slice(1)));
+const h={
+nl:{first:'Vind jouw slaapplek voor de Nijmeegse',accent:'Vierdaagse',event:'20–23 juli 2027 · Nijmegen',link:'Officiële evenementinformatie',service:'Onafhankelijke verblijfshulp',benefits:['Verblijf in Nijmegen en omgeving','Voor individuele lopers en groepen','Gratis en vrijblijvend']},
+en:{first:'Find your place to stay for the Nijmegen',accent:'Four Days Marches',event:'20–23 July 2027 · Nijmegen',link:'Official event information',service:'Independent accommodation help',benefits:['Stays in and around Nijmegen','For solo walkers and groups','Free and non-binding']},
+de:{first:'Finde deinen Schlafplatz für die Nijmegener',accent:'Vierdaagse',event:'20.–23. Juli 2027 · Nijmegen',link:'Offizielle Veranstaltungsinformationen',service:'Unabhängige Unterkunftshilfe',benefits:['Unterkünfte in und um Nijmegen','Für Einzelwanderer und Gruppen','Kostenlos und unverbindlich']}
+}[locale];
 ---
-<section class="hero" aria-labelledby="hero-title">
- <div class="hero-copy">
-   <p class="eyebrow"><span aria-hidden="true"></span>{c.eyebrow}</p>
-   <h1 id="hero-title">{c.title}</h1>
-   <p class="intro">{c.intro}</p>
-   <ul class="proof">{c.benefits.map(item=><li><svg aria-hidden="true" viewBox="0 0 20 20" fill="none"><path d="m4 10 4 4 8-8" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>{item}</li>)}</ul>
+<section class:list={['landing-hero',hasPhoto&&'has-photo']} aria-labelledby="hero-title">
+ {hasPhoto && <img class="hero-photo" src={photo} alt="" width="1200" height="675" fetchpriority="high" decoding="async" aria-hidden="true"/>}
+ <div class="hero-inner">
+  <div class="hero-copy">
+    <p class="eyebrow">{h.event}</p>
+    <h1 id="hero-title">{h.first} <span>{h.accent}</span></h1>
+    <p class="intro">{c.intro}</p>
+    <div class="event-reference">
+      {hasEventLogo && <a class="event-logo" href="https://www.4daagse.nl/" aria-label={h.link}><img src={eventLogo} alt="4Daagse" width="72" height="81" decoding="async"/></a>}
+      <div class="event-text">
+        <p>{h.service}</p>
+        <a href="https://www.4daagse.nl/">{h.link} <span aria-hidden="true">↗</span></a>
+      </div>
+    </div>
+  </div>
+  <div class="form-wrap"><WalkerSignup locale={locale}/></div>
  </div>
- <WalkerSignup locale={locale}/>
 </section>
-<ProviderContact locale={locale}/>
+<div class="landing-below">
+ <ul class="benefits" aria-label={locale==='nl'?'Voordelen':locale==='de'?'Vorteile':'Benefits'}>
+  <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 10c0 5-8 11-8 11S4 15 4 10a8 8 0 1 1 16 0Z"/><circle cx="12" cy="10" r="2.5"/></svg><span>{h.benefits[0]}</span></li>
+  <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="7" r="3"/><path d="M3 21v-2a6 6 0 0 1 12 0v2m1-17a3 3 0 0 1 0 6m5 11v-2a6 6 0 0 0-3-5"/></svg><span>{h.benefits[1]}</span></li>
+  <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="m8 12 3 3 5-6"/></svg><span>{h.benefits[2]}</span></li>
+ </ul>
+ <ProviderContact locale={locale}/>
+</div>
 <style>
-.hero{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);align-items:center;gap:clamp(1.4rem,4vw,3.8rem);padding:clamp(1.2rem,4vw,3rem);background:var(--color-secondary);color:var(--color-text-dark);border-radius:1.45rem}
-.hero-copy{min-width:0}.eyebrow{display:flex;align-items:center;gap:.55rem;color:var(--color-primary);font-weight:600;letter-spacing:.065em;font-size:.76rem;margin:0 0 .8rem}.eyebrow span{display:inline-block;width:.55rem;height:.55rem;border-radius:100%;background:var(--color-accent-1)}
-h1{font-size:clamp(2.4rem,4.7vw,4.15rem);line-height:1.07;font-weight:600;letter-spacing:-.025em;margin:.4rem 0 .9rem;max-width:16ch;color:var(--color-text-dark)}.intro{max-width:42ch;font-size:clamp(1rem,1.35vw,1.125rem);line-height:1.6;color:#435A51;margin:0 0 1.25rem}.proof{list-style:none;padding:0;display:grid;gap:.4rem;margin:0}.proof li{display:flex;gap:.45rem;align-items:center;font-size:.9rem;color:var(--color-text-dark)}.proof svg{width:1.2rem;height:1.2rem;color:var(--color-primary);flex-shrink:0}.information{margin-top:3rem}
-@media(max-width:800px){.hero{grid-template-columns:1fr;gap:1.2rem;padding:1.25rem;border-radius:1rem}h1{max-width:22ch;font-size:clamp(2rem,6.4vw,3rem)}.intro{margin-bottom:.8rem}.proof{display:flex;flex-wrap:wrap;gap:.3rem .85rem}.proof li{font-size:.77rem}.proof svg{width:1rem;height:1rem}}
-@media(max-width:500px){.hero{margin-inline:-.35rem;padding:.95rem;gap:.95rem}.eyebrow{font-size:.7rem;margin-bottom:.5rem}h1{margin:.2rem 0 .6rem}.intro{font-size:.94rem;line-height:1.48}.information{margin-top:2rem}}
+.landing-hero{position:relative;isolation:isolate;overflow:hidden;background:#143d30;color:#fff}
+.hero-photo{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:50% 43%;z-index:-2}
+.landing-hero::before{content:"";position:absolute;inset:0;z-index:-1;background:linear-gradient(112deg,rgba(8,40,27,.68),rgba(10,55,34,.34) 65%,rgba(8,40,27,.24))}
+.has-photo::before{background:linear-gradient(90deg,rgba(6,31,20,.88) 0%,rgba(8,36,23,.78) 27%,rgba(7,38,26,.36) 60%,rgba(7,34,25,.23) 100%),linear-gradient(0deg,rgba(7,34,25,.22),transparent 40%)}
+.hero-inner{max-width:var(--max-width-content);box-sizing:border-box;margin:0 auto;padding:clamp(2rem,4.6vw,4.2rem) clamp(1.25rem,3.8vw,3rem);display:grid;grid-template-columns:minmax(0,1.14fr) minmax(0,1fr);gap:clamp(1.8rem,4.5vw,4.4rem);align-items:center;min-height:36rem}
+.hero-copy,.form-wrap{min-width:0}.eyebrow{font-size:.84rem;letter-spacing:.045em;font-weight:600;color:#f5efd8;margin:0 0 1rem}
+.hero-copy h1{font-family:var(--font-family-base);font-weight:600;font-size:clamp(2.5rem,4.6vw,3.95rem);line-height:1.07;letter-spacing:-.043em;color:white;margin:.25rem 0 1.25rem;max-width:17ch;text-wrap:balance}
+.hero-copy h1 span{color:#d8f09e}.intro{font-size:clamp(1rem,1.5vw,1.13rem);line-height:1.65;color:#f6faf3;margin:0;max-width:44ch}
+.event-reference{display:flex;align-items:center;gap:1rem;margin-top:1.6rem;flex-wrap:wrap}.event-logo{display:flex;align-items:center;justify-content:center;flex-shrink:0;background:#fff;border-radius:.75rem;padding:.6rem;box-sizing:border-box}.event-logo img{display:block;width:60px;height:auto;max-height:76px;object-fit:contain}
+.event-text p{margin:0 0 .15rem;font-size:.88rem;color:#fff;font-weight:500}.event-text a{color:#e0efcf;text-underline-offset:.2em;font-size:.81rem}.event-text a:hover{color:white}
+.form-wrap :global(.walker-signup){background:#fff;box-shadow:0 18px 48px #09291e36;border-color:#fff;border-radius:1.35rem}
+.form-wrap :global(.walker-signup h2){font-family:var(--font-family-base);font-weight:600;letter-spacing:-.03em}
+.form-wrap :global(.walker-signup button){background:#176d43}.form-wrap :global(.walker-signup button:hover){background:#105331}
+.landing-below{padding:0 1.5rem 1rem;max-width:var(--max-width-content);margin:0 auto;box-sizing:border-box}.benefits{list-style:none;padding:1.45rem 0;margin:0;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));align-items:center;gap:.8rem;border-bottom:1px solid #E1E5DD}.benefits li{display:flex;align-items:center;justify-content:center;gap:.7rem;font-size:.92rem;font-weight:500;color:#294a3b;line-height:1.4;padding:.2rem .65rem}.benefits li+li{border-left:1px solid #DCE3D7}.benefits svg{width:26px;height:26px;flex-shrink:0;color:#287a49}
+@media(max-width:850px){.hero-inner{grid-template-columns:1fr;min-height:0;gap:1.4rem;padding:1.8rem 1.4rem 1.6rem;max-width:38rem}.hero-copy h1{font-size:clamp(2rem,5.8vw,3.25rem);max-width:22ch;margin:.4rem 0 .85rem}.hero-photo{height:420px;object-position:center 32%}.landing-hero::before{background:linear-gradient(180deg,rgba(7,37,23,.52),#143d30 410px)}.has-photo::before{background:linear-gradient(180deg,rgba(5,30,18,.84) 0%,rgba(7,40,25,.74) 210px,#143d30 420px)}.eyebrow{font-size:.77rem;margin-bottom:.6rem}.event-reference{margin-top:1rem;gap:.75rem}.event-logo img{width:44px;max-height:56px}.benefits{gap:.65rem}.benefits li{justify-content:flex-start;padding:0 .25rem;font-size:.78rem;gap:.4rem}.benefits svg{width:22px;height:22px}}
+@media(max-width:520px){.hero-inner{padding:1.25rem 1rem;gap:1rem}.hero-copy h1{font-size:clamp(1.95rem,7vw,2.6rem)}.intro{font-size:.94rem;line-height:1.5}.event-text p,.event-text a{font-size:.75rem}.event-reference{margin-top:.75rem}.form-wrap :global(.walker-signup){border-radius:1rem}.landing-below{padding:0 1rem .75rem}.benefits{grid-template-columns:1fr;gap:.55rem;padding:1rem .25rem}.benefits li+li{border:0}.benefits li{font-size:.86rem}}
 </style>

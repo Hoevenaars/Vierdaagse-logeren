@@ -13,3 +13,6 @@ Scarcity is explained as limited accommodation supply, not fabricated inventory 
 
 ## Editorial pages
 All non-home public pages use a restrained reading layout: readable measure, forest-green headings, understated links, accessible spacing, and no large acquisition form above article content. A single quiet, directly usable walker form follows relevant articles, with preference preselected on category pages; privacy, contact, about, sources and host-only pages do not receive walker forms. Homepage markup and hero styles remain unchanged. SEO text, URLs, canonical/hreflang and consent controls remain intact. No database or API changes.
+
+## Photo hero
+The approved photo-led desktop design is implemented with a full-width responsive hero, readable green overlay, live enquiry card, and subdued benefits/provider form below. The supplied local assets are optional at build time. Do not publish the logo until the organiser's permission has been confirmed. No affiliation claim is made. The footer has a short independent-service label instead of the former two-sentence disclaimer. Existing privacy controls and submission API are unchanged.

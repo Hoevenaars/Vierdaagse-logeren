@@ -90,7 +90,7 @@ const hreflangMap = {
       },
     })} />
   </head>
-  <body class:list={[!isHome && 'editorial-site']}>
+  <body class:list={[isHome?'landing-site':'editorial-site']}>
     <a href="#main" class="skip-link">Direct naar inhoud</a>
 
     <header>
@@ -137,7 +137,7 @@ const hreflangMap = {
         {isHome && <nav aria-label="Footer"><a href={getLocalizedPath('/privacy',locale)}>{t('nav.privacy')}</a><a href={getLocalizedPath('/gebied',locale)}>{t('nav.gebieden')}</a><a href={getLocalizedPath('/campings',locale)}>{t('nav.camping')}</a><a href={getLocalizedPath('/faq',locale)}>{t('nav.faq')}</a></nav>}
         {isHome && <p class="provider-footer"><a href={getLocalizedPath('/gids/overnachten',locale)}>{locale==='nl'?'Praktische verblijfsgids':locale==='de'?'Unterkunftsratgeber':'Accommodation guide'}</a></p>}
         {!isHome && <p class="provider-footer"><a href={getLocalizedPath('/verblijf-aanbieden', locale)}>{locale==='nl'?'Voor accommodatieaanbieders':locale==='de'?'Für Unterkunftsanbieter':'For accommodation providers'}</a></p>}
-        <p class="disclosure">{t('footer.disclosure')}</p>
+        <p class="disclosure">{locale==='nl'?'Onafhankelijke verblijfshulp voor wandelaars.':locale==='de'?'Unabhängige Unterkunftshilfe für Wanderer.':'Independent accommodation help for walkers.'}</p>
         <p class="copyright">© 2026 Vierdaagse Logeren · <a href="mailto:contact@vierdaagselogeren.nl">contact@vierdaagselogeren.nl</a></p>
       </div>
     </footer>
@@ -234,6 +234,9 @@ const hreflangMap = {
         padding: var(--space-5) var(--space-4);
       }
 
+      :global(.landing-site) main{max-width:none;padding:0}
+      :global(.landing-site) .header-inner{padding-top:.85rem;padding-bottom:.85rem}
+      :global(.landing-site) footer{margin-top:1.5rem}
       footer {
         background: var(--color-secondary);
         margin-top: var(--space-7);
