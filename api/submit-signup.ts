@@ -12,8 +12,10 @@ const schema = z.object({
   phone: z.string().trim().max(40).optional().transform(x=>x||null).refine(x=>x===null||(/^[+0-9(). -]+$/.test(x)&&x.length>=3)),
   message: optional(2000),
   privacy: z.literal('1'),
+  partner_contact: z.literal('1').optional(),
+  consent_version: z.literal('walker-2026-12-03-v2').optional(),
   website_hp: z.string().max(200).optional()
-}).refine(x => x.kind === 'walker' ? x.phone===null : !!x.town);
+}).refine(x => x.kind === 'walker' ? x.phone===null && (!x.partner_contact || !!x.consent_version) : !!x.town && !x.partner_contact && !x.consent_version);
 const json = (body: object, status = 200) => new Response(JSON.stringify(body), {status, headers: {'Content-Type':'application/json','Cache-Control':'no-store'}});
 export default async function handler(req: Request): Promise<Response> {
   if(req.method !== 'POST') return json({error:'Method not allowed'},405);
@@ -27,10 +29,10 @@ export default async function handler(req: Request): Promise<Response> {
     if(body?.website_hp)return json({success:true});
     const parsed=schema.safeParse(body);
     if(!parsed.success)return json({error:'Invalid registration'},400);
-    const {privacy,website_hp,...data}=parsed.data;
+    const {privacy,website_hp,partner_contact,consent_version,...data}=parsed.data;
     const url=process.env.VIERDAAGSE_DB_URL, key=process.env.VIERDAAGSE_DB_PUBLISHABLE_KEY, write=process.env.VIERDAAGSE_DB_WRITE_KEY;
     if(!url||!key||!write)return json({error:'Registration unavailable'},503);
-    const row={...data,consented_at:new Date().toISOString()};
+    const row={...data,consented_at:new Date().toISOString(),partner_contact_requested:partner_contact==='1',consent_version:consent_version??null};
     const stored=await fetch(url.replace(/\/$/,'')+'/rest/v1/vierdaagse_aanmeldingen',{
       method:'POST',headers:{apikey:key,...(key.startsWith('eyJ')?{Authorization:'Bearer '+key}:{}),'x-vierdaagse-write-key':write,'Content-Type':'application/json',Prefer:'return=minimal'},body:JSON.stringify(row)
     });

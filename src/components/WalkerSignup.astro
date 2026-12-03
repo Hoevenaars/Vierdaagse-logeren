@@ -15,6 +15,7 @@ const Heading=standalone?'h1':'h2';
     <form action="/api/submit-signup" method="post" data-error={c.error} data-busy={c.busy}>
       <input type="hidden" name="kind" value="walker"/>
       <input type="hidden" name="locale" value={locale}/>
+      <input type="hidden" name="consent_version" value="walker-2026-12-03-v2"/>
       <label>{c.name}<input type="text" name="name" required maxlength="120" autocomplete="name"/></label>
       <label>{c.email}<input type="email" name="email" required maxlength="254" autocomplete="email" inputmode="email"/></label>
       <div class="stay-row"><label>{c.preference}<select name="accommodation_type" required>
@@ -23,7 +24,8 @@ const Heading=standalone?'h1':'h2';
       </select></label><label>{c.party}<input type="number" name="party_size" min="1" max="500" step="1" required inputmode="numeric"/></label></div>
       <div class="hp" aria-hidden="true"><label>Website<input type="text" name="website_hp" tabindex="-1" autocomplete="off"/></label></div>
       <label class="consent"><input type="checkbox" name="privacy" value="1" required/><span>{c.consent} <a href={getLocalizedPath('/privacy',locale)}>{c.policy}</a></span></label>
-      <p class="sharing">{c.sharing}</p>
+      <label class="consent"><input type="checkbox" name="partner_contact" value="1"/><span>{c.sharing}</span></label>
+      <p class="sharing">{c.partnerExplain}</p>
       <button type="submit">{c.button} <span aria-hidden="true">→</span></button>
       <p class="note">{c.note}</p>
       <p class="status" role="status" aria-live="polite" tabindex="-1"></p>

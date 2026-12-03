@@ -94,9 +94,9 @@
         "en": "Do you earn money if I book through you?"
       },
       "antwoord": {
-        "nl": "Aanmelden is gratis; we ontvangen geen boekingscommissie en verwerken geen reserveringen of betalingen. Bij een eventuele toekomstige betaalde introductie informeren we je vooraf over de concrete aanbieder, gegevens, doel en vergoeding. We vragen daarvoor afzonderlijk toestemming. Je aanvraag geeft geen toestemming voor commerciële doorgifte.",
-        "en": "Registration is free; we receive no booking commission and process no bookings or payments. For any future paid introduction we first explain the specific provider, data, purpose and fee, and obtain separate consent. Your enquiry does not authorise commercial sharing.",
-        "de": "Die Anmeldung ist kostenlos, ohne Buchungsprovision oder Abwicklung von Buchung und Zahlung. Vor einer möglichen vergüteten Vermittlung erläutern wir Anbieter, Daten, Zweck und Vergütung und holen eine gesonderte Einwilligung ein. Deine Anfrage erlaubt keine kommerzielle Weitergabe."
+        "nl": "Aanmelden is gratis. Reserveringen en betalingen regel je rechtstreeks met de aanbieder. Wij kunnen een vergoeding ontvangen voor een introductie. We noemen de concrete partner en leggen de vergoeding en gegevensdoorgifte uit voordat je daar akkoord voor geeft.",
+        "en": "Registration is free. Book and pay the provider directly. We may receive a fee for an introduction. We identify the partner and explain the fee and information sharing before you approve.",
+        "de": "Die Anmeldung ist kostenlos. Buchung und Zahlung erfolgen direkt beim Anbieter. Wir können eine Vermittlungsvergütung erhalten. Vor deiner Zustimmung nennen wir den Partner und erklären Vergütung und Datenweitergabe."
       }
     },
     {
@@ -202,9 +202,9 @@
         "de": "Wie werden meine Kontaktdaten weitergegeben?"
       },
       "antwoord": {
-        "nl": "Wij gebruiken je gegevens om je aanvraag te behandelen. Voor het doorgeven van contactgegevens vragen we afzonderlijk toestemming. Lees onze [privacyverklaring]({{privacyPath}}).",
-        "en": "We use your details to handle your enquiry. Sharing contact details requires separate consent. See our [privacy notice]({{privacyPath}}).",
-        "de": "Wir verwenden deine Angaben für die Anfrage. Weitergabe von Kontaktdaten erfordert eine gesonderte Einwilligung. Siehe [Datenschutz]({{privacyPath}})."
+        "nl": "Wij mailen je passende opties. Je kunt ook aangeven dat je rechtstreeks aanbod van accommodatiepartners wilt ontvangen. We vragen je akkoord voor de concrete partner voordat we naam, e-mailadres, verblijfvoorkeur en aantal personen delen. Zie onze [privacyverklaring]({{privacyPath}}).",
+        "en": "We email you suitable options. You may also indicate interest in direct offers from accommodation partners. We ask approval for the specific partner before sharing name, email, preference and party size. See our [privacy notice]({{privacyPath}}).",
+        "de": "Wir mailen passende Optionen. Du kannst auch direkte Angebote von Unterkunftspartnern wünschen. Vor Weitergabe von Name, E-Mail, Unterkunftswunsch und Personenzahl fragen wir nach Zustimmung zum konkreten Partner. Siehe [Datenschutz]({{privacyPath}})."
       }
     }
   ],
