@@ -1,6 +1,6 @@
 import { z } from 'zod';
 import { ORIGIN, SESSION, FLOW, cookie, noStore, sameOrigin, validSession, ready } from '../src/lib/admin-auth.mjs';
-const columns='id,kind,name,email,accommodation_type,party_size,town,message,website,locale,status,consented_at,created_at,phone,partner_contact_requested,consent_version';
+const columns='id,kind,name,email,accommodation_type,party_size,town,message,website,locale,status,consented_at,created_at,phone,partner_contact_requested,consent_version,attribution';
 const patchSchema=z.object({id:z.uuid(),status:z.enum(['new','reviewed','closed'])}).strict();
 const pageSize=250;
 export default async function handler(req:any,res:any) {

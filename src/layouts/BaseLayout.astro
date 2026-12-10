@@ -289,5 +289,16 @@ const hreflangMap = {
       }
     </style>
 
+  <script>
+  import { readAttribution, carryAttribution } from '../lib/lead-attribution.mjs';
+  const attribution=readAttribution(location.href,document.referrer);
+  document.addEventListener('click',event=>{
+    if (!(event.target instanceof Element)) return;
+    const link=event.target.closest('a[href]');
+    if (!(link instanceof HTMLAnchorElement) || link.hasAttribute('download')) return;
+    const href=carryAttribution(link.href,location.href,attribution);
+    if(href) link.href=href;
+  });
+</script>
   </body>
 </html>

@@ -18,7 +18,7 @@ function render(){
   el.walkers.setAttribute('aria-pressed',String(kind==='walker'));el.providers.setAttribute('aria-pressed',String(kind==='provider'));
   const all=kind==='walker'?walkers:providers;
   const query=el.search.value.trim().toLocaleLowerCase('nl-NL'),status=el['status-filter'].value;
-  const filtered=all.filter(r=>(!status||r.status===status)&&(!query||[r.name,r.email,r.phone,r.town,r.accommodation_type,preferences[r.accommodation_type],r.message,r.party_size,languages[r.locale]].join(' ').toLocaleLowerCase('nl-NL').includes(query)));
+  const filtered=all.filter(r=>(!status||r.status===status)&&(!query||[r.name,r.email,r.phone,r.town,r.accommodation_type,preferences[r.accommodation_type],r.message,r.party_size,languages[r.locale],r.attribution&&Object.values(r.attribution).join(' ')].join(' ').toLocaleLowerCase('nl-NL').includes(query)));
   const persons=filtered.reduce((n,r)=>n+(Number.isInteger(r.party_size)?r.party_size:0),0);
   el.summary.textContent=filtered.length+' '+(kind==='walker'?(filtered.length===1?'loper':'lopers'):(filtered.length===1?'aanbieder':'aanbieders'))+(filtered.length!==all.length?' van '+all.length:'')+(kind==='walker'?' · '+persons+' gezochte slaapplaatsen':'');
   const fragment=document.createDocumentFragment();
@@ -35,6 +35,10 @@ function render(){
       details.append(make('span',[row.town,row.accommodation_type==='other'?'':preferences[row.accommodation_type]||row.accommodation_type].filter(Boolean).join(' · ')||'Accommodatieaanbod','detail'));
     }
     details.append(make('span','Toestemming vastgelegd '+date(row.consented_at)+(row.consent_version?' ('+row.consent_version.split('-').at(-1)+')':''),'meta'));
+    if(kind==='walker'&&row.attribution){
+      const a=row.attribution;
+      details.append(make('span','Herkomst: '+([a.utm_source,a.utm_medium,a.utm_campaign,a.referrer_host].filter(Boolean).join(' / ')||'direct/onbekend')+' · Landingspagina: '+(a.entry_path||'onbekend'),'meta'));
+    }
     if(row.message)details.append(make('span',row.message,'detail'));
     const select=make('select');select.setAttribute('aria-label','Status van '+row.name);select.dataset.status=row.status;
     for(const [value,label] of Object.entries(statusNames)){const opt=make('option',label);opt.value=value;opt.selected=value===row.status;select.append(opt);}
