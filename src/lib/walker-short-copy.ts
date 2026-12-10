@@ -2,7 +2,7 @@ export const walkerShortCopy = {
   nl: {
     eyebrow:'20–23 JULI 2027 · NIJMEGEN',
     title:'Overnachten tijdens de Vierdaagse 2027?',
-    intro:"Tijdens de Vierdaagse is het aantal slaapplaatsen in Nijmegen en omgeving beperkt. Waarom alles zelf afzoeken? Meld je gratis aan. Wij zoeken ook via accommodatiepartners naar passende opties.",
+    intro:"Vierdaagse Logeren helpt wandelaars gratis zoeken naar een passende slaapplaats in en rond Nijmegen. Geef je wensen door voor een camping, kamer, gastgezin of groepsverblijf. Wij zoeken mee; je boekt rechtstreeks bij de aanbieder.",
     benefits:['Helemaal gratis','Vrijblijvend','Geen account nodig'],
     formTitle:'Wij helpen jou zoeken!',
     formIntro:"Slaapplaatsen zijn schaars. Geef je wensen door; bij passend aanbod mailen we je.",
@@ -19,7 +19,7 @@ export const walkerShortCopy = {
   en: {
     eyebrow:'20–23 JULY 2027 · NIJMEGEN',
     title:'Looking for a place to stay for the Four Days Marches 2027?',
-    intro:"Accommodation in and around Nijmegen is limited during the Four Days Marches. Why search everywhere yourself? Register for free. We also explore suitable options through accommodation partners.",
+    intro:"Vierdaagse Logeren helps walkers find accommodation in and around Nijmegen free of charge. Tell us your preference for a campsite, room, host family or group stay. We help you search; you book directly with the provider.",
     benefits:['Completely free','No obligation','No account needed'],
     formTitle:'Let us help you find a stay',
     formIntro:"Places to stay are limited. Tell us what you need; we'll email you if we find a suitable offer.",
@@ -36,7 +36,7 @@ export const walkerShortCopy = {
   de: {
     eyebrow:'20.–23. JULI 2027 · NIJMEGEN',
     title:'Eine Unterkunft für die Vierdaagse 2027 gesucht?',
-    intro:"Während der Vierdaagse sind Schlafplätze in Nijmegen und Umgebung begrenzt. Warum alles selbst suchen? Melde dich kostenlos an. Wir prüfen auch passende Angebote über Unterkunftspartner.",
+    intro:"Vierdaagse Logeren hilft Wanderern kostenlos bei der Unterkunftssuche in und um Nijmegen. Nenne uns deinen Wunsch: Campingplatz, Zimmer, Gastfamilie oder Gruppenunterkunft. Wir helfen bei der Suche; du buchst direkt beim Anbieter.",
     benefits:['Völlig kostenlos','Unverbindlich','Kein Konto nötig'],
     formTitle:'Wir helfen dir kostenlos bei der Suche',
     formIntro:"Schlafplätze sind knapp. Teile uns deine Wünsche mit. Bei passenden Angeboten mailen wir dir.",

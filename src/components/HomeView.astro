@@ -2,6 +2,7 @@
 import { existsSync } from 'node:fs';
 import { resolve } from 'node:path';
 import type { Locale } from '../i18n/ui';
+import { getLocalizedPath } from '../i18n/utils';
 import ProviderContact from './ProviderContact.astro';
 import WalkerSignup from './WalkerSignup.astro';
 import { walkerShortCopy } from '../lib/walker-short-copy';
@@ -35,7 +36,7 @@ de:{first:'Finde deinen Schlafplatz für die Nijmegener',accent:'Vierdaagse 2027
       </div>
     </div>
   </div>
-  <div class="form-wrap"><WalkerSignup locale={locale}/></div>
+  <div class="form-wrap"><WalkerSignup locale={locale}/><p class="guide-link"><a href={getLocalizedPath('/gids/overnachten',locale)}>{c.info} →</a></p></div>
  </div>
 </section>
 <div class="landing-below">
@@ -52,7 +53,7 @@ de:{first:'Finde deinen Schlafplatz für die Nijmegener',accent:'Vierdaagse 2027
 .landing-hero::before{content:"";position:absolute;inset:0;z-index:-1;background:linear-gradient(112deg,rgba(8,40,27,.68),rgba(10,55,34,.34) 65%,rgba(8,40,27,.24))}
 .has-photo::before{background:linear-gradient(90deg,rgba(6,31,20,.88) 0%,rgba(8,36,23,.78) 27%,rgba(7,38,26,.36) 60%,rgba(7,34,25,.23) 100%),linear-gradient(0deg,rgba(7,34,25,.22),transparent 40%)}
 .hero-inner{max-width:var(--max-width-content);box-sizing:border-box;margin:0 auto;padding:clamp(2rem,4.6vw,4.2rem) clamp(1.25rem,3.8vw,3rem);display:grid;grid-template-columns:minmax(0,1.14fr) minmax(0,1fr);gap:clamp(1.8rem,4.5vw,4.4rem);align-items:center;min-height:36rem}
-.hero-copy,.form-wrap{min-width:0}.eyebrow{font-size:.84rem;letter-spacing:.045em;font-weight:600;color:#f5efd8;margin:0 0 1rem}
+.guide-link{font-size:.9rem;color:#fff;text-align:center;margin:.9rem 0 0}.guide-link a{color:inherit;text-underline-offset:.2em}.hero-copy,.form-wrap{min-width:0}.eyebrow{font-size:.84rem;letter-spacing:.045em;font-weight:600;color:#f5efd8;margin:0 0 1rem}
 .hero-copy h1{font-family:var(--font-family-base);font-weight:600;font-size:clamp(2.5rem,4.6vw,3.95rem);line-height:1.07;letter-spacing:-.043em;color:white;margin:.25rem 0 1.25rem;max-width:17ch;text-wrap:balance}
 .hero-copy h1 span{color:#d8f09e}.intro{font-size:clamp(1rem,1.5vw,1.13rem);line-height:1.65;color:#f6faf3;margin:0;max-width:44ch}
 .event-reference{display:flex;align-items:center;gap:1rem;margin-top:1.6rem;flex-wrap:wrap}.event-logo{display:flex;align-items:center;justify-content:center;flex-shrink:0;background:#fff;border-radius:.75rem;padding:.6rem;box-sizing:border-box}.event-logo img{display:block;width:60px;height:auto;max-height:76px;object-fit:contain}
