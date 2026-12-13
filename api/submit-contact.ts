@@ -1,6 +1,8 @@
 // Vercel serverless function — verwerkt algemene contactvragen (niet voor
 // locatie-aanmeldingen, zie submit-location.ts daarvoor).
 // Vereist dezelfde environment variables: RESEND_API_KEY en OWNER_EMAIL.
+// Een kopie gaat ook naar contact@kopvast.nl.
+import { notificationRecipients } from '../src/lib/form-mail.mjs';
 
 
 function isValidEmail(value: unknown): value is string {
@@ -69,7 +71,7 @@ export default async function handler(request: Request): Promise<Response> {
       },
       body: JSON.stringify({
         from: 'Vierdaagse Logeren <contact@vierdaagselogeren.nl>',
-        to: [ownerEmail],
+        ...notificationRecipients(ownerEmail),
         reply_to: email,
         subject: `Contactformulier: bericht van ${naam}`,
         text: [

@@ -1,11 +1,14 @@
 // Vercel serverless function — verwerkt aanmeldingen van particuliere verhuur.
 // Vereist: environment variable RESEND_API_KEY (aan te maken via resend.com, gratis tier)
 // en OWNER_EMAIL (het e-mailadres waar meldingen naartoe moeten).
+// Een kopie gaat ook naar contact@kopvast.nl.
 //
 // Werking: een aanmelding wordt NIET automatisch gepubliceerd. De eigenaar ontvangt
 // een e-mail met de gegevens en voegt de locatie zelf handmatig toe aan
 // src/data/locations.json zodra deze is goedgekeurd (lichte moderatie, zie
 // 24_DECISION_LOG.md — "Verdienmodel particuliere-verhuur-aanmeldingen").
+
+import { notificationRecipients } from '../src/lib/form-mail.mjs';
 
 
 function isValidEmail(value: unknown): value is string {
@@ -79,7 +82,7 @@ export default async function handler(request: Request): Promise<Response> {
       },
       body: JSON.stringify({
         from: 'Vierdaagse Logeren <aanmeldingen@vierdaagselogeren.nl>',
-        to: [ownerEmail],
+        ...notificationRecipients(ownerEmail),
         subject: `Nieuwe aanmelding (${categorie || 'onbekend type'}): ${naam}`,
         text: [
           `Nieuwe aanmelding via Vierdaagse Logeren:`,

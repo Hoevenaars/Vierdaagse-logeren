@@ -1,4 +1,5 @@
 import { z } from 'zod';
+import { notificationRecipients } from '../src/lib/form-mail.mjs';
 
 export const config = { runtime: 'edge' };
 
@@ -39,7 +40,7 @@ export default async function handler(request: Request): Promise<Response> {
       },
       body: JSON.stringify({
         from: 'Vierdaagse Logeren <contact@vierdaagselogeren.nl>',
-        to: [ownerEmail],
+        ...notificationRecipients(ownerEmail),
         reply_to: parsed.data.email,
         subject: 'Booking alert 2027',
         text: [
