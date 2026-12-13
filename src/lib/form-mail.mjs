@@ -1,4 +1,6 @@
 // Every form notification also goes to this inbox, next to OWNER_EMAIL.
+import { signupOutcome } from './signup-outcome.mjs';
+
 export const FORM_COPY_EMAIL = 'contact@kopvast.nl';
 
 const SITE = 'https://www.vierdaagselogeren.nl';
@@ -80,7 +82,15 @@ function replyHref(address, subject) {
   return `mailto:${address.trim()}?subject=${encodeURIComponent(`Re: ${subject}`)}`;
 }
 
-export function renderNotification({ title, intro, fields = [], note, replyTo, actions = [] }) {
+const chrome = {
+  nl: { footer: 'Onafhankelijke verblijfshulp voor wandelaars.', logo: 'Vierdaagse Logeren, naar de website', reply: 'Beantwoord de afzender' },
+  en: { footer: 'Independent accommodation help for walkers.', logo: 'Vierdaagse Logeren, go to the website', reply: 'Reply to the sender' },
+  de: { footer: 'Unabhängige Unterkunftshilfe für Wanderer.', logo: 'Vierdaagse Logeren, zur Website', reply: 'Absender antworten' },
+};
+
+export function renderNotification({ title, intro, fields = [], note, replyTo, replyLabel, actions = [], pointsTitle, points = [], summaryTitle, locale = 'nl' }) {
+  const language = locale === 'en' || locale === 'de' ? locale : 'nl';
+  const voice = chrome[language];
   const heading = String(title || 'Nieuw bericht').trim();
   const lead = intro ? String(intro).trim() : '';
   const rows = fields.filter(field => field && filled(field.value)).map(field => ({
@@ -89,16 +99,26 @@ export function renderNotification({ title, intro, fields = [], note, replyTo, a
   }));
   const links = [];
   const reply = replyHref(replyTo, heading);
-  if (reply) links.push({ href: reply, label: 'Beantwoord de afzender' });
+  if (reply) links.push({ href: reply, label: replyLabel || voice.reply });
   for (const action of actions) {
     const href = safeHref(action?.href);
     if (href && action.label) links.push({ href, label: String(action.label) });
   }
   const aside = note ? String(note).trim() : '';
+  const expectations = points.filter(point => String(point || '').trim());
 
   const lines = [heading];
   if (lead) lines.push(lead);
-  if (rows.length) lines.push('', ...rows.map(row => `${row.label}: ${textValue(row.value)}`));
+  if (expectations.length) {
+    lines.push('');
+    if (pointsTitle) lines.push(pointsTitle);
+    lines.push(...expectations.map(point => String(point).trim()));
+  }
+  if (rows.length) {
+    lines.push('');
+    if (summaryTitle) lines.push(summaryTitle);
+    lines.push(...rows.map(row => `${row.label}: ${textValue(row.value)}`));
+  }
   if (aside) lines.push('', aside);
   if (links.length) lines.push('', ...links.map(link => `${link.label}: ${link.href}`));
   lines.push('', 'Vierdaagse Logeren', SITE);
@@ -116,7 +136,7 @@ export function renderNotification({ title, intro, fields = [], note, replyTo, a
       <table role="presentation" cellpadding="0" cellspacing="0" border="0">
         <tr>
           <td bgcolor="${COLOR.primary}" style="border-radius:8px;background:${COLOR.primary};">
-            <a href="${escapeHtml(link.href)}" style="display:inline-block;padding:12px 18px;font-family:${bodyFont};font-size:16px;line-height:1.2;font-weight:600;color:${COLOR.sand};text-decoration:none;">${escapeHtml(link.label)}</a>
+            <a href="${escapeHtml(link.href)}" style="display:inline-block;padding:14px 18px;font-family:${bodyFont};font-size:16px;line-height:1.2;font-weight:600;color:${COLOR.sand};text-decoration:none;">${escapeHtml(link.label)}</a>
           </td>
         </tr>
       </table>
@@ -124,8 +144,14 @@ export function renderNotification({ title, intro, fields = [], note, replyTo, a
   </tr>`).join('');
 
   const preview = escapeHtml((lead || heading).replace(/\s+/g, ' ').slice(0, 140));
+  const home = language === 'nl' ? `${SITE}/` : `${SITE}/${language}/`;
+  const pointsHtml = expectations.length ? `<tr><td style="padding:0 32px 8px;font-family:${bodyFont};color:${COLOR.text};">
+    ${pointsTitle ? `<h2 style="margin:0 0 10px;font-family:${headingFont};font-size:18px;line-height:1.3;font-weight:600;color:${COLOR.text};">${escapeHtml(pointsTitle)}</h2>` : ''}
+    ${expectations.map(point => `<p style="margin:0 0 8px;font-size:16px;line-height:1.5;color:${COLOR.text};">${htmlValue(point)}</p>`).join('')}
+  </td></tr>` : '';
+  const summaryHtml = rows.length && summaryTitle ? `<tr><td style="padding:8px 32px 0;font-family:${bodyFont};"><h2 style="margin:0 0 12px;font-family:${headingFont};font-size:18px;line-height:1.3;font-weight:600;color:${COLOR.text};">${escapeHtml(summaryTitle)}</h2></td></tr>` : '';
   const html = `<!DOCTYPE html>
-<html lang="nl" dir="ltr">
+<html lang="${language}" dir="ltr">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width,initial-scale=1">
@@ -134,7 +160,7 @@ export function renderNotification({ title, intro, fields = [], note, replyTo, a
   <title>${escapeHtml(heading)}</title>
 </head>
 <body style="margin:0;padding:0;background:${COLOR.sand};">
-  <div lang="nl" dir="ltr">
+  <div lang="${language}" dir="ltr">
     <div style="display:none;max-height:0;overflow:hidden;mso-hide:all;">${preview}</div>
     <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" bgcolor="${COLOR.sand}" style="background:${COLOR.sand};">
       <tr>
@@ -143,8 +169,8 @@ export function renderNotification({ title, intro, fields = [], note, replyTo, a
             <tr><td height="4" bgcolor="${COLOR.primary}" style="height:4px;background:${COLOR.primary};font-size:0;line-height:0;">&nbsp;</td></tr>
             <tr>
               <td style="padding:24px 32px;border-bottom:1px solid ${COLOR.border};">
-                <a href="${SITE}/" style="text-decoration:none;">
-                  <img src="${LOGO}" width="180" height="54" alt="Vierdaagse Logeren, naar de website" style="display:block;border:0;width:180px;height:auto;max-width:180px;">
+                <a href="${home}" style="text-decoration:none;">
+                  <img src="${LOGO}" width="180" height="54" alt="${escapeHtml(voice.logo)}" style="display:block;border:0;width:180px;height:auto;max-width:180px;">
                 </a>
               </td>
             </tr>
@@ -154,12 +180,14 @@ export function renderNotification({ title, intro, fields = [], note, replyTo, a
                 ${lead ? `<p style="margin:0 0 20px;font-size:16px;line-height:1.6;color:${COLOR.muted};">${htmlValue(lead)}</p>` : ''}
               </td>
             </tr>
+            ${pointsHtml}
+            ${summaryHtml}
             ${rows.length ? `<tr><td style="padding:0 32px;"><table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0">${rowHtml}</table></td></tr>` : ''}
             ${links.length ? `<tr><td style="padding:8px 32px 12px;"><table role="presentation" cellpadding="0" cellspacing="0" border="0">${linkHtml}</table></td></tr>` : ''}
             ${aside ? `<tr><td style="padding:0 32px 28px;font-family:${bodyFont};font-size:14px;line-height:1.6;color:${COLOR.muted};">${htmlValue(aside)}</td></tr>` : `<tr><td style="padding-bottom:20px;font-size:0;line-height:0;">&nbsp;</td></tr>`}
             <tr>
               <td bgcolor="${COLOR.surface}" style="padding:20px 32px;background:${COLOR.surface};border-top:1px solid ${COLOR.line};font-family:${bodyFont};">
-                <p style="margin:0 0 6px;font-size:13px;line-height:1.5;color:${COLOR.muted};">Onafhankelijke verblijfshulp voor wandelaars.</p>
+                <p style="margin:0 0 6px;font-size:13px;line-height:1.5;color:${COLOR.muted};">${escapeHtml(voice.footer)}</p>
                 <p style="margin:0;font-size:13px;line-height:1.5;color:${COLOR.muted};">© 2026 Vierdaagse Logeren · <a href="mailto:contact@vierdaagselogeren.nl" style="color:${COLOR.primary};text-decoration:underline;">contact@vierdaagselogeren.nl</a></p>
               </td>
             </tr>
@@ -225,6 +253,39 @@ export function renderSignupNotification(row) {
         : 'Een aanbieder meldt een verblijf aan via vierdaagselogeren.nl.',
       fields,
       replyTo: row.email,
+    }),
+  };
+}
+
+const TEAM = 'contact@vierdaagselogeren.nl';
+
+export function renderSignupConfirmation(row) {
+  const outcome = signupOutcome(row?.kind, row?.locale);
+  const labels = outcome.labels;
+  return {
+    subject: outcome.subject,
+    to: row.email,
+    replyTo: TEAM,
+    ...renderNotification({
+      locale: row?.locale,
+      title: outcome.title,
+      intro: outcome.emailIntro(row.name),
+      pointsTitle: outcome.pointsTitle,
+      points: outcome.points,
+      summaryTitle: outcome.summaryTitle,
+      fields: [
+        { label: labels.name, value: row.name },
+        { label: labels.email, value: row.email },
+        { label: labels.phone, value: row.phone },
+        { label: labels.stay, value: outcome.stayName(row.accommodation_type) },
+        { label: labels.people, value: row.party_size },
+        { label: labels.town, value: row.town },
+        { label: labels.message, value: row.message },
+      ],
+      note: outcome.note,
+      replyTo: TEAM,
+      replyLabel: outcome.ask,
+      actions: [{ href: outcome.guideHref, label: outcome.guideLabel }],
     }),
   };
 }

@@ -1,0 +1,30 @@
+---
+import { signupOutcome } from '../lib/signup-outcome.mjs';
+import type { Locale } from '../i18n/ui';
+interface Props { kind: 'walker' | 'provider'; locale: Locale }
+const { kind, locale } = Astro.props;
+const outcome = signupOutcome(kind, locale);
+---
+<div class="outcome" data-signup-success hidden tabindex="-1" role="status">
+  <span class="outcome-icon" aria-hidden="true">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="m5 12 4 4L19 6"/></svg>
+  </span>
+  <h2>{outcome.title}</h2>
+  <p>{outcome.pageIntro}</p>
+  <h3>{outcome.pointsTitle}</h3>
+  <ul>
+    {outcome.points.map(point => <li>{point}</li>)}
+  </ul>
+</div>
+<style>
+  .outcome { text-align: left; padding: .4rem 0 1rem; color: var(--color-text-dark); }
+  .outcome[hidden] { display: none !important; }
+  .outcome-icon { display: inline-grid; place-items: center; width: 3rem; height: 3rem; border-radius: 50%; background: #E6F1EA; color: var(--color-primary); margin: 0 0 .8rem; }
+  .outcome-icon svg { width: 1.6rem; height: 1.6rem; }
+  .outcome h2 { margin: 0 0 .4rem; font-size: clamp(1.45rem, 2.4vw, 1.9rem); line-height: 1.2; color: var(--color-text-dark); }
+  .outcome h3 { margin: 1rem 0 .4rem; font-size: 1.05rem; font-weight: 600; color: var(--color-text-dark); }
+  .outcome p, .outcome li { color: #435A51; line-height: 1.55; }
+  .outcome p { margin: 0; }
+  .outcome ul { margin: 0; padding-left: 1.15rem; }
+  .outcome li { margin: .35rem 0; }
+</style>
