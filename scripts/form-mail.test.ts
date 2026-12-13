@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { FORM_COPY_EMAIL, notificationRecipients } from '../src/lib/form-mail.mjs';
+import { FORM_COPY_EMAIL, notificationRecipients, renderNotification } from '../src/lib/form-mail.mjs';
 import contact from '../api/submit-contact.ts';
 import lead from '../api/submit-lead.ts';
 import alert from '../api/submit-alert.ts';
@@ -24,7 +24,7 @@ function post(path: string, body: object) {
 }
 
 async function capture(run: () => Promise<Response>) {
-  const sent: Array<{ to?: string[] }> = [];
+  const sent: Array<{ to?: string[]; html?: string; text?: string; subject?: string }> = [];
   const previous = globalThis.fetch;
   globalThis.fetch = async (input, init) => {
     const url = String(input);
@@ -54,6 +54,24 @@ test('notification keeps the owner and adds the Kopvast inbox once', () => {
   });
 });
 
+test('notification mail uses the site colors and escapes form text', () => {
+  const { html, text } = renderNotification({
+    title: 'Bericht van <Ada>',
+    intro: 'Nieuw bericht',
+    fields: [{ label: 'Bericht', value: '<img src=x onerror=alert(1)>' }],
+    replyTo: 'ada@example.com',
+  });
+  assert.match(html, /#0F6E56/);
+  assert.match(html, /#F5EFE1/);
+  assert.match(html, /logo-horizontaal\.png/);
+  assert.match(html, /lang="nl"/);
+  assert.equal(html.includes('<img src=x'), false);
+  assert.match(html, /&lt;img src=x onerror=alert\(1\)&gt;/);
+  assert.match(html, /Bericht van &lt;Ada&gt;/);
+  assert.match(text, /Bericht: <img src=x onerror=alert\(1\)>/);
+  assert.match(html, /mailto:ada@example.com/);
+});
+
 test('contact, lead, alert and location forms copy the submission', async () => {
   const cases: Array<[string, (request: Request) => Promise<Response>, Request]> = [
     ['contact', contact, post('/api/submit-contact', { naam: 'Ada', email: 'ada@example.com', bericht: 'Hallo', privacy: '1' })],
@@ -65,6 +83,8 @@ test('contact, lead, alert and location forms copy the submission', async () => 
     const { response, sent } = await capture(() => handler(request));
     assert.equal(response.status, 200, name);
     assert.deepEqual(sent.map(mail => mail.to), [['contact@vierdaagselogeren.nl', FORM_COPY_EMAIL]], name);
+    assert.match(sent[0].html || '', /#0F6E56/, name);
+    assert.match(sent[0].text || '', /Ada|ada@example.com/, name);
   }
 });
 
@@ -81,6 +101,9 @@ test('walker and provider signups copy the submission', async () => {
     const { response, sent } = await capture(() => signup(request));
     assert.equal(response.status, 200);
     assert.deepEqual(sent.map(mail => mail.to), [['contact@vierdaagselogeren.nl', FORM_COPY_EMAIL]]);
+    assert.match(sent[0].html || '', /logo-horizontaal\.png/);
+    assert.doesNotMatch(sent[0].html || '', /accommodation_type/);
+    assert.match(sent[0].text || '', /Ada/);
   }
 });
 

@@ -1,5 +1,5 @@
 import { z } from 'zod';
-import { notificationRecipients } from '../src/lib/form-mail.mjs';
+import { notificationRecipients, renderNotification } from '../src/lib/form-mail.mjs';
 
 export const config = { runtime: 'edge' };
 
@@ -44,14 +44,18 @@ export default async function handler(request: Request): Promise<Response> {
         ...notificationRecipients(ownerEmail),
         reply_to: parsed.data.email,
         subject: `Lead: ${parsed.data.provider_id}`,
-        text: [
-          `E-mail: ${parsed.data.email}`,
-          `Aanbieder: ${parsed.data.provider_id}`,
-          `Personen: ${parsed.data.party_size ?? ''}`,
-          `Pagina: ${parsed.data.source_page ?? ''}`,
-          '',
-          parsed.data.message ?? '',
-        ].join('\n'),
+        ...renderNotification({
+          title: 'Nieuwe aanvraag',
+          intro: `Iemand vroeg contact over ${parsed.data.provider_id}.`,
+          fields: [
+            { label: 'E-mail', value: parsed.data.email },
+            { label: 'Aanbieder', value: parsed.data.provider_id },
+            { label: 'Personen', value: parsed.data.party_size },
+            { label: 'Pagina', value: parsed.data.source_page },
+            { label: 'Bericht', value: parsed.data.message },
+          ],
+          replyTo: parsed.data.email,
+        }),
       }),
     });
 

@@ -1,6 +1,6 @@
 import { z } from 'zod';
 import { sanitizeAttribution } from '../src/lib/lead-attribution.mjs';
-import { notificationRecipients } from '../src/lib/form-mail.mjs';
+import { notificationRecipients, renderSignupNotification } from '../src/lib/form-mail.mjs';
 export const config = { runtime: 'edge' };
 const optional = (n: number) => z.string().trim().max(n).optional().transform(x => x || null);
 const schema = z.object({
@@ -42,7 +42,8 @@ export default async function handler(req: Request): Promise<Response> {
     const resend=process.env.RESEND_API_KEY,owner=process.env.OWNER_EMAIL;
     if(resend&&owner){
       try{
-        const mail=await fetch('https://api.resend.com/emails',{method:'POST',headers:{Authorization:'Bearer '+resend,'Content-Type':'application/json'},body:JSON.stringify({from:'Vierdaagse Logeren <contact@vierdaagselogeren.nl>',...notificationRecipients(owner),reply_to:data.email,subject:data.kind==='walker'?'Nieuwe verblijfaanvraag':'Nieuw accommodatieaanbod',text:Object.entries(row).map(([k,v])=>k+': '+(typeof v==='object'&&v!==null?JSON.stringify(v):(v??''))).join('\n')})});
+        const notice=renderSignupNotification(row);
+        const mail=await fetch('https://api.resend.com/emails',{method:'POST',headers:{Authorization:'Bearer '+resend,'Content-Type':'application/json'},body:JSON.stringify({from:'Vierdaagse Logeren <contact@vierdaagselogeren.nl>',...notificationRecipients(owner),reply_to:data.email,subject:notice.subject,text:notice.text,html:notice.html})});
         if(!mail.ok)console.error('Registration notification failed',mail.status);
       }catch{console.error('Registration notification failed');}
     }

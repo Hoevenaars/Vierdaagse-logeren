@@ -1,5 +1,5 @@
 import { z } from 'zod';
-import { notificationRecipients } from '../src/lib/form-mail.mjs';
+import { notificationRecipients, renderNotification } from '../src/lib/form-mail.mjs';
 
 export const config = { runtime: 'edge' };
 
@@ -43,14 +43,18 @@ export default async function handler(request: Request): Promise<Response> {
         ...notificationRecipients(ownerEmail),
         reply_to: parsed.data.email,
         subject: 'Booking alert 2027',
-        text: [
-          `E-mail: ${parsed.data.email}`,
-          `Verblijf: ${parsed.data.accommodation_type ?? ''}`,
-          `Personen: ${parsed.data.party_size ?? ''}`,
-          `Regio: ${parsed.data.preferred_region ?? ''}`,
-          '',
-          'Doel: seintje wanneer Vierdaagsecampings 2027 openen. Geen nieuwsbrief.',
-        ].join('\n'),
+        ...renderNotification({
+          title: 'Booking alert 2027',
+          intro: 'Iemand wil een seintje wanneer de Vierdaagsecampings voor 2027 openen.',
+          fields: [
+            { label: 'E-mail', value: parsed.data.email },
+            { label: 'Verblijf', value: parsed.data.accommodation_type },
+            { label: 'Personen', value: parsed.data.party_size },
+            { label: 'Regio', value: parsed.data.preferred_region },
+          ],
+          note: 'Dit is geen nieuwsbrief. Alleen een seintje wanneer de campings openen.',
+          replyTo: parsed.data.email,
+        }),
       }),
     });
 

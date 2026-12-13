@@ -8,7 +8,7 @@
 // src/data/locations.json zodra deze is goedgekeurd (lichte moderatie, zie
 // 24_DECISION_LOG.md — "Verdienmodel particuliere-verhuur-aanmeldingen").
 
-import { notificationRecipients } from '../src/lib/form-mail.mjs';
+import { notificationRecipients, renderNotification } from '../src/lib/form-mail.mjs';
 
 
 function isValidEmail(value: unknown): value is string {
@@ -83,20 +83,23 @@ export default async function handler(request: Request): Promise<Response> {
       body: JSON.stringify({
         from: 'Vierdaagse Logeren <aanmeldingen@vierdaagselogeren.nl>',
         ...notificationRecipients(ownerEmail),
+        reply_to: contact,
         subject: `Nieuwe aanmelding (${categorie || 'onbekend type'}): ${naam}`,
-        text: [
-          `Nieuwe aanmelding via Vierdaagse Logeren:`,
-          ``,
-          `Categorie: ${categorie || '(niet opgegeven)'}`,
-          `Naam: ${naam}`,
-          `Plaats: ${plaats}`,
-          `Type: ${type || '(niet opgegeven)'}`,
-          `Beschrijving: ${beschrijving || '(niet opgegeven)'}`,
-          `Contact: ${contact}`,
-          ``,
-          `Goedkeuren? Voeg dit toe via /admin (of handmatig in het juiste databestand)`,
-          `met status "gepubliceerd". Zonder die status verschijnt het niet op de site.`,
-        ].join('\n'),
+        ...renderNotification({
+          title: `Nieuwe aanmelding: ${naam}`,
+          intro: 'Nieuwe aanmelding via vierdaagselogeren.nl. Die staat nog niet op de site.',
+          fields: [
+            { label: 'Categorie', value: categorie || 'Niet opgegeven' },
+            { label: 'Naam', value: naam },
+            { label: 'Plaats', value: plaats },
+            { label: 'Type', value: type || 'Niet opgegeven' },
+            { label: 'Beschrijving', value: beschrijving || 'Niet opgegeven' },
+            { label: 'Contact', value: contact },
+          ],
+          note: 'Publiceer de aanmelding in het beheer, of handmatig in het juiste databestand, met status gepubliceerd. Zonder die status verschijnt ze niet op de site.',
+          replyTo: contact,
+          actions: [{ href: 'https://www.vierdaagselogeren.nl/admin', label: 'Open de aanmeldingen' }],
+        }),
       }),
     });
 
