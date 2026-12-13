@@ -12,7 +12,6 @@ export const walkerShortCopy = {
     sharing:"Ik ontvang ook graag passend aanbod per mail van accommodatiepartners (optioneel).",
     partnerExplain:"Gegevens delen we pas na jouw akkoord voor een specifieke partner. Wij kunnen hiervoor een vergoeding ontvangen. Ook zonder deze keuze zoeken we mee. Toestemming intrekken kan altijd.",
     policy:'Privacyverklaring',button:"Ja, zoek met mij mee!",note:"Gratis en vrijblijvend. Geen reservering of garantie.",
-    successTitle:'Je staat op onze lijst!',success:"Bedankt voor je aanmelding! We mailen je zodra we een passende mogelijkheid hebben. Een aanmelding is geen reservering.",
     error:'Je aanmelding is nog niet opgeslagen. Probeer het opnieuw.',busy:'Aanmelden…',
     info:'Alles over overnachten tijdens de Vierdaagse'
   },
@@ -29,7 +28,6 @@ export const walkerShortCopy = {
     sharing:"I'd also like suitable offers by email from accommodation partners (optional).",
     partnerExplain:"We only share your details after you approve a specific partner. We may receive a fee. We'll help you search either way. You can withdraw consent at any time.",
     policy:'Privacy notice',button:"Yes, help me find a stay!",note:"Free and non-binding. No reservation or guarantee.",
-    successTitle:'You are on our list!',success:"Thank you for registering! We will email you if we find a suitable option. Registration is not a reservation.",
     error:'Your request has not been saved. Please try again.',busy:'Submitting…',
     info:'Everything about staying during the Four Days Marches'
   },
@@ -46,7 +44,6 @@ export const walkerShortCopy = {
     sharing:"Ich möchte auch passende Angebote per E-Mail von Unterkunftspartnern erhalten (optional).",
     partnerExplain:"Daten teilen wir erst nach deiner Zustimmung zum konkreten Partner. Dafür können wir eine Vergütung erhalten. Wir helfen dir auch ohne diese Auswahl. Ein Widerruf ist jederzeit möglich.",
     policy:'Datenschutz',button:"Ja, helft mir bei der Suche!",note:"Kostenlos und unverbindlich. Keine Reservierung oder Garantie.",
-    successTitle:'Du stehst auf unserer Liste!',success:"Danke für deine Anmeldung! Bei einer passenden Möglichkeit melden wir uns per E-Mail. Die Anmeldung ist keine Reservierung.",
     error:'Deine Anmeldung wurde noch nicht gespeichert. Bitte erneut versuchen.',busy:'Anmelden…',
     info:'Alles zum Übernachten während der Vierdaagse'
   }

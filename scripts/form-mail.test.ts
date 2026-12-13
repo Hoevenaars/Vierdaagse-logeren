@@ -88,23 +88,32 @@ test('contact, lead, alert and location forms copy the submission', async () => 
   }
 });
 
-test('walker and provider signups copy the submission', async () => {
+test('walker and provider signups notify the team and confirm to the sender', async () => {
   const walker = post('/api/submit-signup', {
     kind: 'walker', locale: 'nl', name: 'Ada', email: 'ada@example.com',
     accommodation_type: 'camping', party_size: 2, privacy: '1',
   });
   const provider = post('/api/submit-signup', {
-    kind: 'provider', locale: 'nl', name: 'Ada', email: 'ada@example.com',
+    kind: 'provider', locale: 'en', name: 'Ada', email: 'ada@example.com',
     accommodation_type: 'hotel', town: 'Nijmegen', privacy: '1',
   });
-  for (const request of [walker, provider]) {
-    const { response, sent } = await capture(() => signup(request));
-    assert.equal(response.status, 200);
-    assert.deepEqual(sent.map(mail => mail.to), [['contact@vierdaagselogeren.nl', FORM_COPY_EMAIL]]);
-    assert.match(sent[0].html || '', /logo-horizontaal\.png/);
-    assert.doesNotMatch(sent[0].html || '', /accommodation_type/);
-    assert.match(sent[0].text || '', /Ada/);
+  const walkerMail = await capture(() => signup(walker));
+  const providerMail = await capture(() => signup(provider));
+  assert.equal(walkerMail.response.status, 200);
+  assert.equal(providerMail.response.status, 200);
+  for (const sent of [walkerMail.sent, providerMail.sent]) {
+    assert.deepEqual(sent[0].to, ['contact@vierdaagselogeren.nl', FORM_COPY_EMAIL]);
+    assert.deepEqual(sent[1].to, ['ada@example.com']);
+    assert.equal(sent[1].reply_to, 'contact@vierdaagselogeren.nl');
+    assert.match(sent[1].html || '', /logo-horizontaal\.png/);
   }
+  assert.match(walkerMail.sent[1].subject || '', /zoekvraag/);
+  assert.match(walkerMail.sent[1].html || '', /geen reservering/);
+  assert.match(providerMail.sent[1].subject || '', /offer/);
+  assert.match(providerMail.sent[1].html || '', /lang="en"/);
+  assert.match(providerMail.sent[1].html || '', /not on the site yet/);
+  assert.doesNotMatch(walkerMail.sent[1].html || '', /not on the site yet/);
+  assert.doesNotMatch(providerMail.sent[1].html || '', /geen reservering/);
 });
 
 test('honeypot and invalid contact forms do not send mail', async () => {

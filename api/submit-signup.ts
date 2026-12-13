@@ -1,6 +1,6 @@
 import { z } from 'zod';
 import { sanitizeAttribution } from '../src/lib/lead-attribution.mjs';
-import { notificationRecipients, renderSignupNotification } from '../src/lib/form-mail.mjs';
+import { notificationRecipients, renderSignupConfirmation, renderSignupNotification } from '../src/lib/form-mail.mjs';
 export const config = { runtime: 'edge' };
 const optional = (n: number) => z.string().trim().max(n).optional().transform(x => x || null);
 const schema = z.object({
@@ -46,6 +46,11 @@ export default async function handler(req: Request): Promise<Response> {
         const mail=await fetch('https://api.resend.com/emails',{method:'POST',headers:{Authorization:'Bearer '+resend,'Content-Type':'application/json'},body:JSON.stringify({from:'Vierdaagse Logeren <contact@vierdaagselogeren.nl>',...notificationRecipients(owner),reply_to:data.email,subject:notice.subject,text:notice.text,html:notice.html})});
         if(!mail.ok)console.error('Registration notification failed',mail.status);
       }catch{console.error('Registration notification failed');}
+      try{
+        const confirm=renderSignupConfirmation(row);
+        const copy=await fetch('https://api.resend.com/emails',{method:'POST',headers:{Authorization:'Bearer '+resend,'Content-Type':'application/json'},body:JSON.stringify({from:'Vierdaagse Logeren <contact@vierdaagselogeren.nl>',to:[confirm.to],reply_to:confirm.replyTo,subject:confirm.subject,text:confirm.text,html:confirm.html})});
+        if(!copy.ok)console.error('Registration confirmation failed',copy.status);
+      }catch{console.error('Registration confirmation failed');}
     }
     return json({success:true});
   }catch{return json({error:'Registration unavailable'},503);}
