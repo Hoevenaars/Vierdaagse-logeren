@@ -57,7 +57,7 @@ test('batch import, matching, review, approval and simulated publish', () => {
       filename,
       mime: 'image/png',
       buffer: readFileSync(join(dir, filename)),
-      tags: [i % 2 ? 'wandelen' : 'camping'],
+      tags: ['wandelen', 'vierdaagse', 'wandelaars', 'nijmegen', 'stad', 'skyline', 'omgeving', 'brug', 'bereikbaarheid', 'camping', 'hotel', 'kamer', 'interieur', 'overnachten', 'accommodatie', 'gastvrijheid'],
       audience: i % 2 ? 'walker' : 'provider',
       rightsConfirmed: true,
     });
@@ -84,8 +84,10 @@ test('batch import, matching, review, approval and simulated publish', () => {
   assert.ok(processed.posts.length <= 20);
   assert.equal(new Set(processed.posts.map((post) => post.sourcePhotoId)).size, processed.posts.length);
   for (const post of processed.posts) {
-    if (post.audience === 'walker') assert.match(post.caption, /Wandelaars|Vergelijk campings/);
-    if (post.audience === 'provider') assert.match(post.caption, /Aanbieders|Bied je slaapplek/);
+    if (post.audience === 'walker') assert.match(post.caption, /VierdaagseLogeren\.nl/);
+    if (post.audience === 'provider') assert.match(post.caption, /VierdaagseLogeren\.nl/);
+    assert.ok(post.pillar);
+    assert.ok(post.contentGate?.ok);
   }
   for (const post of processed.posts) {
     assert.equal(post.status, 'pending_review');

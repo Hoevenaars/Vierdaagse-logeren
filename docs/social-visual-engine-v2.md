@@ -23,7 +23,7 @@ De eerdere batchrenders gebruikten een 5×7-bitmaplettertype, vlakke kleurvlakke
 - **Cinematic (primair):** voor wandelaars en accommodatieaanbieders. Fotografie over het hele vlak, subtiele groene gradient, compacte headline, oranje CTA-knop.
 - **Editorial (secundair):** voor informatieve en educatieve posts. Fotografie met een zandkleurig tekstpaneel, dezelfde marges, headline en CTA-knop.
 - V2.2 vergroot headline, CTA en logo ten opzichte van V2.1, met de headline als dominante tekst.
-- De batch-engine kiest het template op contentsoort, verwerkt dynamische headlines en CTA’s in het Nederlands, Engels en Duits, snijdt foto’s uit met een instelbaar focuspunt, en biedt een mislukte render niet ter goedkeuring aan.
+- De batch-engine plant eerst doelgroep, pijler en onderwerp. Daarna volgen bronzin, headline, caption, een relevante foto en het template. Cinematic hoort bij inspirerende en commerciële posts. Editorial hoort bij tips en uitleg. Een post zonder passende foto krijgt status `needs_media` en komt niet in review. Headlines, CTA’s en recente posts worden deterministisch op herhaling gecontroleerd.
 - Op de afbeelding staan alleen headline en CTA. Aanvullende informatie blijft in de caption.
 
 Per formaat is de compositie anders:

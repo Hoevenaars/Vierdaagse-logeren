@@ -1,3 +1,5 @@
+import { photoRelevance } from './content-quality.mjs';
+
 function tokens(value) {
   return String(value || '')
     .toLowerCase()
@@ -24,4 +26,13 @@ export function matchPhoto(photos, text, audience, usedIds) {
     .sort((a, b) => b.score - a.score || a.photo.id.localeCompare(b.photo.id));
   const unused = ranked.find((row) => !usedIds.has(row.photo.id));
   return unused || null;
+}
+
+export function matchRelevantPhoto(photos, requiredTags, usedIds) {
+  const ranked = photos
+    .filter((photo) => (photo.rightsStatus === 'owner_supplied' || photo.rightsStatus === 'cleared') && !usedIds.has(photo.id))
+    .map((photo) => ({ photo, relevance: photoRelevance(photo, requiredTags) }))
+    .filter((row) => row.relevance.ok)
+    .sort((a, b) => b.relevance.score - a.relevance.score || (a.photo.tags || []).length - (b.photo.tags || []).length || (a.photo.useCount || 0) - (b.photo.useCount || 0) || a.photo.id.localeCompare(b.photo.id));
+  return ranked[0] || null;
 }

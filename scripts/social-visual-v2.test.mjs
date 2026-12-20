@@ -71,6 +71,7 @@ test('failed visual gate blocks approval and scheduling', async () => {
     mime: 'image/png',
     buffer: readFileSync(photo),
     rightsConfirmed: true,
+    tags: ['wandelen', 'vierdaagse', 'nijmegen', 'hotel', 'kamer', 'overnachten'],
   });
   importTexts(state, batch.id, [{ body: 'Wandelaars zoeken een slaapplek rond Nijmegen.', audience: 'walker' }]);
   const post = processBatch(state, batch.id).posts[0];
@@ -111,6 +112,7 @@ test('manual focus and template changes rerender without offering a failed post'
     rightsConfirmed: true,
     focusX: 0.4,
     focusY: 0.45,
+    tags: ['wandelen', 'vierdaagse', 'nijmegen', 'hotel', 'kamer', 'overnachten', 'accommodatie', 'camping', 'brug', 'stad'],
   });
   importTexts(state, batch.id, [{ body: 'Wandelaars zoeken een slaapplek rond Nijmegen.', audience: 'walker' }]);
   const post = processBatch(state, batch.id).posts[0];

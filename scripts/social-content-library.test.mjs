@@ -75,7 +75,7 @@ test('website and combined batches keep sources, photos and simulated publish', 
       filename: `foto-${i}.png`,
       mime: 'image/png',
       buffer: readFileSync(join(dir, `foto-${i}.png`)),
-      tags: ['overnachten'],
+      tags: ['wandelen', 'vierdaagse', 'wandelaars', 'nijmegen', 'stad', 'skyline', 'omgeving', 'brug', 'bereikbaarheid', 'camping', 'hotel', 'kamer', 'interieur', 'overnachten', 'accommodatie', 'gastvrijheid'],
       rightsConfirmed: true,
     });
   }
@@ -139,6 +139,7 @@ test('combined mode stores both website and owner text', () => {
       mime: 'image/png',
       buffer: readFileSync(join(dir, `foto-${i}.png`)),
       rightsConfirmed: true,
+      tags: ['wandelen', 'vierdaagse', 'wandelaars', 'nijmegen', 'stad', 'skyline', 'omgeving', 'brug', 'bereikbaarheid', 'camping', 'hotel', 'kamer', 'interieur', 'overnachten', 'accommodatie', 'gastvrijheid'],
     });
   }
   importTexts(state, batch.id, [{ body: 'Owner note about a quiet night.', audience: 'walker' }]);

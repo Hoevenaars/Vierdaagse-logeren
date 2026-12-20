@@ -73,6 +73,7 @@ test('upload limits, rights confirmation and approval bypass are enforced', () =
     filename: 'a.png',
     mime: 'image/png',
     buffer: readFileSync(path),
+    tags: ['wandelen', 'vierdaagse', 'nijmegen', 'hotel', 'kamer', 'overnachten', 'accommodatie', 'camping', 'brug', 'stad'],
   });
   assert.equal(imported.media.rightsConfirmed, false);
   importTexts(state, batch.id, [{ body: 'Wandelaars zoeken een slaapplek rond Nijmegen.', audience: 'walker' }]);
@@ -84,6 +85,7 @@ test('upload limits, rights confirmation and approval bypass are enforced', () =
     mime: 'image/png',
     buffer: readFileSync(png(dir, 'b.png', 120)),
     rightsConfirmed: true,
+    tags: ['wandelen', 'vierdaagse', 'nijmegen', 'hotel', 'kamer', 'overnachten', 'accommodatie', 'camping', 'brug', 'stad'],
   });
   assert.equal(ok.media.rightsStatus, 'cleared');
   const again = processBatch(state, batch.id);
@@ -113,6 +115,7 @@ test('content edits invalidate approval and rerender headline changes', () => {
     mime: 'image/png',
     buffer: readFileSync(png(dir, 'a.png', 60)),
     rightsConfirmed: true,
+    tags: ['wandelen', 'vierdaagse', 'nijmegen', 'hotel', 'kamer', 'overnachten', 'accommodatie', 'camping', 'brug', 'stad'],
   });
   importTexts(state, batch.id, [{ body: 'Wandelaars zoeken een slaapplek rond Nijmegen.', audience: 'walker' }]);
   const post = processBatch(state, batch.id).posts[0];
@@ -175,6 +178,7 @@ test('refreshFromSource updates hash and requires reapproval; stale publish is b
     mime: 'image/png',
     buffer: readFileSync(png(dir, 'a.png', 40)),
     rightsConfirmed: true,
+    tags: ['wandelen', 'vierdaagse', 'nijmegen', 'hotel', 'kamer', 'overnachten', 'accommodatie', 'camping', 'brug', 'stad'],
   });
   const post = processBatch(state, batch.id).posts[0];
   approveBatchPost(state, post.id, 'owner', true);
