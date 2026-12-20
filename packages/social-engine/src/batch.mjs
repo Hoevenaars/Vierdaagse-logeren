@@ -265,7 +265,7 @@ export function processBatch(state, batchId, actor = 'owner') {
     const template = templateFor(audience, platform);
     const renderName = `${batch.id}-${index + 1}.png`;
     const renderPath = getStorage().writeRender(renderName, Buffer.from(''));
-    const support = visualSupport(body);
+    const support = '';
     let visualGate;
     try {
       visualGate = renderImage({

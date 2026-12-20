@@ -1,4 +1,4 @@
-# Social Visual Engine V2
+# Social Visual Engine V2.1
 
 Datum: 20 december 2026. Branch: `cursor/social-batch-engine-v121-56c9`, PR #20.
 Geen merge, geen productiedeploy, geen Meta-koppeling, geen live publicatie, geen productie-cron.
@@ -19,9 +19,10 @@ De eerdere batchrenders gebruikten een 5×7-bitmaplettertype, vlakke kleurvlakke
 
 ## Templates
 
-- **Wandelaars:** grote sfeerfoto, donkergroene gradient, zandkleurig logoplaatje, oranje accent, korte CTA.
-- **Aanbieders:** accommodatie- of gastvrijheidsfoto, zandkleurig editorial paneel, oranje scheiding, aanmeld-CTA.
-- **Informatief:** landmark- of sfeerfoto, grote kop, korte toelichting. Facebook gebruikt een donkergroen tekstpaneel naast de foto.
+- **Cinematic (primair):** fotografie over het hele vlak, subtiele groene gradient, compacte headline, oranje CTA-knop.
+- **Editorial (informatief):** fotografie met een zandkleurig tekstpaneel, dezelfde marges, headline en CTA-knop.
+- Het officiële logo is ongeveer 20% kleiner dan in de eerste V2-previews.
+- Op de afbeelding staan alleen headline en CTA. Aanvullende informatie blijft in de caption.
 
 Per formaat is de compositie anders:
 

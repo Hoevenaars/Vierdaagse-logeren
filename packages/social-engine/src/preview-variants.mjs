@@ -1,11 +1,14 @@
-/** Preview-only cinematic and editorial compositions.
- *  These variants are for owner review. They do not replace batch templates.
+/** Visual Engine V2.1 templates.
+ *  Cinematic is the primary social template.
+ *  Editorial is the secondary template for informative content.
  */
 
 import { existsSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import sharp from 'sharp';
 import { loadContentMachineLogo } from '../../../src/lib/brand-assets.mjs';
+
+export const TEMPLATE_ENGINE_VERSION = 'v2.1.0';
 
 const COLORS = Object.freeze({
   deep: '#04342c',
@@ -15,12 +18,14 @@ const COLORS = Object.freeze({
 });
 
 const FONT_HEAD = fileURLToPath(new URL('../fonts/Fredoka-SemiBold.ttf', import.meta.url));
-const FONT_BODY = fileURLToPath(new URL('../fonts/Inter-Regular.ttf', import.meta.url));
 const FONT_BODY_STRONG = fileURLToPath(new URL('../fonts/Inter-SemiBold.ttf', import.meta.url));
-const LOGO = fileURLToPath(new URL('../../../public/brand/logo-horizontal.png', import.meta.url));
+const DEFAULT_LOGO = fileURLToPath(new URL('../../../public/brand/logo-horizontal.png', import.meta.url));
 
-const WIDTH = 1080;
-const HEIGHT = 1350;
+const FORMAT = Object.freeze({
+  '1080x1350': { marginX: 72, marginTop: 56, safeBottom: 168, logoW: 198, headline: 58, cta: 26, buttonH: 64 },
+  '1080x1080': { marginX: 68, marginTop: 48, safeBottom: 112, logoW: 190, headline: 52, cta: 24, buttonH: 58 },
+  '1200x630': { marginX: 56, marginTop: 40, safeBottom: 44, logoW: 168, headline: 42, cta: 22, buttonH: 52 },
+});
 
 function escapeXml(value) {
   return String(value || '')
@@ -59,7 +64,7 @@ function hexLuminance(hex) {
 
 async function renderTextBlock({ text, fontfile, size, color, width, maxLines }) {
   let fontSize = size;
-  while (fontSize >= Math.max(22, size - 18)) {
+  while (fontSize >= Math.max(20, size - 16)) {
     const markup = `<span foreground="${color}" font="VL ${fontSize}">${escapeXml(text)}</span>`;
     const buffer = await sharp({
       text: {
@@ -73,7 +78,7 @@ async function renderTextBlock({ text, fontfile, size, color, width, maxLines })
       },
     }).png().toBuffer();
     const meta = await sharp(buffer).metadata();
-    const lines = Math.max(1, Math.round(meta.height / (fontSize * 1.2)));
+    const lines = Math.max(1, Math.round(meta.height / (fontSize * 1.18)));
     if (meta.width <= width + 2 && lines <= maxLines) {
       return { buffer, width: meta.width, height: meta.height, fontSize, lines };
     }
@@ -96,21 +101,32 @@ function cropWindow(srcW, srcH, dstW, dstH, focusX, focusY) {
   return { left, top, width, height };
 }
 
-async function sampleContrast(buffer, region, textHex) {
+async function regionStats(buffer, region) {
   const { data, info } = await sharp(buffer)
-    .extract({
-      left: clamp(Math.round(region.left), 0, WIDTH - 1),
-      top: clamp(Math.round(region.top), 0, HEIGHT - 1),
-      width: Math.max(1, Math.min(Math.round(region.width), WIDTH - Math.round(region.left))),
-      height: Math.max(1, Math.min(Math.round(region.height), HEIGHT - Math.round(region.top))),
-    })
+    .extract(region)
     .removeAlpha()
     .raw()
     .toBuffer({ resolveWithObject: true });
   let sum = 0;
+  let sumSq = 0;
   const pixels = info.width * info.height;
-  for (let i = 0; i < data.length; i += 3) sum += luminance(data[i], data[i + 1], data[i + 2]);
-  return contrastRatio(sum / pixels, hexLuminance(textHex));
+  for (let i = 0; i < data.length; i += 3) {
+    const value = luminance(data[i], data[i + 1], data[i + 2]);
+    sum += value;
+    sumSq += value * value;
+  }
+  const mean = sum / pixels;
+  return { mean, variance: sumSq / pixels - mean * mean, pixels };
+}
+
+async function sampleContrast(buffer, region, textHex) {
+  const stats = await regionStats(buffer, {
+    left: clamp(Math.round(region.left), 0, region.maxW - 1),
+    top: clamp(Math.round(region.top), 0, region.maxH - 1),
+    width: Math.max(1, Math.min(Math.round(region.width), region.maxW - Math.round(region.left))),
+    height: Math.max(1, Math.min(Math.round(region.height), region.maxH - Math.round(region.top))),
+  });
+  return contrastRatio(stats.mean, hexLuminance(textHex));
 }
 
 async function preparePhoto(path, box, focusX, focusY) {
@@ -129,172 +145,204 @@ async function preparePhoto(path, box, focusX, focusY) {
     .extract(crop)
     .resize(box.width, box.height, { fit: 'fill', kernel: 'lanczos3' })
     .toBuffer();
-  return { buffer, crop, scale };
+  return { buffer, crop, scale, srcW, srcH };
 }
 
-async function officialLogo(width) {
+async function officialLogo(logoPath, width) {
   loadContentMachineLogo('horizontalPng');
-  const meta = await sharp(LOGO).metadata();
+  const source = logoPath && existsSync(logoPath) ? logoPath : DEFAULT_LOGO;
+  const meta = await sharp(source).metadata();
   const height = Math.round(meta.height * (width / meta.width));
-  const buffer = await sharp(LOGO).resize(width, height, { fit: 'fill' }).png().toBuffer();
-  return { buffer, width, height };
+  const buffer = await sharp(source).resize(width, height, { fit: 'fill' }).png().toBuffer();
+  return { buffer, width, height, aspect: width / height, officialAspect: meta.width / meta.height };
 }
 
 function logoPlate(logoW, logoH) {
-  const pad = 16;
+  const pad = 12;
   return {
     pad,
     buffer: Buffer.from(`<svg width="${logoW + pad * 2}" height="${logoH + pad * 2}" xmlns="http://www.w3.org/2000/svg">
-      <rect width="100%" height="100%" rx="18" fill="${COLORS.sand}" fill-opacity="0.95"/>
+      <rect width="100%" height="100%" rx="16" fill="${COLORS.sand}" fill-opacity="0.95"/>
     </svg>`),
   };
 }
 
-function cinematicOverlay() {
-  return Buffer.from(`<svg width="${WIDTH}" height="${HEIGHT}" xmlns="http://www.w3.org/2000/svg">
+function cinematicOverlay(width, height, bottomOpacity) {
+  const mid = Math.min(0.62, bottomOpacity * 0.72);
+  return Buffer.from(`<svg width="${width}" height="${height}" xmlns="http://www.w3.org/2000/svg">
     <defs>
       <linearGradient id="top" x1="0" y1="0" x2="0" y2="1">
-        <stop offset="0" stop-color="${COLORS.deep}" stop-opacity="0.28"/>
-        <stop offset="0.18" stop-color="${COLORS.deep}" stop-opacity="0"/>
+        <stop offset="0" stop-color="${COLORS.deep}" stop-opacity="0.18"/>
+        <stop offset="0.16" stop-color="${COLORS.deep}" stop-opacity="0"/>
       </linearGradient>
       <linearGradient id="bottom" x1="0" y1="1" x2="0" y2="0">
-        <stop offset="0" stop-color="${COLORS.deep}" stop-opacity="0.92"/>
-        <stop offset="0.24" stop-color="${COLORS.deep}" stop-opacity="0.7"/>
-        <stop offset="0.46" stop-color="${COLORS.deep}" stop-opacity="0"/>
+        <stop offset="0" stop-color="${COLORS.deep}" stop-opacity="${bottomOpacity}"/>
+        <stop offset="0.2" stop-color="${COLORS.deep}" stop-opacity="${mid}"/>
+        <stop offset="0.42" stop-color="${COLORS.deep}" stop-opacity="0"/>
       </linearGradient>
     </defs>
-    <rect width="${WIDTH}" height="${HEIGHT}" fill="url(#top)"/>
-    <rect width="${WIDTH}" height="${HEIGHT}" fill="url(#bottom)"/>
+    <rect width="${width}" height="${height}" fill="url(#top)"/>
+    <rect width="${width}" height="${height}" fill="url(#bottom)"/>
   </svg>`);
 }
 
-function editorialOverlay(panelY) {
-  return Buffer.from(`<svg width="${WIDTH}" height="${HEIGHT}" xmlns="http://www.w3.org/2000/svg">
-    <rect x="0" y="${panelY}" width="${WIDTH}" height="${HEIGHT - panelY}" fill="${COLORS.sand}"/>
-    <rect x="0" y="${panelY}" width="${WIDTH}" height="8" fill="${COLORS.orange}"/>
+function editorialOverlay(width, height, panelY) {
+  return Buffer.from(`<svg width="${width}" height="${height}" xmlns="http://www.w3.org/2000/svg">
+    <rect x="0" y="${panelY}" width="${width}" height="${height - panelY}" fill="${COLORS.sand}"/>
+    <rect x="0" y="${panelY}" width="${width}" height="8" fill="${COLORS.orange}"/>
   </svg>`);
 }
 
-export async function renderPreviewVariant(payload) {
-  const variant = payload.variant === 'editorial' ? 'editorial' : 'cinematic';
-  const audience = payload.audience === 'provider' ? 'provider' : 'walker';
+function ctaButton(width, height) {
+  return Buffer.from(`<svg width="${width}" height="${height}" xmlns="http://www.w3.org/2000/svg">
+    <rect width="${width}" height="${height}" rx="${Math.round(height / 2)}" fill="${COLORS.orange}"/>
+  </svg>`);
+}
+
+export function resolveTemplateVariant(payload) {
+  if (payload.variant === 'editorial' || payload.variant === 'cinematic') return payload.variant;
+  if (payload.template === 'informative' || payload.audience === 'informative' || payload.template === 'editorial') {
+    return 'editorial';
+  }
+  return 'cinematic';
+}
+
+export async function renderTemplate(payload) {
+  const width = Number(payload.width || 1080);
+  const height = Number(payload.height || 1350);
+  const spec = FORMAT[`${width}x${height}`];
+  if (!spec) throw new Error('Onbekend formaat.');
+  const variant = resolveTemplateVariant(payload);
+  const cinematic = variant === 'cinematic';
   const headline = String(payload.headline || '').trim();
-  const support = String(payload.support || '').trim();
   const cta = String(payload.cta || '').trim();
   if (!headline || !cta) throw new Error('Headline en CTA zijn verplicht.');
 
-  const marginX = 72;
-  const textW = WIDTH - marginX * 2;
-  const logo = await officialLogo(248);
+  const textW = width - spec.marginX * 2;
+  const logo = await officialLogo(payload.logo, spec.logoW);
   const plate = logoPlate(logo.width, logo.height);
-  const logoLeft = marginX;
-  const logoTop = 56;
-
-  const cinematic = variant === 'cinematic';
   const textColor = cinematic ? COLORS.sand : COLORS.deep;
-  const supportColor = cinematic ? COLORS.sand : COLORS.teal;
-  const ctaColor = cinematic ? COLORS.orange : COLORS.teal;
   const headlineBlock = await renderTextBlock({
     text: headline,
     fontfile: FONT_HEAD,
-    size: cinematic ? 64 : 60,
+    size: spec.headline,
     color: textColor,
     width: textW,
-    maxLines: 3,
+    maxLines: 2,
   });
-  const supportBlock = support
-    ? await renderTextBlock({
-      text: support,
-      fontfile: FONT_BODY,
-      size: 28,
-      color: supportColor,
-      width: textW,
-      maxLines: 2,
-    })
-    : null;
-  const ctaBlock = await renderTextBlock({
+  const ctaText = await renderTextBlock({
     text: cta,
     fontfile: FONT_BODY_STRONG,
-    size: 28,
-    color: ctaColor,
-    width: textW,
+    size: spec.cta,
+    color: COLORS.deep,
+    width: Math.min(textW - 48, 520),
     maxLines: 1,
   });
 
-  const textStack = headlineBlock.height + (supportBlock ? supportBlock.height + 18 : 0) + 28 + ctaBlock.height;
-  const panelY = cinematic ? HEIGHT : Math.max(860, HEIGHT - 72 - textStack - 56);
-  const photoBox = cinematic
-    ? { width: WIDTH, height: HEIGHT }
-    : { width: WIDTH, height: panelY };
-  const photo = await preparePhoto(payload.photo, photoBox, payload.focusX ?? 0.5, payload.focusY ?? 0.48);
+  const buttonPadX = 28;
+  const buttonW = Math.min(textW, Math.max(220, ctaText.width + buttonPadX * 2));
+  const buttonH = spec.buttonH;
+  const buttonLeft = spec.marginX;
+  const buttonTop = height - spec.safeBottom - buttonH;
+  const headlineTop = buttonTop - 28 - headlineBlock.height;
+  if (headlineTop < spec.marginTop + logo.height + 28) {
+    throw new Error('Tekst valt buiten de veilige marge.');
+  }
 
-  const accentY = cinematic ? HEIGHT - 168 - textStack - 28 : panelY + 36;
-  const headlineTop = cinematic ? accentY + 26 : panelY + 40;
-  const supportTop = headlineTop + headlineBlock.height + 18;
-  const ctaTop = (supportBlock ? supportTop + supportBlock.height : headlineTop + headlineBlock.height) + 26;
-  if (ctaTop + ctaBlock.height > HEIGHT - 64) throw new Error('Tekst valt buiten de veilige marge.');
+  const panelY = cinematic ? height : Math.max(Math.round(height * 0.58), headlineTop - 36);
+  const photoBox = cinematic ? { width, height } : { width, height: panelY };
+  const photo = await preparePhoto(payload.photo, photoBox, payload.focusX ?? 0.5, payload.focusY ?? 0.48);
+  const photoTone = await regionStats(photo.buffer, {
+    left: 0,
+    top: Math.round(photoBox.height * 0.62),
+    width: photoBox.width,
+    height: Math.max(8, Math.round(photoBox.height * 0.3)),
+  });
+  const bottomOpacity = cinematic
+    ? clamp(0.64 + photoTone.mean * 0.5, 0.64, 0.9)
+    : 0;
+
+  const button = ctaButton(buttonW, buttonH);
+  const ctaLeft = buttonLeft + Math.round((buttonW - ctaText.width) / 2);
+  const ctaTop = buttonTop + Math.round((buttonH - ctaText.height) / 2);
 
   const composites = [
     { input: photo.buffer, left: 0, top: 0 },
-    { input: cinematic ? cinematicOverlay() : editorialOverlay(panelY), left: 0, top: 0 },
-    { input: plate.buffer, left: logoLeft - plate.pad, top: logoTop - plate.pad },
-    { input: logo.buffer, left: logoLeft, top: logoTop },
+    { input: cinematic ? cinematicOverlay(width, height, bottomOpacity) : editorialOverlay(width, height, panelY), left: 0, top: 0 },
+    { input: plate.buffer, left: spec.marginX - plate.pad, top: spec.marginTop - plate.pad },
+    { input: logo.buffer, left: spec.marginX, top: spec.marginTop },
+    { input: headlineBlock.buffer, left: spec.marginX, top: headlineTop },
+    { input: button, left: buttonLeft, top: buttonTop },
+    { input: ctaText.buffer, left: ctaLeft, top: ctaTop },
   ];
-  if (cinematic) {
-    composites.push({
-      input: Buffer.from(`<svg width="${WIDTH}" height="${HEIGHT}" xmlns="http://www.w3.org/2000/svg">
-        <rect x="${marginX}" y="${accentY}" width="72" height="6" rx="3" fill="${COLORS.orange}"/>
-      </svg>`),
-      left: 0,
-      top: 0,
-    });
-  }
-  composites.push({ input: headlineBlock.buffer, left: marginX, top: headlineTop });
-  if (supportBlock) composites.push({ input: supportBlock.buffer, left: marginX, top: supportTop });
-  composites.push({ input: ctaBlock.buffer, left: marginX, top: ctaTop });
 
   const composed = await sharp({
-    create: { width: WIDTH, height: HEIGHT, channels: 3, background: cinematic ? COLORS.deep : COLORS.sand },
+    create: { width, height, channels: 3, background: cinematic ? COLORS.deep : COLORS.sand },
   }).composite(composites).png().toBuffer();
 
   const background = await sharp({
-    create: { width: WIDTH, height: HEIGHT, channels: 3, background: cinematic ? COLORS.deep : COLORS.sand },
-  }).composite(composites.filter((item) => (
-    item.input !== headlineBlock.buffer
-    && item.input !== supportBlock?.buffer
-    && item.input !== ctaBlock.buffer
-  ))).png().toBuffer();
+    create: { width, height, channels: 3, background: cinematic ? COLORS.deep : COLORS.sand },
+  }).composite(composites.filter((item) => item.input !== headlineBlock.buffer && item.input !== ctaText.buffer)).png().toBuffer();
 
   const headlineContrast = await sampleContrast(background, {
-    left: marginX,
+    left: spec.marginX,
     top: headlineTop,
     width: Math.min(headlineBlock.width, textW),
     height: headlineBlock.height,
+    maxW: width,
+    maxH: height,
   }, textColor);
+  const ctaContrast = contrastRatio(hexLuminance(COLORS.deep), hexLuminance(COLORS.orange));
+  const photoCheck = await regionStats(composed, {
+    left: 12,
+    top: spec.marginTop + logo.height + 24,
+    width: Math.min(220, width - 24),
+    height: 80,
+  });
+  const sourceCheck = await regionStats(photo.buffer, {
+    left: 0,
+    top: 0,
+    width: Math.min(80, photoBox.width),
+    height: Math.min(80, photoBox.height),
+  });
 
-  const meta = await sharp(composed).metadata();
   const errors = [];
-  if (meta.width !== WIDTH || meta.height !== HEIGHT) errors.push('Afbeelding heeft niet het gekozen formaat.');
+  const meta = await sharp(composed).metadata();
+  if (meta.width !== width || meta.height !== height) errors.push('Afbeelding heeft niet het gekozen formaat.');
   if (headlineContrast < 4.5) errors.push(`Contrast is te laag (${headlineContrast.toFixed(2)}).`);
+  if (ctaContrast < 4.5) errors.push('CTA-contrast is te laag.');
+  if (Math.abs(logo.aspect - logo.officialAspect) > 0.02) errors.push('Logo is vervormd.');
+  if (sourceCheck.variance > 0.004 && photoCheck.variance < 0.0015) {
+    errors.push('De originele foto is niet zichtbaar verwerkt.');
+  }
+  if (headlineBlock.lines > 2) errors.push('Headline past niet binnen twee regels.');
+  if (buttonTop + buttonH > height - spec.safeBottom + 1) errors.push('CTA valt buiten de veilige marge.');
   if (errors.length) {
     const error = new Error(errors.join(' '));
-    error.gate = { ok: false, errors, headlineContrast };
+    error.gate = { ok: false, errors, headlineContrast, ctaContrast };
     throw error;
   }
 
-  await sharp(composed).png().toFile(payload.out);
+  if (payload.out) await sharp(composed).png().toFile(payload.out);
   return {
     ok: true,
+    engine: TEMPLATE_ENGINE_VERSION,
     variant,
-    audience,
-    width: WIDTH,
-    height: HEIGHT,
+    width,
+    height,
     headline,
-    support,
     cta,
     headlineContrast: Number(headlineContrast.toFixed(2)),
+    ctaContrast: Number(ctaContrast.toFixed(2)),
     crop: photo.crop,
     scale: Number(photo.scale.toFixed(3)),
     logo: loadContentMachineLogo('horizontalPng'),
+    logoWidth: logo.width,
+    buttonTop,
+    safeBottom: spec.safeBottom,
   };
+}
+
+export async function renderPreviewVariant(payload) {
+  return renderTemplate(payload);
 }

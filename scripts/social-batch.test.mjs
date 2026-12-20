@@ -91,7 +91,7 @@ test('batch import, matching, review, approval and simulated publish', () => {
     assert.equal(post.status, 'pending_review');
     assert.ok(post.renderPath);
     assert.doesNotMatch(post.caption, /€\s?\d+/);
-    assert.equal(post.template.version, 'v2.0.0');
+    assert.equal(post.template.version, 'v2.1.0');
     assert.equal(post.visualGate.ok, true);
     const rendered = readFileSync(post.renderPath);
     assert.ok(rendered.length > 1000);
