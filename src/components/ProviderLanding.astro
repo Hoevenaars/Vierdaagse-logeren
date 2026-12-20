@@ -1,0 +1,119 @@
+---
+import type { Locale } from '../i18n/ui';
+import { getLocalizedPath } from '../i18n/utils';
+import { providerCopy, providerTypes } from '../lib/provider-copy';
+import DemandStats from './DemandStats.astro';
+import SignupResult from './SignupResult.astro';
+interface Props { locale: Locale }
+const { locale } = Astro.props;
+const c = providerCopy[locale];
+---
+<article class="provider-landing">
+  <header>
+    <h1>{c.headline}</h1>
+    <p class="lead">{c.subheadline}</p>
+    <p><a class="primary" href="#aanmelden" data-provider-cta-link>{c.cta}</a></p>
+  </header>
+  <DemandStats locale={locale} />
+  <ul class="usps">{c.usps.map(item => <li>{item}</li>)}</ul>
+  <section>
+    <h2>{c.howTitle}</h2>
+    <ol>{c.how.map(item => <li>{item}</li>)}</ol>
+  </section>
+  <section class="signup" id="aanmelden" data-provider-signup>
+    <div data-signup-content>
+      <h2>{c.formTitle}</h2>
+      <p>{c.formIntro}</p>
+      <form action="/api/submit-signup" method="post" data-error={c.error} data-busy={c.busy} data-send={c.send}>
+        <input type="hidden" name="kind" value="provider" />
+        <input type="hidden" name="locale" value={locale} />
+        <label>{c.contactName}<input name="name" required maxlength="120" autocomplete="name" /></label>
+        <label>{c.accommodationName}<input name="accommodation_name" maxlength="120" autocomplete="organization" /></label>
+        <label>{c.email}<input name="email" type="email" required maxlength="254" autocomplete="email" /></label>
+        <label>{c.town}<input name="town" required maxlength="120" autocomplete="postal-code" /></label>
+        <label>{c.type}
+          <select name="accommodation_type" required>
+            {providerTypes.map(value => <option value={value}>{c.types[value]}</option>)}
+          </select>
+        </label>
+        <label>{c.capacity}<input type="number" name="party_size" min="1" max="500" inputmode="numeric" /></label>
+        <div class="hp" aria-hidden="true"><label>Website<input name="website_hp" tabindex="-1" autocomplete="off" /></label></div>
+        <label class="consent"><input name="privacy" type="checkbox" required value="1" /><span>{c.privacy} <a href={getLocalizedPath('/privacy', locale)}>{c.policy}</a></span></label>
+        <button type="submit">{c.send}</button>
+        <p role="status" aria-live="polite" tabindex="-1"></p>
+      </form>
+    </div>
+    <SignupResult kind="provider" locale={locale} />
+  </section>
+  <section>
+    <h2>{c.faqTitle}</h2>
+    {c.faqs.map(item => (
+      <details>
+        <summary>{item.q}</summary>
+        <p>{item.a}</p>
+      </details>
+    ))}
+  </section>
+</article>
+<style>
+.provider-landing{max-width:42rem;margin:0 auto 2rem;color:var(--color-text-dark)}
+.signup{scroll-margin-top:1.2rem}
+h1{font-size:clamp(1.8rem,4vw,2.5rem);line-height:1.15;margin:0 0 .7rem}
+.lead{font-size:1.05rem;color:#435A51}
+.primary{display:inline-block;background:var(--color-primary);color:#fff;text-decoration:none;padding:.75rem 1rem;border-radius:.55rem;font-weight:700}
+.usps{padding-left:1.15rem}
+.usps li{margin:.35rem 0}
+form{display:grid;gap:.8rem;background:#F7F9F6;border:1px solid #DFE6DE;border-radius:.9rem;padding:1.1rem}
+label{display:grid;gap:.28rem;font-size:.86rem;font-weight:600}
+input,select{min-height:44px;border:1px solid var(--color-border);border-radius:.5rem;padding:.65rem .7rem;font:inherit;background:#fff;color:var(--color-text-dark)}
+a{color:var(--color-primary)}
+.consent{display:flex;gap:.5rem;align-items:flex-start;font-weight:400}
+.consent input{width:1.15rem;min-height:0;margin-top:.15rem}
+button{background:var(--color-primary);color:#fff;border:0;border-radius:.55rem;padding:.8rem 1rem;font:inherit;font-weight:700;cursor:pointer}
+.hp{position:absolute;left:-10000px;width:1px;height:1px;overflow:hidden}
+details{border-top:1px solid #E0E5DF;padding:.7rem 0}
+summary{cursor:pointer;font-weight:600}
+</style>
+<script>
+import { trackBrowserEvent } from '../lib/tracking';
+trackBrowserEvent('provider_page_view');
+document.querySelectorAll('[data-provider-cta-link]').forEach(link => {
+  link.addEventListener('click', () => trackBrowserEvent('provider_cta_click'));
+});
+document.querySelectorAll<HTMLElement>('[data-provider-signup]').forEach(root => {
+  const form = root.querySelector('form');
+  if (!form) return;
+  const button = form.querySelector('button')!;
+  const status = form.querySelector<HTMLElement>('[role=status]')!;
+  let started = false;
+  form.addEventListener('focusin', () => {
+    if (started) return;
+    started = true;
+    trackBrowserEvent('provider_form_start');
+  });
+  const stayType = new URLSearchParams(location.search).get('type');
+  const select = form.querySelector<HTMLSelectElement>('select[name="accommodation_type"]');
+  if (stayType && select && Array.from(select.options).some(option => option.value === stayType)) select.value = stayType;
+  form.addEventListener('submit', async event => {
+    event.preventDefault();
+    if (button.disabled) return;
+    button.disabled = true;
+    status.textContent = form.dataset.busy || '...';
+    try {
+      const result = await fetch(form.action, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(Object.fromEntries(new FormData(form))) });
+      const data = await result.json();
+      if (!result.ok || data.success !== true) throw Error('registration');
+      trackBrowserEvent('provider_form_submit');
+      root.querySelector<HTMLElement>('[data-signup-content]')!.hidden = true;
+      const success = root.querySelector<HTMLElement>('[data-signup-success]')!;
+      success.hidden = false;
+      success.focus();
+    } catch {
+      trackBrowserEvent('provider_form_error');
+      status.textContent = form.dataset.error || 'Error';
+      button.disabled = false;
+      status.focus();
+    }
+  });
+});
+</script>

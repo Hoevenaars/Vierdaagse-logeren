@@ -1,8 +1,8 @@
 'use strict';
 const byId=id=>document.getElementById(id);
-const el={};for(const id of ['login','login-message','logout','loading','failure','failure-message','retry','workspace','refresh','walkers','providers','walker-count','provider-count','search','status-filter','summary','notice','rows','empty'])el[id]=byId(id);
+const el={};for(const id of ['login','login-message','logout','loading','failure','failure-message','retry','workspace','refresh','walkers','providers','growth','acquisition','walker-count','provider-count','search','status-filter','summary','notice','rows','empty','growth-panel','growth-summary','growth-matches','acquisition-panel','prospect-search','prospect-rows','draft-preview'])el[id]=byId(id);
 const statusNames={new:'Nieuw',reviewed:'In behandeling',closed:'Afgehandeld'};
-const preferences={other:'Geen voorkeur',camping:'Tent of caravan',camper:'Camper',hotel:'Hotel',bb:'B&B',private:'Gastgezin',group:'Groepsverblijf'};
+const preferences={other:'Geen voorkeur',camping:'Tent of caravan',camper:'Camper',hotel:'Hotel',bb:'B&B',private:'Gastgezin',group:'Groepsverblijf',holiday_home:'Vakantiewoning'};
 const languages={nl:'Nederlands',en:'Engels',de:'Duits'};
 const dateFormat=new Intl.DateTimeFormat('nl-NL',{day:'numeric',month:'short',year:'numeric',timeZone:'Europe/Amsterdam'});
 let rows=[],kind='walker',loading=false,generation=0;
@@ -16,6 +16,11 @@ function render(){
   const walkers=rows.filter(r=>r.kind==='walker'),providers=rows.filter(r=>r.kind==='provider');
   el['walker-count'].textContent=String(walkers.length);el['provider-count'].textContent=String(providers.length);
   el.walkers.setAttribute('aria-pressed',String(kind==='walker'));el.providers.setAttribute('aria-pressed',String(kind==='provider'));
+  el.growth.setAttribute('aria-pressed',String(kind==='growth'));el.acquisition.setAttribute('aria-pressed',String(kind==='acquisition'));
+  const inbox=kind==='walker'||kind==='provider';
+  el.search.hidden=!inbox;el['status-filter'].hidden=!inbox;el.summary.hidden=!inbox;el.rows.hidden=!inbox;el.empty.hidden=!inbox||el.empty.hidden;
+  el['growth-panel'].hidden=kind!=='growth';el['acquisition-panel'].hidden=kind!=='acquisition';
+  if(!inbox)return;
   const all=kind==='walker'?walkers:providers;
   const query=el.search.value.trim().toLocaleLowerCase('nl-NL'),status=el['status-filter'].value;
   const filtered=all.filter(r=>(!status||r.status===status)&&(!query||[r.name,r.email,r.phone,r.town,r.accommodation_type,preferences[r.accommodation_type],r.message,r.party_size,languages[r.locale],r.attribution&&Object.values(r.attribution).join(' ')].join(' ').toLocaleLowerCase('nl-NL').includes(query)));
@@ -81,7 +86,55 @@ async function save(row,select){
 }
 el.walkers.addEventListener('click',()=>{kind='walker';el.search.value='';render();});
 el.providers.addEventListener('click',()=>{kind='provider';el.search.value='';render();});
+el.growth.addEventListener('click',()=>{kind='growth';render();loadGrowth();});
+el.acquisition.addEventListener('click',()=>{kind='acquisition';render();loadGrowth();});
 el.search.addEventListener('input',render);el['status-filter'].addEventListener('change',render);
 el.refresh.addEventListener('click',load);el.retry.addEventListener('click',load);
 el.logout.addEventListener('click',async()=>{el.logout.disabled=true;try{const r=await fetch('/api/admin-leads',{method:'POST',credentials:'same-origin',cache:'no-store'});if(r.ok||r.status===401)showLogin('');else notice('Uitloggen mislukt. Probeer het opnieuw.');}catch{notice('Uitloggen mislukt. Probeer het opnieuw.');}finally{el.logout.disabled=false;}});
+let growth=null;
+async function loadGrowth(){
+  try{
+    const res=await fetch('/api/admin-growth',{credentials:'same-origin',cache:'no-store'});
+    if(!res.ok)throw Error('growth');
+    growth=await res.json();
+    const s=growth.summary||{};
+    el['growth-summary'].textContent=[
+      s.activeRequests+' actieve zoekaanvragen',
+      s.requestedBeds+' gezochte slaapplaatsen',
+      s.registeredProviders+' aangemelde aanbieders',
+      s.activatedProviders+' geactiveerde aanbieders',
+      s.availableBeds+' beschikbare slaapplaatsen',
+      s.potentialMatches+' potentiële matches',
+      s.confirmedMatches+' bevestigde matches',
+      s.unmatchedRequests+' onvervulde zoekaanvragen',
+      s.prospects+' prospects'
+    ].join(' · ');
+    el['growth-matches'].replaceChildren(...(growth.matches||[]).map(match=>{
+      const entry=make('article',undefined,'entry');
+      entry.append(make('div','Score '+match.score+' · '+match.kind,'detail'));
+      return entry;
+    }));
+    renderProspects();
+  }catch{notice('Aanbiedersgroei kon niet worden geladen.');}
+}
+function renderProspects(){
+  const query=(el['prospect-search'].value||'').toLocaleLowerCase('nl-NL');
+  const rows=(growth?.prospects||[]).filter(item=>!query||[item.company_name,item.town,item.accommodation_type].join(' ').toLocaleLowerCase('nl-NL').includes(query));
+  el['prospect-rows'].replaceChildren(...rows.map(item=>{
+    const entry=make('article',undefined,'entry');
+    const info=make('div');
+    info.append(make('strong',item.company_name,'name'),make('span',[item.town,item.accommodation_type,item.relevance].filter(Boolean).join(' · '),'detail'));
+    const action=make('button','Concept tonen','link-button');
+    action.type='button';
+    action.addEventListener('click',async()=>{
+      const res=await fetch('/api/admin-growth',{method:'POST',credentials:'same-origin',headers:{'Content-Type':'application/json'},body:JSON.stringify({company_name:item.company_name})});
+      const data=await res.json();
+      el['draft-preview'].hidden=false;
+      el['draft-preview'].textContent=(data.draft?.subject||'')+'\n\n'+(data.draft?.body||'')+'\n\nNiet verzonden.';
+    });
+    entry.append(info,action);
+    return entry;
+  }));
+}
+el['prospect-search']?.addEventListener('input',renderProspects);
 load();

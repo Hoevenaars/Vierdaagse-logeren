@@ -1,13 +1,13 @@
 const stay = {
   walker: {
-    nl: { other:'Geen voorkeur', camping:'Tent of caravan', camper:'Camper', hotel:'Hotel', bb:'B&B', private:'Bij iemand thuis / gastgezin', group:'Groepsverblijf' },
-    en: { other:'No preference', camping:'Tent or caravan', camper:'Motorhome', hotel:'Hotel', bb:'B&B', private:'Private room / host family', group:'Group stay' },
-    de: { other:'Keine Präferenz', camping:'Zelt oder Wohnwagen', camper:'Wohnmobil', hotel:'Hotel', bb:'B&B', private:'Privatzimmer / Gastfamilie', group:'Gruppenunterkunft' },
+    nl: { other:'Geen voorkeur', camping:'Tent of caravan', camper:'Camper', hotel:'Hotel', bb:'B&B', private:'Bij iemand thuis / gastgezin', group:'Groepsverblijf', holiday_home:'Vakantiewoning' },
+    en: { other:'No preference', camping:'Tent or caravan', camper:'Motorhome', hotel:'Hotel', bb:'B&B', private:'Private room / host family', group:'Group stay', holiday_home:'Holiday home' },
+    de: { other:'Keine Präferenz', camping:'Zelt oder Wohnwagen', camper:'Wohnmobil', hotel:'Hotel', bb:'B&B', private:'Privatzimmer / Gastfamilie', group:'Gruppenunterkunft', holiday_home:'Ferienhaus' },
   },
   provider: {
-    nl: { other:'Anders', camping:'Camping', camper:'Camperplaats', hotel:'Hotel', bb:'B&B', private:'Particulier verblijf', group:'Groepsverblijf' },
-    en: { other:'Other', camping:'Campsite', camper:'Camper pitch', hotel:'Hotel', bb:'B&B', private:'Private accommodation', group:'Group stay' },
-    de: { other:'Sonstiges', camping:'Campingplatz', camper:'Wohnmobilstellplatz', hotel:'Hotel', bb:'B&B', private:'Privatunterkunft', group:'Gruppenunterkunft' },
+    nl: { other:'Anders', camping:'Camping', camper:'Camperplaats', hotel:'Hotel', bb:'B&B', private:'Particulier verblijf', group:'Groepsverblijf', holiday_home:'Vakantiewoning' },
+    en: { other:'Other', camping:'Campsite', camper:'Camper pitch', hotel:'Hotel', bb:'B&B', private:'Private accommodation', group:'Group stay', holiday_home:'Holiday home' },
+    de: { other:'Sonstiges', camping:'Campingplatz', camper:'Wohnmobilstellplatz', hotel:'Hotel', bb:'B&B', private:'Privatunterkunft', group:'Gruppenunterkunft', holiday_home:'Ferienhaus' },
   },
 };
 

@@ -33,7 +33,21 @@
       <div class="tabs" role="group" aria-label="Type aanmelding">
         <button id="walkers" class="tab" type="button" aria-pressed="true">Lopers <span id="walker-count">0</span></button>
         <button id="providers" class="tab" type="button" aria-pressed="false">Aanbieders <span id="provider-count">0</span></button>
+        <button id="growth" class="tab" type="button" aria-pressed="false">Aanbiedersgroei</button>
+        <button id="acquisition" class="tab" type="button" aria-pressed="false">Acquisitie</button>
       </div>
+      <section id="growth-panel" hidden>
+        <div id="growth-summary" class="summary"></div>
+        <div id="growth-matches" class="rows"></div>
+      </section>
+      <section id="acquisition-panel" hidden>
+        <p>Conceptberichten worden alleen getoond. Er wordt niets verzonden.</p>
+        <div class="filters">
+          <input id="prospect-search" type="search" placeholder="Filter op plaats of type…" autocomplete="off">
+        </div>
+        <div id="prospect-rows" class="rows"></div>
+        <pre id="draft-preview" hidden></pre>
+      </section>
       <div class="filters">
         <label class="sr-only" for="search">Zoeken</label>
         <input id="search" type="search" placeholder="Zoek naam, e-mail of voorkeur…" autocomplete="off">

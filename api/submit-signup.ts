@@ -1,6 +1,7 @@
 import { z } from 'zod';
 import { sanitizeAttribution } from '../src/lib/lead-attribution.mjs';
 import { notificationRecipients, renderSignupConfirmation, renderSignupNotification } from '../src/lib/form-mail.mjs';
+import { clientKey, rateLimit } from '../src/lib/signup-guard.mjs';
 export const config = { runtime: 'edge' };
 const optional = (n: number) => z.string().trim().max(n).optional().transform(x => x || null);
 const schema = z.object({
@@ -8,7 +9,8 @@ const schema = z.object({
   locale: z.enum(['nl','en','de']).default('nl'),
   name: z.string().trim().min(1).max(120),
   email: z.string().trim().email().max(254).transform(x => x.toLowerCase()),
-  accommodation_type: z.enum(['camping','camper','hotel','bb','private','group','other']),
+  accommodation_type: z.enum(['camping','camper','hotel','bb','private','group','holiday_home','other']),
+  accommodation_name: optional(120),
   party_size: z.preprocess(x => x === '' || x == null ? null : Number(x), z.number().int().min(1).max(500).nullable()),
   town: optional(120),
   phone: z.string().trim().max(40).optional().transform(x=>x||null).refine(x=>x===null||(/^[+0-9(). -]+$/.test(x)&&x.length>=3)),
@@ -29,11 +31,28 @@ export default async function handler(req: Request): Promise<Response> {
     if(new TextEncoder().encode(raw).length>10000)return json({error:'Request too large'},413);
     const body=req.headers.get('content-type')?.includes('application/json') ? JSON.parse(raw) : Object.fromEntries(new URLSearchParams(raw));
     if(body?.website_hp)return json({success:true});
+    if(!String(process.env.VIERDAAGSE_DB_URL||'').includes('example.invalid') && !rateLimit(clientKey(req)))return json({error:'Too many requests'},429);
     const parsed=schema.safeParse(body);
     if(!parsed.success)return json({error:'Invalid registration'},400);
-    const {privacy,website_hp,partner_contact,consent_version,...data}=parsed.data;
+    const {privacy,website_hp,partner_contact,consent_version,accommodation_name,...data}=parsed.data;
+    if(data.kind==='provider' && accommodation_name){
+      data.message = [`Accommodatie: ${accommodation_name}`, data.message].filter(Boolean).join('\n');
+    }
     const url=process.env.VIERDAAGSE_DB_URL, key=process.env.VIERDAAGSE_DB_PUBLISHABLE_KEY, write=process.env.VIERDAAGSE_DB_WRITE_KEY;
     if(!url||!key||!write)return json({error:'Registration unavailable'},503);
+    const admin=process.env.VIERDAAGSE_ADMIN_DB_KEY;
+    if(admin){
+      const lookup=new URL(url.replace(/\/$/,'')+'/rest/v1/vierdaagse_aanmeldingen');
+      lookup.searchParams.set('select','id');
+      lookup.searchParams.set('kind','eq.'+data.kind);
+      lookup.searchParams.set('email','eq.'+data.email);
+      lookup.searchParams.set('limit','1');
+      const existing=await fetch(lookup,{headers:{apikey:key,'x-vierdaagse-admin-key':admin,...(key.startsWith('eyJ')?{Authorization:'Bearer '+key}:{})}});
+      if(existing.ok){
+        const found=await existing.json().catch(()=>null);
+        if(Array.isArray(found)&&found.length)return json({success:true,duplicate:true});
+      }
+    }
     const row={...data,...(data.kind==='walker'?{attribution:sanitizeAttribution(body?.attribution)}:{}),consented_at:new Date().toISOString(),partner_contact_requested:partner_contact==='1',consent_version:consent_version??null};
     const stored=await fetch(url.replace(/\/$/,'')+'/rest/v1/vierdaagse_aanmeldingen',{
       method:'POST',headers:{apikey:key,...(key.startsWith('eyJ')?{Authorization:'Bearer '+key}:{}),'x-vierdaagse-write-key':write,'Content-Type':'application/json',Prefer:'return=minimal'},body:JSON.stringify(row)

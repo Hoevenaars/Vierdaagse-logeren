@@ -100,6 +100,7 @@ const hreflangMap = {
         <a href={getLocalizedPath('/', locale)} class="logo-link">
           <img src="/logos/logo-horizontaal.svg" alt="Vierdaagse Logeren" height="40" />
         </a>
+        <a class="provider-nav" href={getLocalizedPath('/verblijf-aanbieden', locale)}>{locale==='nl'?'Ruimte aanbieden':locale==='de'?'Platz anbieten':'Offer space'}</a>
         <div class="lang-switch" role="group" aria-label="Taal wisselen">
           {Object.keys(languages).map((code) => (
             <a
@@ -139,7 +140,7 @@ const hreflangMap = {
           <a href={getLocalizedPath('/gids/bronnen',locale)}>{locale==='nl'?'Bronnen en werkwijze':locale==='de'?'Quellen und Grundsätze':'Sources and editorial policy'}</a>
           <a href={getLocalizedPath('/blarenzorg', locale)}>{t('nav.blarenzorg')}</a>
         </nav>}
-        {isHome && <nav aria-label="Footer"><a href={getLocalizedPath('/privacy',locale)}>{t('nav.privacy')}</a><a href={getLocalizedPath('/gebied',locale)}>{t('nav.gebieden')}</a><a href={getLocalizedPath('/campings',locale)}>{t('nav.camping')}</a><a href={getLocalizedPath('/faq',locale)}>{t('nav.faq')}</a></nav>}
+        {isHome && <nav aria-label="Footer"><a href={getLocalizedPath('/privacy',locale)}>{t('nav.privacy')}</a><a href={getLocalizedPath('/gebied',locale)}>{t('nav.gebieden')}</a><a href={getLocalizedPath('/campings',locale)}>{t('nav.camping')}</a><a href={getLocalizedPath('/faq',locale)}>{t('nav.faq')}</a><a href={getLocalizedPath('/verblijf-aanbieden',locale)}>{locale==='nl'?'Voor accommodatieaanbieders':locale==='de'?'Für Unterkunftsanbieter':'For accommodation providers'}</a></nav>}
         {isHome && <p class="provider-footer"><a href={getLocalizedPath('/gids/overnachten',locale)}>{locale==='nl'?'Praktische verblijfsgids':locale==='de'?'Unterkunftsratgeber':'Accommodation guide'}</a></p>}
         {!isHome && <p class="provider-footer"><a href={getLocalizedPath('/verblijf-aanbieden', locale)}>{locale==='nl'?'Voor accommodatieaanbieders':locale==='de'?'Für Unterkunftsanbieter':'For accommodation providers'}</a></p>}
         <p class="disclosure">{locale==='nl'?'Onafhankelijke verblijfshulp voor wandelaars.':locale==='de'?'Unabhängige Unterkunftshilfe für Wanderer.':'Independent accommodation help for walkers.'}</p>
@@ -213,6 +214,18 @@ const hreflangMap = {
       .main-nav .nav-cta:hover,.main-nav .nav-cta:focus-visible{background:var(--color-text-dark);color:white;text-decoration:none}
       nav a:hover,
       nav a:focus-visible {
+        color: var(--color-primary);
+        text-decoration: underline;
+      }
+      .provider-nav {
+        margin-left: auto;
+        color: var(--color-text-dark);
+        text-decoration: none;
+        font-size: var(--font-size-sm);
+        font-weight: 600;
+      }
+      .provider-nav:hover,
+      .provider-nav:focus-visible {
         color: var(--color-primary);
         text-decoration: underline;
       }

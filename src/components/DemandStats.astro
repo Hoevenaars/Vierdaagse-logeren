@@ -1,0 +1,40 @@
+---
+import type { Locale } from '../i18n/ui';
+import { providerCopy } from '../lib/provider-copy';
+interface Props { locale: Locale }
+const { locale } = Astro.props;
+const c = providerCopy[locale];
+---
+<aside class="demand-stats" data-demand-stats data-locale={locale} data-fallback={c.statsFallback}>
+  <p class="demand-copy">{c.statsFallback}</p>
+  <p class="demand-note">{c.statsNote}</p>
+</aside>
+<style>
+.demand-stats{background:#F7F9F6;border:1px solid #DFE6DE;border-radius:.9rem;padding:1rem 1.1rem;margin:1.2rem 0}
+.demand-copy{margin:0;font-weight:600;color:var(--color-text-dark)}
+.demand-note{margin:.4rem 0 0;font-size:.82rem;color:#435A51}
+</style>
+<script>
+document.querySelectorAll<HTMLElement>('[data-demand-stats]').forEach(async root => {
+  const copy = root.querySelector('.demand-copy');
+  try {
+    const response = await fetch('/api/demand-stats?locale=' + encodeURIComponent(root.dataset.locale || 'nl'), { headers: { Accept: 'application/json' } });
+    const data = await response.json();
+    if (copy && data?.sentence) copy.textContent = data.sentence;
+    if (data?.available && Array.isArray(data.types) && data.types.length) {
+      const labels: Record<string, Record<string, string>> = {
+        nl: { hotel: 'Hotel', bb: 'B&B', camping: 'Camping', camper: 'Camper', holiday_home: 'Vakantiewoning', group: 'Groepsverblijf', private: 'Particulier', other: 'Overig' },
+        en: { hotel: 'Hotel', bb: 'B&B', camping: 'Campsite', camper: 'Camper', holiday_home: 'Holiday home', group: 'Group stay', private: 'Private', other: 'Other' },
+        de: { hotel: 'Hotel', bb: 'B&B', camping: 'Camping', camper: 'Wohnmobil', holiday_home: 'Ferienhaus', group: 'Gruppe', private: 'Privat', other: 'Sonstiges' },
+      };
+      const locale = root.dataset.locale || 'nl';
+      const list = document.createElement('p');
+      list.className = 'demand-note';
+      list.textContent = data.types.map((item: { type: string; groups: number }) => (labels[locale]?.[item.type] || item.type) + ': ' + item.groups).join(' · ');
+      root.append(list);
+    }
+  } catch {
+    if (copy) copy.textContent = root.dataset.fallback || '';
+  }
+});
+</script>

@@ -28,6 +28,7 @@ const STAY = {
   bb: 'B&B',
   private: 'Bij iemand thuis / gastgezin',
   group: 'Groepsverblijf',
+  holiday_home: 'Vakantiewoning',
 };
 
 export function notificationRecipients(ownerEmail) {
