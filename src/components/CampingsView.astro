@@ -7,6 +7,7 @@ import { getLocalizedPath } from '../i18n/utils';
 import AuthorityContent from './AuthorityContent.astro';
 import VerifiedStaySources from './VerifiedStaySources.astro';
 import AlertCapture from './AlertCapture.astro';
+import ProviderCta from './ProviderCta.astro';
 interface Props {locale:Locale;heading:string;intro:string;providers?:Provider[];titleAddon?:string;query?:SearchQuery}
 const {locale,heading,providers=getPublishedProviders()}=Astro.props;
 const c={
@@ -24,5 +25,6 @@ de:{intro:'Camping während der Vierdaagse Nijmegen? Ob Zelt, Wohnwagen, Wohnmob
 {getLocalizedPath('/campings',locale).replace(/\/$/,'')===Astro.url.pathname.replace(/\/$/,'') && <AuthorityContent locale={locale} page="camping"/>}
 <h2>{c.more}</h2><p><a href={getLocalizedPath('/hotels-bb',locale)}>{c.hotels}</a> · <a href={getLocalizedPath('/particuliere-verhuur',locale)}>{c.priv}</a> · <a href={getLocalizedPath('/gebied',locale)}>{c.areas}</a></p>
 </div><AlertCapture locale={locale} defaultStay="camping"/>
+<ProviderCta locale={locale}/>
 </section>
 <style>.list{display:grid;gap:1rem;grid-template-columns:repeat(auto-fit,minmax(220px,1fr))}article{border:1px solid #DFE6DE;border-radius:.7rem;padding:1rem}.camping-guide{max-width:46rem;margin:0 auto}li{margin:.35rem 0}</style>

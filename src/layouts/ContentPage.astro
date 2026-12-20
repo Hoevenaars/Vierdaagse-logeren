@@ -1,6 +1,7 @@
 ---
 import BaseLayout from '../layouts/BaseLayout.astro';
 import AlertCapture from '../components/AlertCapture.astro';
+import ProviderCta from '../components/ProviderCta.astro';
 import type { Locale } from '../i18n/ui';
 import { canonicalPagePath } from '../lib/seo-policy.mjs';
 
@@ -22,6 +23,7 @@ const { title, description, locale, h1, hideLead = false, article = false, defau
     <header class="reading-heading"><h1>{h1}</h1></header>
     <div class="reading-content"><slot /></div>
     {!hideLead && !/\/(?:privacy|contact|over-ons|blarenzorg)\/?$/.test(Astro.url.pathname) && <AlertCapture locale={locale} defaultStay={defaultStay}/>}
+    {!/\/(?:privacy|contact|over-ons|blarenzorg|verblijf-aanbieden)\/?$/.test(Astro.url.pathname) && <ProviderCta locale={locale}/>}
 
   </article>
 </BaseLayout>

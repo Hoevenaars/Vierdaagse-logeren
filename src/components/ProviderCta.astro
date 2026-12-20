@@ -1,0 +1,26 @@
+---
+import type { Locale } from '../i18n/ui';
+import { getLocalizedPath } from '../i18n/utils';
+import { providerCopy } from '../lib/provider-copy';
+interface Props { locale: Locale; compact?: boolean }
+const { locale, compact = false } = Astro.props;
+const c = providerCopy[locale];
+---
+<aside class:list={['provider-cta', compact && 'compact']} data-provider-cta>
+  <h2>{compact ? c.homeTitle : c.quiet}</h2>
+  {compact && <p>{c.homeText}</p>}
+  <a href={getLocalizedPath('/verblijf-aanbieden', locale)} data-provider-cta-link>{c.cta}</a>
+</aside>
+<style>
+.provider-cta{margin:2rem 0 0;padding:1.1rem 0 0;border-top:1px solid var(--color-border)}
+.provider-cta h2{margin:0 0 .4rem;font-size:1.15rem;color:var(--color-text-dark)}
+.provider-cta p{margin:0 0 .8rem;color:#435A51}
+.provider-cta a{display:inline-block;color:var(--color-primary);font-weight:600;text-underline-offset:3px}
+.provider-cta.compact{max-width:48rem;margin:1.6rem auto 0;padding:1.1rem 0 0}
+</style>
+<script>
+import { trackBrowserEvent } from '../lib/tracking';
+document.querySelectorAll('[data-provider-cta-link]').forEach(link => {
+  link.addEventListener('click', () => trackBrowserEvent('provider_cta_click'));
+});
+</script>
