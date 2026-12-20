@@ -7,7 +7,9 @@ export type MutationField =
   | 'status'
   | 'provider_create'
   | 'provider_delete'
-  | 'commercial';
+  | 'commercial'
+  | 'logo'
+  | 'brand_asset';
 
 export type RiskLevel = 'low' | 'standard' | 'high';
 
@@ -35,6 +37,14 @@ const META_CONFIDENCE = 0.8;
 const PRICE_DELTA_REVIEW = 0.4;
 
 export function classifyMutation(proposal: MutationProposal): PolicyResult {
+  if (proposal.field === 'logo' || proposal.field === 'brand_asset') {
+    return {
+      decision: 'reject',
+      reason: 'AI mag het logo of officiële merkbestanden nooit zelfstandig genereren, aanpassen of vervangen.',
+      risk: 'high',
+    };
+  }
+
   if (proposal.field === 'provider_delete' || proposal.action === 'delete') {
     return {
       decision: 'pending_review',

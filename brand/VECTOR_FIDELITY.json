@@ -1,6 +1,7 @@
 {
   "approved_reference_sha256": "186cb8b016c148a09862966856d419cdebac3cabfb0b524a39192fd18a4dd772",
   "vector_status": "candidate_pending_owner_approval",
+  "technical_review": "ready_for_owner_approval",
   "trace": {
     "tool": "potrace",
     "turdsize": 2,
