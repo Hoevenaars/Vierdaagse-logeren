@@ -251,7 +251,7 @@ export function processBatch(state, batchId, actor = 'owner') {
     const format = formatForTopic(topic.id);
     const previousPhotoId = [...created].reverse().find((item) => item.format === 'photo' && item.sourcePhotoId)?.sourcePhotoId || null;
     const matchedPreview = format === 'photo'
-      ? matchRelevantPhoto(photos, topic.photoTags, used, { allowReuse: true, previousPhotoId })
+      ? matchRelevantPhoto(photos, topic.photoTags, used, { allowReuse: false, previousPhotoId })
       : null;
     const credit = matchedPreview?.photo?.rightsAudit?.attributionRequired ? ` ${matchedPreview.photo.rightsAudit.attributionText}` : '';
     const sourceUrl = source?.url || '';
