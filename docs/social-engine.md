@@ -35,6 +35,10 @@ De eigenaar maakt een batch, uploadt JPEG/PNG/WebP en importeert teksten via pla
 
 Standaardplanning: 5 berichten per week, 3 voor wandelaars en 2 voor aanbieders, tijdzone Europe/Amsterdam. Ontbreekt materiaal, dan komen er minder posts en een lijst met wat ontbreekt.
 
+## Websitecontent V1.2.1
+
+De batchmachine kan websitecontent uit de repository lezen, combineren met eigen foto’s en teksten, en bronwijzigingen herkennen. Zie `docs/social-batch-engine-v1.2.1.md`.
+
 ## Productie
 
 Deze code wijzigt de live site niet vanzelf. De studio-API blijft dicht zonder lokale vlag of bestaande owner-sessie. Geen cron in `vercel.json`.

@@ -8,6 +8,7 @@ import { matchPhoto } from './match.mjs';
 import { audiencePlan, planSlots } from './planner.mjs';
 import { getStorage, sha256 } from './storage.mjs';
 import { templateFor } from './templates.mjs';
+import { inventoryWebsiteContent, pickWebsiteBriefs, syncContentLibrary } from './content-library.mjs';
 
 const IMAGE_TYPES = Object.freeze({
   'image/jpeg': 'jpg',
@@ -48,6 +49,8 @@ export function createBatch(state, input, actor = 'owner') {
     requestedCount: Math.min(20, Math.max(1, Number(input.requestedCount) || 20)),
     walkerShare: Number(input.walkerShare) || 3,
     providerShare: Number(input.providerShare) || 2,
+    sourceMode: ['owner', 'website', 'combined'].includes(input.sourceMode) ? input.sourceMode : 'owner',
+    language: ['nl', 'en', 'de'].includes(input.language) ? input.language : 'nl',
     status: 'imported',
     mediaIds: [],
     textIds: [],
@@ -146,8 +149,16 @@ export function processBatch(state, batchId, actor = 'owner') {
   batch.missing = [];
   const photos = batch.mediaIds.map((id) => state.media.find((row) => row.id === id)).filter(Boolean);
   const texts = batch.textIds.map((id) => state.texts.find((row) => row.id === id)).filter(Boolean);
+  const mode = batch.sourceMode || 'owner';
   if (!photos.length) batch.missing.push('Geen foto’s aangeleverd.');
-  if (!texts.length) batch.missing.push('Geen teksten aangeleverd.');
+  if (mode !== 'website' && !texts.length) batch.missing.push('Geen teksten aangeleverd.');
+  if (mode !== 'owner') {
+    const synced = syncContentLibrary(state, inventoryWebsiteContent());
+    if (!state.contentLibrary.some((item) => item.socialEligible && item.language === (batch.language || 'nl'))) {
+      batch.missing.push('Geen bruikbare websitecontent gevonden.');
+    }
+    batch.sync = synced;
+  }
   if (batch.missing.length) {
     batch.status = 'needs_input';
     batch.updatedAt = nowIso();
@@ -158,18 +169,57 @@ export function processBatch(state, batchId, actor = 'owner') {
   const audiences = audiencePlan(target, batch.walkerShare, batch.providerShare);
   const used = new Set();
   const usedTexts = new Set();
+  const usedCaptions = new Set(state.posts.map((post) => String(post.caption || '').toLowerCase()));
+  const websiteBriefs = mode === 'owner' ? [] : pickWebsiteBriefs(state.contentLibrary, {
+    language: batch.language || 'nl',
+    used: state.sourceUsage || [],
+    count: target,
+    audiencePlan: audiences,
+  });
   const logo = fileURLToPath(new URL('../../../public/brand/logo-horizontal.png', import.meta.url));
   loadContentMachineLogo('horizontalPng');
   const created = [];
 
   for (let index = 0; index < target; index += 1) {
-    const audience = audiences[index] === 'provider' ? 'provider' : 'walker';
-    const text = texts.find((row) => !usedTexts.has(row.id) && (row.audience === audience || row.audience === 'mixed'))
+    const websiteBrief = mode === 'owner' ? null : websiteBriefs[index];
+    const audience = mode === 'website' && websiteBrief
+      ? websiteBrief.audience
+      : (audiences[index] === 'provider' ? 'provider' : 'walker');
+    const ownerText = texts.find((row) => !usedTexts.has(row.id) && (row.audience === audience || row.audience === 'mixed'))
       || texts.find((row) => row.audience === audience || row.audience === 'mixed')
-      || texts[index % texts.length];
-    usedTexts.add(text.id);
-    if (usedTexts.size === texts.length) usedTexts.clear();
-    const matched = matchPhoto(photos, text, audience, used);
+      || texts[index % Math.max(texts.length, 1)];
+    if (ownerText) {
+      usedTexts.add(ownerText.id);
+      if (usedTexts.size === texts.length) usedTexts.clear();
+    }
+    let body = '';
+    let sourceTextId = ownerText?.id || null;
+    let sources = [];
+    let extraWarnings = [];
+    if (mode === 'website') {
+      if (!websiteBrief) {
+        batch.missing.push('Onvoldoende verschillende websiteonderwerpen.');
+        break;
+      }
+      body = websiteBrief.body;
+      sources = [sourceRef(websiteBrief)];
+      extraWarnings = websiteBrief.warnings;
+    } else if (mode === 'combined') {
+      if (!websiteBrief && !ownerText) {
+        batch.missing.push('Geen website- of eigenaarstekst beschikbaar.');
+        break;
+      }
+      body = [clipAtWord(websiteBrief?.body, ownerText ? 90 : 220), ownerText?.body].filter(Boolean).join(' ');
+      sources = [
+        ...(websiteBrief ? [sourceRef(websiteBrief)] : []),
+        ...(ownerText ? [{ type: 'owner_text', sourceId: ownerText.id, text: ownerText.body }] : []),
+      ];
+      extraWarnings = websiteBrief?.warnings || [];
+    } else {
+      body = ownerText.body;
+      sources = [{ type: 'owner_text', sourceId: ownerText.id, text: ownerText.body }];
+    }
+    const matched = matchPhoto(photos, { body, audience, tags: ownerText?.tags || [] }, audience, used);
     const photo = matched?.photo;
     if (!photo) {
       batch.missing.push('Onvoldoende bruikbare foto’s met rechten.');
@@ -178,11 +228,19 @@ export function processBatch(state, batchId, actor = 'owner') {
     used.add(photo.id);
     photo.useCount += 1;
     const platform = index % 2 === 0 ? 'instagram' : 'facebook';
-    const copy = optimizeCopy(text.body, audience, platform);
+    const copy = optimizeCopy(body, audience, platform);
+    copy.warnings = [...new Set([...(copy.warnings || []), ...extraWarnings])];
+    copy.sources = sources;
     if (copy.needsInput) {
-      batch.missing.push(`Tekst ${text.id} heeft aanvulling nodig.`);
+      batch.missing.push('Brontekst heeft aanvulling nodig.');
       continue;
     }
+    const captionKey = copy.caption.toLowerCase();
+    if (mode !== 'owner' && usedCaptions.has(captionKey)) {
+      batch.missing.push('Bijna identieke caption overgeslagen.');
+      continue;
+    }
+    usedCaptions.add(captionKey);
     const template = templateFor(audience, platform);
     const renderName = `${batch.id}-${index + 1}.png`;
     const renderPath = getStorage().writeRender(renderName, Buffer.from(''));
@@ -206,10 +264,18 @@ export function processBatch(state, batchId, actor = 'owner') {
       platforms: [platform],
       media: [photo.id],
       sourcePhotoId: photo.id,
-      sourceTextId: text.id,
+      sourceTextId,
       sourceText: copy.sourceText,
       sources: copy.sources,
+      sourceMode: mode,
+      websiteSourceId: websiteBrief?.source.sourceId || null,
+      websiteUrl: websiteBrief?.source.url || null,
+      websiteHash: websiteBrief?.source.contentHash || null,
+      angle: websiteBrief?.angle.id || null,
+      ownerText: ownerText?.body || null,
+      photoFilename: photo.filename,
       warnings: copy.warnings,
+      staleSource: false,
       rightsStatus: photo.rightsStatus,
       template,
       renderPath,
@@ -225,6 +291,16 @@ export function processBatch(state, batchId, actor = 'owner') {
     submitForReview(state, (state.posts.unshift(post), post.id), actor);
     batch.postIds.push(post.id);
     created.push(post);
+    if (websiteBrief) {
+      state.sourceUsage.unshift({
+        sourceId: websiteBrief.source.sourceId,
+        topic: websiteBrief.source.topic,
+        angle: websiteBrief.angle.id,
+        contentHash: websiteBrief.source.contentHash,
+        postId: post.id,
+        at: nowIso(),
+      });
+    }
   }
 
   if (!created.length) batch.status = 'needs_input';
@@ -234,8 +310,52 @@ export function processBatch(state, batchId, actor = 'owner') {
   return { batch, posts: created };
 }
 
+function clipAtWord(text, max) {
+  const value = String(text || '').trim();
+  if (value.length <= max) return value;
+  const sliced = value.slice(0, max);
+  const cut = Math.max(sliced.lastIndexOf('. '), sliced.lastIndexOf(' '));
+  const clipped = (cut > 40 ? sliced.slice(0, cut) : sliced).replace(/[.,;:]+$/, '');
+  return `${clipped}.`;
+}
+
+function sourceRef(brief) {
+  return {
+    type: 'website',
+    sourceId: brief.source.sourceId,
+    url: brief.source.url,
+    file: brief.source.file,
+    language: brief.source.language,
+    title: brief.source.title,
+    topic: brief.source.topic,
+    contentHash: brief.source.contentHash,
+    angle: brief.angle.id,
+    text: brief.source.title,
+  };
+}
+
 function postBlocked(post) {
-  return (post.warnings && post.warnings.length) || !['owner_supplied', 'cleared'].includes(post.rightsStatus);
+  return (post.warnings && post.warnings.length) || post.staleSource || !['owner_supplied', 'cleared'].includes(post.rightsStatus);
+}
+
+export function approveBatchPost(state, postId, actor = 'owner', acknowledgeWarnings = false) {
+  if (actor !== 'owner') throw new Error('Alleen de eigenaar mag goedkeuren.');
+  const post = state.posts.find((row) => row.id === postId);
+  if (!post) throw new Error('Post niet gevonden.');
+  if (post.staleSource) throw new Error('Bron is gewijzigd. Controleer de post opnieuw.');
+  if (post.warnings?.length && !acknowledgeWarnings) {
+    throw new Error('Deze post heeft waarschuwingen. Bevestig die eerst.');
+  }
+  if (post.status === 'pending_review') approvePost(state, post.id, actor, 'Individuele goedkeuring');
+  state.approvalLog.unshift({
+    user: actor,
+    at: nowIso(),
+    contentVersion: post.contentVersion,
+    batchId: post.batchId,
+    action: 'approved',
+    postId: post.id,
+  });
+  return post;
 }
 
 export function approveBatchPosts(state, batchId, postIds, actor = 'owner') {
@@ -304,8 +424,10 @@ export function regenerateBatchPost(state, postId, actor = 'owner') {
   if (!post?.batchId) throw new Error('Batchpost niet gevonden.');
   const text = state.texts.find((row) => row.id === post.sourceTextId);
   const photo = state.media.find((row) => row.id === post.sourcePhotoId);
-  if (!text || !photo) throw new Error('Bronmateriaal ontbreekt.');
-  const copy = optimizeCopy(text.body, post.audience, post.platforms[0]);
+  if (!photo) throw new Error('Bronmateriaal ontbreekt.');
+  const body = post.sourceText || text?.body;
+  if (!body) throw new Error('Bronmateriaal ontbreekt.');
+  const copy = optimizeCopy(body, post.audience, post.platforms[0]);
   if (copy.needsInput) throw new Error(copy.warnings.join(' ') || 'Onvoldoende brontekst.');
   const logo = fileURLToPath(new URL('../../../public/brand/logo-horizontal.png', import.meta.url));
   loadContentMachineLogo('horizontalPng');

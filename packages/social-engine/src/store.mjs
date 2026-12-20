@@ -20,6 +20,9 @@ export function readState(path = storePath()) {
       texts: Array.isArray(parsed.texts) ? parsed.texts : [],
       approvalLog: Array.isArray(parsed.approvalLog) ? parsed.approvalLog : [],
       costLog: Array.isArray(parsed.costLog) ? parsed.costLog : [],
+      contentLibrary: Array.isArray(parsed.contentLibrary) ? parsed.contentLibrary : [],
+      sourceUsage: Array.isArray(parsed.sourceUsage) ? parsed.sourceUsage : [],
+      contentSyncedAt: parsed.contentSyncedAt || null,
     };
   } catch (error) {
     if (error && error.code === 'ENOENT') return emptyState();

@@ -1,4 +1,5 @@
 import {
+  approveBatchPost,
   approveBatchPosts,
   createBatch,
   importImage,
@@ -22,6 +23,7 @@ import {
   submitForReview,
   syncSimulatedBatches,
 } from '../packages/social-engine/src/engine.mjs';
+import { inventoryWebsiteContent, syncContentLibrary } from '../packages/social-engine/src/content-library.mjs';
 import { readState, updateState } from '../packages/social-engine/src/store.mjs';
 import { studioAuthorized } from '../src/lib/social-studio-auth.mjs';
 
@@ -73,6 +75,18 @@ export default async function handler(req: any, res: any) {
         texts: state.texts,
         approvalLog: state.approvalLog,
         costLog: state.costLog,
+        contentLibrary: (state.contentLibrary?.length ? state.contentLibrary : inventoryWebsiteContent()).map((item) => ({
+          sourceId: item.sourceId,
+          url: item.url,
+          file: item.file,
+          language: item.language,
+          title: item.title,
+          topic: item.topic,
+          contentHash: item.contentHash,
+          verificationStatus: item.verificationStatus,
+        })),
+        sourceUsage: state.sourceUsage || [],
+        contentSyncedAt: state.contentSyncedAt || null,
       });
     }
     if (req.method !== 'POST') return res.status(405).end();
@@ -108,6 +122,8 @@ export default async function handler(req: any, res: any) {
     if (action === 'update_batch_post') return res.status(200).json(updateState((state) => updateBatchPost(state, body.id, body, actor)));
     if (action === 'reject_batch_post') return res.status(200).json(updateState((state) => rejectBatchPost(state, body.id, actor)));
     if (action === 'regenerate_batch_post') return res.status(200).json(updateState((state) => regenerateBatchPost(state, body.id, actor)));
+    if (action === 'approve_batch_post') return res.status(200).json(updateState((state) => approveBatchPost(state, body.id, actor, Boolean(body.acknowledgeWarnings))));
+    if (action === 'sync_content') return res.status(200).json(updateState((state) => syncContentLibrary(state, inventoryWebsiteContent())));
     return res.status(400).json({ error: 'Onbekende actie.' });
   } catch (error) {
     return res.status(400).json({ error: error instanceof Error ? error.message : 'Studiofout' });

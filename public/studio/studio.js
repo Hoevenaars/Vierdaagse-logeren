@@ -149,9 +149,23 @@ function renderBatches(state) {
         caption,
         el('p', `CTA: ${post.cta || ''}`),
         el('p', `${post.platforms.join(', ')} · ${post.scheduledAt || 'nog niet gepland'}`, 'muted'),
-        el('p', (post.sources || []).map((source) => source.text).join(' '), 'muted'),
+        el('p', `Foto: ${post.photoFilename || post.sourcePhotoId || ''}`, 'muted'),
+        el('p', post.ownerText ? `Eigen tekst: ${post.ownerText}` : 'Geen eigen tekst toegevoegd', 'muted'),
       );
+      for (const source of post.sources || []) {
+        if (source.url) {
+          const link = document.createElement('a');
+          link.href = source.url;
+          link.target = '_blank';
+          link.rel = 'noreferrer';
+          link.textContent = `${source.title || source.url} · ${source.contentHash?.slice(0, 8) || ''}`;
+          item.append(link);
+        } else {
+          item.append(el('p', source.text || '', 'muted'));
+        }
+      }
       if (post.warnings?.length) item.append(el('p', post.warnings.join(' '), 'warn'));
+      if (post.staleSource) item.append(el('p', 'Bron gewijzigd: opnieuw controleren.', 'warn'));
       const actions = el('div', undefined, 'actions');
       const save = el('button', 'Aanpassen', 'primary');
       save.type = 'button';
@@ -159,10 +173,13 @@ function renderBatches(state) {
       const regen = el('button', 'Opnieuw genereren', 'primary');
       regen.type = 'button';
       regen.addEventListener('click', () => act({ action: 'regenerate_batch_post', id: post.id }));
+      const approve = el('button', 'Goedkeuren', 'primary');
+      approve.type = 'button';
+      approve.addEventListener('click', () => act({ action: 'approve_batch_post', id: post.id, acknowledgeWarnings: Boolean(post.warnings?.length) }));
       const reject = el('button', 'Afwijzen', 'primary');
       reject.type = 'button';
       reject.addEventListener('click', () => act({ action: 'reject_batch_post', id: post.id }));
-      actions.append(save, regen, reject);
+      actions.append(save, regen, approve, reject);
       item.append(actions);
       reviewEl.append(item);
     }
@@ -174,6 +191,8 @@ async function load() {
   const state = await api('GET');
   render(state);
   renderBatches(state);
+  const library = document.getElementById('library-status');
+  if (library) library.textContent = `${(state.contentLibrary || []).length} websitebronnen · sync ${state.contentSyncedAt || 'nog niet'}`;
 }
 
 document.getElementById('idea-form').addEventListener('submit', async (event) => {
@@ -222,6 +241,8 @@ document.getElementById('batch-form').addEventListener('submit', async (event) =
       requestedCount: Number(form.get('requestedCount')),
       walkerShare: Number(form.get('walkerShare')),
       providerShare: Number(form.get('providerShare')),
+      sourceMode: form.get('sourceMode'),
+      language: form.get('language'),
     });
     await load();
   } catch (error) {
@@ -282,5 +303,6 @@ document.getElementById('approve-selected').addEventListener('click', () => act(
 }));
 document.getElementById('approve-batch').addEventListener('click', () => act({ action: 'approve_batch', batchId: document.getElementById('batch-select').value }));
 document.getElementById('schedule-batch').addEventListener('click', () => act({ action: 'schedule_batch', batchId: document.getElementById('batch-select').value }));
+document.getElementById('sync-content').addEventListener('click', () => act({ action: 'sync_content' }));
 
 load().catch((error) => showError(error.message));

@@ -46,6 +46,9 @@ export function emptyState() {
     texts: [],
     approvalLog: [],
     costLog: [],
+    contentLibrary: [],
+    sourceUsage: [],
+    contentSyncedAt: null,
   };
 }
 
