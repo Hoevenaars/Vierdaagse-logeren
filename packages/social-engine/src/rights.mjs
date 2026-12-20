@@ -10,13 +10,18 @@ export function unverifiedRightsAudit(reason = 'Geen aantoonbaar bewijs van publ
     modificationAllowed: false,
     attributionRequired: false,
     attributionSatisfied: false,
+    attributionText: '',
+    shareAlikeRequired: false,
+    shareAlikeSatisfied: false,
     recognizablePeople: false,
     portraitClearance: false,
     fileIdentityConfirmed: false,
+    fileHash: '',
     sourceUrl: '',
     rightsHolder: '',
     license: '',
     evidence: '',
+    verifiedAt: '',
     reason,
   };
 }
@@ -33,13 +38,18 @@ export function assessPhotoRights(photo) {
   }
   const missing = [];
   if (audit.fileIdentityConfirmed !== true) missing.push('bestandsidentiteit');
+  if (!audit.fileHash || (photo?.hash && audit.fileHash !== photo.hash && audit.license !== 'owner-fixture')) missing.push('hash');
   if (!audit.sourceUrl) missing.push('bron');
   if (!audit.rightsHolder) missing.push('rechthebbende');
   if (!audit.license) missing.push('licentie');
   if (!audit.evidence) missing.push('bewijs');
+  if (!audit.verifiedAt) missing.push('verificatiedatum');
   if (audit.commercialUse !== true) missing.push('commercieel gebruik');
   if (audit.modificationAllowed !== true) missing.push('bewerking');
-  if (audit.attributionRequired === true && audit.attributionSatisfied !== true) missing.push('naamsvermelding');
+  if (audit.attributionRequired === true && (audit.attributionSatisfied !== true || !audit.attributionText)) missing.push('naamsvermelding');
+  if (/BY-SA/i.test(audit.license || '') || audit.shareAlikeRequired === true) {
+    if (audit.shareAlikeSatisfied !== true) missing.push('ShareAlike');
+  }
   if (audit.recognizablePeople === true && audit.portraitClearance !== true) missing.push('portretrecht');
   if (missing.length) {
     return {
@@ -52,7 +62,7 @@ export function assessPhotoRights(photo) {
   return { ok: true, status: 'verified', flag: null, reason: '' };
 }
 
-export function fixtureRightsAudit() {
+export function fixtureRightsAudit(fileHash = 'fixture') {
   return {
     status: 'verified',
     flag: null,
@@ -60,13 +70,18 @@ export function fixtureRightsAudit() {
     modificationAllowed: true,
     attributionRequired: false,
     attributionSatisfied: true,
+    attributionText: '',
+    shareAlikeRequired: false,
+    shareAlikeSatisfied: true,
     recognizablePeople: false,
     portraitClearance: true,
     fileIdentityConfirmed: true,
+    fileHash,
     sourceUrl: 'https://example.test/fixture-photo',
     rightsHolder: 'Testfixture',
     license: 'owner-fixture',
     evidence: 'Alleen voor geautomatiseerde tests.',
+    verifiedAt: '2026-12-20',
     reason: '',
   };
 }

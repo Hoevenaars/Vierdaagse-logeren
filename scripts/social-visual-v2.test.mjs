@@ -10,7 +10,9 @@ import {
   importImage,
   importTexts,
   processBatch,
+  recordRightsAudit,
 } from '../packages/social-engine/src/batch.mjs';
+import { fixtureRightsAudit } from '../packages/social-engine/src/rights.mjs';
 import { emptyState } from '../packages/social-engine/src/engine.mjs';
 import { writeState } from '../packages/social-engine/src/store.mjs';
 import { renderImage } from '../packages/social-engine/src/image.mjs';
@@ -74,6 +76,7 @@ test('failed visual gate blocks approval and scheduling', async () => {
     tags: ['wandelen', 'vierdaagse', 'nijmegen', 'hotel', 'kamer', 'overnachten'],
   });
   importTexts(state, batch.id, [{ body: 'Wandelaars zoeken een slaapplek rond Nijmegen.', audience: 'walker' }]);
+  for (const photo of state.media) recordRightsAudit(state, photo.id, fixtureRightsAudit(photo.hash), 'owner');
   const post = processBatch(state, batch.id).posts[0];
   assert.equal(post.status, 'failed');
   assert.equal(post.visualGate.ok, false);
@@ -115,6 +118,7 @@ test('manual focus and template changes rerender without offering a failed post'
     tags: ['wandelen', 'vierdaagse', 'nijmegen', 'hotel', 'kamer', 'overnachten', 'accommodatie', 'camping', 'brug', 'stad'],
   });
   importTexts(state, batch.id, [{ body: 'Wandelaars zoeken een slaapplek rond Nijmegen.', audience: 'walker' }]);
+  for (const photo of state.media) recordRightsAudit(state, photo.id, fixtureRightsAudit(photo.hash), 'owner');
   const post = processBatch(state, batch.id).posts[0];
   assert.equal(post.status, 'pending_review');
   assert.equal(post.variant, 'cinematic');

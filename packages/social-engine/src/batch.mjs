@@ -207,9 +207,11 @@ export function processBatch(state, batchId, actor = 'owner') {
       : planned === 'provider' && done.provider >= providerTarget
         ? 'walker'
         : planned;
-    const topic = nextTopic(audience, topicCursor, usedTopics, usedCtas, created);
+    const otherAudience = audience === 'walker' ? 'provider' : 'walker';
+    const topic = nextTopic(audience, topicCursor, usedTopics, usedCtas, created)
+      || nextTopic(otherAudience, topicCursor, usedTopics, usedCtas, created);
     if (!topic) {
-      batch.missing.push(`Geen vrij onderwerp meer voor ${audience}.`);
+      batch.missing.push('Geen vrij onderwerp meer.');
       break;
     }
     const topicAudience = topic.audience;
@@ -244,7 +246,9 @@ export function processBatch(state, batchId, actor = 'owner') {
       usedTopics.set(topic.id, 2);
       continue;
     }
-    const caption = `${topic.captionBody || `${topic.opening} ${fact}`} ${topic.captionCta}`.replace(/\s+/g, ' ').trim();
+    const matchedPreview = matchRelevantPhoto(photos, topic.photoTags, used);
+    const credit = matchedPreview?.photo?.rightsAudit?.attributionRequired ? ` ${matchedPreview.photo.rightsAudit.attributionText}` : '';
+    const caption = `${topic.captionBody || `${topic.opening} ${fact}`} ${topic.captionCta}${credit}`.replace(/\s+/g, ' ').trim();
     const sources = [
       ...(source ? [{
         type: 'website',
@@ -259,7 +263,7 @@ export function processBatch(state, batchId, actor = 'owner') {
       }] : []),
       ...(ownerText ? [{ type: 'owner_text', sourceId: ownerText.id, text: ownerText.body }] : []),
     ];
-    const matched = matchRelevantPhoto(photos, topic.photoTags, used);
+    const matched = matchedPreview;
     const platform = batch.platformMode === 'mixed' && reviewPosts.length % 2 === 1 ? 'facebook' : 'instagram';
     const variant = topic.variant;
     const template = templateFor(topicAudience, platform, 'portrait', variant);
@@ -480,7 +484,8 @@ export function recordRightsAudit(state, mediaId, audit, actor = 'owner') {
   if (!['verified', 'review_required', 'blocked'].includes(next.status)) {
     throw new Error('Rechtenstatus moet verified, review_required of blocked zijn.');
   }
-  const assessed = assessPhotoRights({ rightsAudit: next });
+  if (!next.fileHash) next.fileHash = photo.hash;
+  const assessed = assessPhotoRights({ ...photo, rightsAudit: next });
   if (next.status === 'verified' && !assessed.ok) throw new Error(assessed.reason);
   photo.rightsAudit = assessed.ok ? { ...next, status: 'verified', flag: null, reason: '' } : { ...next, flag: next.flag || 'rights_unverified' };
   photo.rightsStatus = assessed.ok ? 'verified' : (next.status === 'review_required' ? 'review_required' : 'rights_unverified');

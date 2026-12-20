@@ -70,7 +70,7 @@ export function assessContentQuality(post, context = {}) {
     errors.push('Caption bevat een onbevestigde claim.');
   }
   if (post.status !== 'needs_media') {
-    if (!post.rightsConfirmed) errors.push('Fotorechten zijn niet bevestigd.');
+    if (post.rightsAudit?.status !== 'verified') errors.push('Fotorechten zijn niet verified.');
     if (post.photoRelevance?.ok !== true) errors.push('Foto is niet relevant voor het onderwerp.');
     if (post.visualGate?.ok !== true) errors.push('Rendering is niet geslaagd.');
   }
