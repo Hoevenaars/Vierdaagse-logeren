@@ -11,6 +11,7 @@ import '@fontsource/fredoka/600.css';
 import { languages, type Locale } from '../i18n/ui';
 import { useTranslations, getLocalizedPath } from '../i18n/utils';
 import { canonicalPagePath, isIndexablePath } from '../lib/seo-policy.mjs';
+import { providerCopy } from '../lib/provider-copy';
 
 interface Props {
   title: string;
@@ -100,7 +101,7 @@ const hreflangMap = {
         <a href={getLocalizedPath('/', locale)} class="logo-link">
           <img src="/logos/logo-horizontaal.svg" alt="Vierdaagse Logeren" height="40" />
         </a>
-        <a class="provider-nav" href={getLocalizedPath('/verblijf-aanbieden', locale)}>{locale==='nl'?'Ruimte aanbieden':locale==='de'?'Platz anbieten':'Offer space'}</a>
+        <a class="provider-nav" href={getLocalizedPath('/verblijf-aanbieden', locale)}>{providerCopy[locale].nav}</a>
         <div class="lang-switch" role="group" aria-label="Taal wisselen">
           {Object.keys(languages).map((code) => (
             <a
@@ -223,6 +224,7 @@ const hreflangMap = {
         text-decoration: none;
         font-size: var(--font-size-sm);
         font-weight: 600;
+        white-space: nowrap;
       }
       .provider-nav:hover,
       .provider-nav:focus-visible {
@@ -289,7 +291,8 @@ const hreflangMap = {
       }
       @media (max-width: 500px) {
         .header-inner {padding: .75rem 1rem;gap:.5rem;flex-wrap:nowrap}
-        .logo-link img {max-width:180px;height:auto;max-height:34px}
+        .logo-link img {max-width:150px;height:auto;max-height:34px}
+        .provider-nav {font-size:.78rem}
         .lang-switch {gap:.15rem}
         .lang-switch a {padding:.25rem .4rem}
         main {padding:1rem}
