@@ -340,6 +340,10 @@ export function decodePhotoToPng(path) {
   const buffer = readFileSync(path);
   if (buffer.subarray(0, 8).equals(PNG_SIG)) return path;
   const out = `${path}.decoded.png`;
+  const decoded = spawnSync(process.execPath, [fileURLToPath(new URL('../../../scripts/decode-photo.mjs', import.meta.url)), path, out], {
+    encoding: 'utf8',
+  });
+  if (decoded.status === 0) return out;
   const converted = spawnSync('ffmpeg', ['-y', '-i', path, out], { encoding: 'utf8' });
   if (converted.status === 0) return out;
   const pillow = spawnSync('python3', ['-c', 'import sys; from PIL import Image; Image.open(sys.argv[1]).convert("RGBA").save(sys.argv[2])', path, out], { encoding: 'utf8' });

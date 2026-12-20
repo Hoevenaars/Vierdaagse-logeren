@@ -45,7 +45,7 @@ Inhoudelijk:
 
 - De acceptatiefoto’s zijn gegenereerde kleurverlopen, geen echte eigenaarsfoto’s.
 - Het bitmaplettertype is eenvoudiger dan een volledig huisstijllettertype.
-- JPEG- en WebP-decodering gebruikt ffmpeg, of Pillow als ffmpeg ontbreekt.
+- JPEG- en WebP-decodering gebruikt de Node-decoders `jpeg-js` en `sharp`. ffmpeg of Pillow zijn alleen een reserve.
 - Als een websitezin plus eigen notitie niet in de Instagram-lengte past, valt de websitezin weg en blijft de eigen notitie staan.
 - Er is nog geen echte eigenaarsbatch handmatig goedgekeurd.
 
