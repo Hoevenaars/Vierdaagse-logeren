@@ -65,7 +65,7 @@ export function draftOutreach(prospect, stats, locale = 'nl') {
   }
   return {
     subject: 'Vierdaagselopers zoeken accommodatie in jullie omgeving',
-    body: `Hoi ${name},\n\nVia Vierdaagse Logeren helpen wij wandelaars die tijdens de Nijmeegse Vierdaagse nog een accommodatie zoeken.\n\n${demand} ${prospect.company_name} in ${town} lijkt daar mogelijk goed bij aan te sluiten.\n\nWe brengen lopers en accommodatieaanbieders met elkaar in contact. Aanmelden is gratis en jullie bepalen zelf welke aanvragen interessant zijn.\n\nMocht er tijdens de Vierdaagse nog ruimte beschikbaar zijn, dan kunnen jullie je hier vrijblijvend aanmelden:\n\nhttps://www.vierdaagselogeren.nl/verblijf-aanbieden/\n\nGroet,\n\nNick\nVierdaagse Logeren`,
+    body: `Hoi ${name},\n\nVia Vierdaagse Logeren helpen wij wandelaars die tijdens de Nijmeegse Vierdaagse nog een accommodatie zoeken.\n\n${demand} ${prospect.company_name} in ${town} lijkt daar mogelijk goed bij aan te sluiten.\n\nWe brengen lopers en accommodatieaanbieders met elkaar in contact. Aanmelden is gratis en jullie bepalen zelf welke aanvragen interessant zijn.\n\nMocht je tijdens de Vierdaagse nog een slaapplek beschikbaar hebben, dan kunnen jullie je hier vrijblijvend aanmelden:\n\nhttps://www.vierdaagselogeren.nl/verblijf-aanbieden/\n\nGroet,\n\nNick\nVierdaagse Logeren`,
     send: false,
     legalNote: 'Concept. Niet versturen zonder geldige grondslag, toestemming of toepasselijke wettelijke uitzondering.',
   };
