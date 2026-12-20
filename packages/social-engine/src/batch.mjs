@@ -1,10 +1,9 @@
-import { spawnSync } from 'node:child_process';
 import { randomUUID } from 'node:crypto';
-import { extname } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { loadContentMachineLogo } from '../../../src/lib/brand-assets.mjs';
 import { approvePost, BRAND_ID, schedulePost, submitForReview } from './engine.mjs';
 import { optimizeCopy } from './copy.mjs';
+import { probeImage, renderImage } from './image.mjs';
 import { matchPhoto } from './match.mjs';
 import { audiencePlan, planSlots } from './planner.mjs';
 import { getStorage, sha256 } from './storage.mjs';
@@ -36,22 +35,6 @@ function findBatch(state, id) {
   const batch = state.batches.find((row) => row.id === id);
   if (!batch) throw new Error('Batch niet gevonden.');
   return batch;
-}
-
-function probeImage(path) {
-  const result = spawnSync('python3', [fileURLToPath(new URL('../../../scripts/social_image.py', import.meta.url)), 'probe', path], {
-    encoding: 'utf8',
-  });
-  if (result.status !== 0) throw new Error(result.stderr || 'Afbeelding kon niet worden gelezen.');
-  return JSON.parse(result.stdout);
-}
-
-function renderImage(payload) {
-  const result = spawnSync('python3', [fileURLToPath(new URL('../../../scripts/social_image.py', import.meta.url)), 'render'], {
-    encoding: 'utf8',
-    input: JSON.stringify(payload),
-  });
-  if (result.status !== 0) throw new Error(result.stderr || 'Render mislukt.');
 }
 
 export function createBatch(state, input, actor = 'owner') {

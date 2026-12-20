@@ -2,8 +2,8 @@ import assert from 'node:assert/strict';
 import { mkdtempSync, readFileSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
-import { spawnSync } from 'node:child_process';
 import test from 'node:test';
+import { writePng } from '../packages/social-engine/src/image.mjs';
 import {
   approveBatchPosts,
   createBatch,
@@ -24,19 +24,18 @@ function fixtureDir() {
   process.env.SOCIAL_STORE_PATH = join(dir, 'store.json');
   process.env.SOCIAL_MEDIA_ROOT = join(dir, 'media');
   writeState(emptyState());
-  const py = `
-from PIL import Image, ImageDraw
-from pathlib import Path
-root = Path(${JSON.stringify(dir)})
-for i in range(25):
-    im = Image.new('RGB', (1400, 1000), (20 + i * 7, 90, 70))
-    d = ImageDraw.Draw(im)
-    d.rectangle((40, 40, 400, 200), fill=(245, 239, 225))
-    d.text((60, 90), f'sfeer {i+1}', fill=(4, 52, 44))
-    im.save(root / f'foto-{i+1:02d}.jpg', quality=85)
-`;
-  const made = spawnSync('python3', ['-c', py], { encoding: 'utf8' });
-  assert.equal(made.status, 0, made.stderr);
+  for (let i = 1; i <= 25; i += 1) {
+    const width = 1400;
+    const height = 1000;
+    const rgba = Buffer.alloc(width * height * 4);
+    for (let p = 0; p < width * height; p += 1) {
+      rgba[p * 4] = 20 + i * 7;
+      rgba[p * 4 + 1] = 90;
+      rgba[p * 4 + 2] = 70;
+      rgba[p * 4 + 3] = 255;
+    }
+    writePng(join(dir, `foto-${String(i).padStart(2, '0')}.png`), width, height, rgba);
+  }
   return dir;
 }
 
@@ -52,19 +51,19 @@ test('batch import, matching, review, approval and simulated publish', () => {
     providerShare: 2,
   });
   for (let i = 1; i <= 25; i += 1) {
-    const filename = `foto-${String(i).padStart(2, '0')}.jpg`;
+    const filename = `foto-${String(i).padStart(2, '0')}.png`;
     importImage(state, batch.id, {
       filename,
-      mime: 'image/jpeg',
+      mime: 'image/png',
       buffer: readFileSync(join(dir, filename)),
       tags: [i % 2 ? 'wandelen' : 'camping'],
       audience: i % 2 ? 'walker' : 'provider',
     });
   }
   const duplicate = importImage(state, batch.id, {
-    filename: 'foto-01-kopie.jpg',
-    mime: 'image/jpeg',
-    buffer: readFileSync(join(dir, 'foto-01.jpg')),
+    filename: 'foto-01-kopie.png',
+    mime: 'image/png',
+    buffer: readFileSync(join(dir, 'foto-01.png')),
   });
   assert.equal(duplicate.duplicate, true);
   assert.equal(state.media.length, 25);
