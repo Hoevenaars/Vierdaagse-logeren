@@ -43,6 +43,10 @@ De batchmachine kan websitecontent uit de repository lezen, combineren met eigen
 
 Goedkeuring, fotorechten, bronvernieuwing en de renderpipeline zijn aangescherpt. Zie `docs/social-batch-engine-v1.2.2.md`.
 
+## Visual Engine V2
+
+De batchrenders gebruiken Sharp met officiële fonts, het officiële logo en drie templates. Zie `docs/social-visual-engine-v2.md`.
+
 ## Productie
 
 Deze code wijzigt de live site niet vanzelf. De studio-API blijft dicht zonder lokale vlag of bestaande owner-sessie. Geen cron in `vercel.json`.

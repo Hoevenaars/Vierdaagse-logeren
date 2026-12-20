@@ -26,13 +26,13 @@ export const STATUSES = Object.freeze([
 ]);
 
 const TRANSITIONS = Object.freeze({
-  draft: new Set(['pending_review', 'rejected']),
-  pending_review: new Set(['approved', 'rejected', 'draft']),
+  draft: new Set(['pending_review', 'rejected', 'failed']),
+  pending_review: new Set(['approved', 'rejected', 'draft', 'failed']),
   approved: new Set(['scheduled', 'draft']),
   scheduled: new Set(['published_simulated', 'failed', 'approved']),
   published_simulated: new Set(),
   rejected: new Set(['draft']),
-  failed: new Set(['scheduled', 'draft']),
+  failed: new Set(['scheduled', 'draft', 'pending_review']),
 });
 
 export function emptyState() {

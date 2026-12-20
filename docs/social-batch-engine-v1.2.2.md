@@ -44,7 +44,7 @@ Inhoudelijk:
 ## Afwijkingen
 
 - De acceptatiefoto’s zijn gegenereerde kleurverlopen, geen echte eigenaarsfoto’s.
-- Het bitmaplettertype is eenvoudiger dan een volledig huisstijllettertype.
+- De visuele rendering is daarna vervangen door Social Visual Engine V2. Zie `docs/social-visual-engine-v2.md`.
 - JPEG- en WebP-decodering gebruikt de Node-decoders `jpeg-js` en `sharp`. ffmpeg of Pillow zijn alleen een reserve.
 - Als een websitezin plus eigen notitie niet in de Instagram-lengte past, valt de websitezin weg en blijft de eigen notitie staan.
 - Er is nog geen echte eigenaarsbatch handmatig goedgekeurd.

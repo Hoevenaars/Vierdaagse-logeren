@@ -165,6 +165,8 @@ function renderBatches(state) {
         }
       }
       if (post.warnings?.length) item.append(el('p', post.warnings.join(' '), 'warn'));
+      if (post.visualGate && post.visualGate.ok !== true) item.append(el('p', (post.visualGate.errors || ['Visuele controle mislukt.']).join(' '), 'warn'));
+      if (post.visualGate?.ok) item.append(el('p', `Visuele controle geslaagd · contrast ${post.visualGate.headlineContrast}`, 'muted'));
       if (post.staleSource) item.append(el('p', 'Bron gewijzigd: opnieuw controleren.', 'warn'));
       const actions = el('div', undefined, 'actions');
       const save = el('button', 'Aanpassen', 'primary');
@@ -175,6 +177,7 @@ function renderBatches(state) {
       regen.addEventListener('click', () => act({ action: 'regenerate_batch_post', id: post.id }));
       const approve = el('button', 'Goedkeuren', 'primary');
       approve.type = 'button';
+      approve.disabled = post.visualGate?.ok !== true;
       approve.addEventListener('click', () => act({ action: 'approve_batch_post', id: post.id, acknowledgeWarnings: Boolean(post.warnings?.length) }));
       const refresh = el('button', 'Bron vernieuwen', 'primary');
       refresh.type = 'button';

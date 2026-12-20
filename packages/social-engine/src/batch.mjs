@@ -8,7 +8,19 @@ import { matchPhoto } from './match.mjs';
 import { audiencePlan, planSlots } from './planner.mjs';
 import { getStorage, sha256 } from './storage.mjs';
 import { templateFor } from './templates.mjs';
+import { compactHeadline, shortCta } from './visual-engine.mjs';
 import { inventoryWebsiteContent, pickWebsiteBriefs, syncContentLibrary } from './content-library.mjs';
+
+function visualSupport(body) {
+  const sentences = String(body || '')
+    .replace(/<[^>]+>/g, ' ')
+    .split(/(?<=[.!?])\s+/)
+    .map((sentence) => sentence.replace(/\s+/g, ' ').trim())
+    .filter(Boolean);
+  const candidate = (sentences[1] || '').replace(/[.!?]+$/, '');
+  if (candidate.length < 18 || candidate.length > 70) return '';
+  return candidate;
+}
 
 const IMAGE_TYPES = Object.freeze({
   'image/jpeg': 'jpg',
@@ -253,22 +265,37 @@ export function processBatch(state, batchId, actor = 'owner') {
     const template = templateFor(audience, platform);
     const renderName = `${batch.id}-${index + 1}.png`;
     const renderPath = getStorage().writeRender(renderName, Buffer.from(''));
-    renderImage({
-      photo: photo.originalPath,
-      logo,
-      out: renderPath,
-      width: template.width,
-      height: template.height,
-      headline: copy.headline,
-      cta: copy.cta,
-    });
+    const support = visualSupport(body);
+    let visualGate;
+    try {
+      visualGate = renderImage({
+        photo: photo.originalPath,
+        logo,
+        out: renderPath,
+        width: template.width,
+        height: template.height,
+        headline: compactHeadline(copy.headline),
+        support,
+        cta: shortCta(audience),
+        audience,
+        template: template.kind || audience,
+        rightsConfirmed: photo.rightsConfirmed === true,
+        focusX: photo.focusX ?? 0.5,
+        focusY: photo.focusY ?? 0.5,
+      });
+    } catch (error) {
+      visualGate = error.gate || { ok: false, errors: [error instanceof Error ? error.message : 'Rendering mislukt.'] };
+    }
     const post = {
       id: randomUUID(),
       brandId: BRAND_ID,
       batchId: batch.id,
       caption: copy.caption,
-      headline: copy.headline,
+      headline: compactHeadline(copy.headline),
+      support,
       cta: copy.cta,
+      visualCta: shortCta(audience),
+      visualGate,
       audience,
       platforms: [platform],
       media: [photo.id],
@@ -300,7 +327,12 @@ export function processBatch(state, batchId, actor = 'owner') {
       createdAt: nowIso(),
       updatedAt: nowIso(),
     };
-    submitForReview(state, (state.posts.unshift(post), post.id), actor);
+    state.posts.unshift(post);
+    if (visualGate.ok) submitForReview(state, post.id, actor);
+    else {
+      post.status = 'failed';
+      post.history.push({ at: nowIso(), actor, action: 'visual_gate_failed', errors: visualGate.errors || [] });
+    }
     batch.postIds.push(post.id);
     created.push(post);
     if (websiteBrief) {
@@ -358,7 +390,7 @@ function photoRightsOk(state, post) {
 }
 
 function postBlocked(state, post) {
-  return (post.warnings && post.warnings.length) || post.staleSource || !photoRightsOk(state, post);
+  return (post.warnings && post.warnings.length) || post.staleSource || !photoRightsOk(state, post) || post.visualGate?.ok !== true;
 }
 
 function recordApproval(state, post, actor, batchId) {
@@ -381,6 +413,7 @@ export function approveBatchPost(state, postId, actor = 'owner', acknowledgeWarn
   if (post.status !== 'pending_review') throw new Error('Alleen een post in review kan worden goedgekeurd.');
   if (post.staleSource) throw new Error('Bron is gewijzigd. Controleer de post opnieuw.');
   if (!photoRightsOk(state, post)) throw new Error('Fotorechten zijn niet bevestigd.');
+  if (post.visualGate?.ok !== true) throw new Error(post.visualGate?.errors?.join(' ') || 'Visuele kwaliteitscontrole is niet geslaagd.');
   if (post.warnings?.length && !acknowledgeWarnings) {
     throw new Error('Deze post heeft waarschuwingen. Bevestig die eerst.');
   }
@@ -413,7 +446,7 @@ export function scheduleBatch(state, batchId, actor = 'owner') {
   const batch = findBatch(state, batchId);
   const approved = batch.postIds
     .map((id) => state.posts.find((post) => post.id === id))
-    .filter((post) => post && post.status === 'approved');
+    .filter((post) => post && post.status === 'approved' && post.visualGate?.ok === true);
   const existing = state.posts.map((post) => post.scheduledAt).filter(Boolean);
   const slots = planSlots(batch.periodStart, batch.periodEnd, approved.length, existing);
   approved.forEach((post, index) => {
@@ -436,7 +469,9 @@ function invalidateApproval(post, actor, action) {
   post.approvedContentVersion = null;
   post.approvedRenderHash = null;
   post.scheduledAt = null;
-  if (post.status !== 'rejected') post.status = 'pending_review';
+  if (post.visualGate && post.visualGate.ok !== true) post.status = 'failed';
+  else if (post.status === 'failed' && post.visualGate?.ok) post.status = 'pending_review';
+  else if (post.status !== 'rejected') post.status = 'pending_review';
   post.history.push({ at: nowIso(), actor, action, contentVersion: post.contentVersion });
   post.updatedAt = nowIso();
 }
@@ -446,15 +481,26 @@ function rerenderPost(state, post) {
   if (!photo) throw new Error('Foto ontbreekt.');
   const logo = fileURLToPath(new URL('../../../public/brand/logo-horizontal.png', import.meta.url));
   loadContentMachineLogo('horizontalPng');
-  renderImage({
-    photo: photo.originalPath,
-    logo,
-    out: post.renderPath,
-    width: post.template.width,
-    height: post.template.height,
-    headline: post.headline,
-    cta: post.cta,
-  });
+  try {
+    post.visualGate = renderImage({
+      photo: photo.originalPath,
+      logo,
+      out: post.renderPath,
+      width: post.template.width,
+      height: post.template.height,
+      headline: post.headline,
+      support: post.support || '',
+      cta: post.visualCta || shortCta(post.audience),
+      audience: post.audience,
+      template: post.template.kind || post.audience,
+      rightsConfirmed: photo.rightsConfirmed === true,
+      focusX: post.focusX ?? photo.focusX ?? 0.5,
+      focusY: post.focusY ?? photo.focusY ?? 0.5,
+    });
+  } catch (error) {
+    post.visualGate = error.gate || { ok: false, errors: [error instanceof Error ? error.message : 'Rendering mislukt.'] };
+    post.status = 'failed';
+  }
   post.renderHash = sha256(getStorage().read(post.renderPath));
   post.photoFilename = photo.filename;
   post.rightsConfirmed = photo.rightsConfirmed === true;
@@ -465,11 +511,15 @@ export function updateBatchPost(state, postId, patch, actor = 'owner') {
   const post = state.posts.find((row) => row.id === postId);
   if (!post) throw new Error('Post niet gevonden.');
   if (patch.caption) post.caption = String(patch.caption).slice(0, 2200);
-  if (patch.headline) post.headline = String(patch.headline).slice(0, 160);
+  if (patch.headline) post.headline = compactHeadline(String(patch.headline).slice(0, 160));
   if (patch.cta) post.cta = String(patch.cta).slice(0, 160);
+  if (patch.visualCta) post.visualCta = String(patch.visualCta).slice(0, 80);
+  if (patch.support !== undefined) post.support = String(patch.support).slice(0, 120);
+  if (patch.focusX !== undefined) post.focusX = Number(patch.focusX);
+  if (patch.focusY !== undefined) post.focusY = Number(patch.focusY);
   if (patch.sourcePhotoId) post.sourcePhotoId = patch.sourcePhotoId;
   if (patch.template) post.template = patch.template;
-  if (patch.headline || patch.cta || patch.sourcePhotoId || patch.template) rerenderPost(state, post);
+  if (patch.headline || patch.cta || patch.visualCta || patch.support !== undefined || patch.focusX !== undefined || patch.focusY !== undefined || patch.sourcePhotoId || patch.template) rerenderPost(state, post);
   invalidateApproval(post, actor, 'edited');
   return post;
 }
@@ -484,22 +534,13 @@ export function regenerateBatchPost(state, postId, actor = 'owner') {
   if (!body) throw new Error('Bronmateriaal ontbreekt.');
   const copy = optimizeCopy(body, post.audience, post.platforms[0]);
   if (copy.needsInput) throw new Error(copy.warnings.join(' ') || 'Onvoldoende brontekst.');
-  const logo = fileURLToPath(new URL('../../../public/brand/logo-horizontal.png', import.meta.url));
-  loadContentMachineLogo('horizontalPng');
-  renderImage({
-    photo: photo.originalPath,
-    logo,
-    out: post.renderPath,
-    width: post.template.width,
-    height: post.template.height,
-    headline: copy.headline,
-    cta: copy.cta,
-  });
   post.caption = copy.caption;
-  post.headline = copy.headline;
+  post.headline = compactHeadline(copy.headline);
+  post.support = visualSupport(body);
   post.cta = copy.cta;
+  post.visualCta = shortCta(post.audience);
   post.warnings = copy.warnings;
-  post.renderHash = sha256(getStorage().read(post.renderPath));
+  rerenderPost(state, post);
   invalidateApproval(post, actor, 'regenerated');
   return post;
 }

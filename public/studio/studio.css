@@ -15,7 +15,7 @@ main,.panel,form,label,fieldset{max-width:100%}
 .primary{display:inline-block;padding:10px 16px;border:0;border-radius:8px;color:#fff;background:var(--green);font-weight:600;cursor:pointer}
 .rows{display:grid;gap:10px;margin-top:14px}
 .card{border:1px solid var(--line);border-radius:10px;padding:12px}
-.card img,.review img{max-width:180px;height:auto;display:block;margin:8px 0;background:#fff}
+.card img,.review img{max-width:280px;height:auto;display:block;margin:8px 0;background:#fff}
 .review{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(240px,100%),1fr));gap:12px;margin-top:14px}
 .review .card,.card textarea,.card img,.review img{max-width:100%}
 .card textarea{width:100%}

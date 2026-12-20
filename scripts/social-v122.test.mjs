@@ -30,10 +30,12 @@ function setup() {
 }
 
 function png(dir, name, tone) {
-  const rgba = Buffer.alloc(320 * 240 * 4, tone);
+  const width = 1400;
+  const height = 1100;
+  const rgba = Buffer.alloc(width * height * 4, tone);
   for (let i = 3; i < rgba.length; i += 4) rgba[i] = 255;
   const path = join(dir, name);
-  writePng(path, 320, 240, rgba);
+  writePng(path, width, height, rgba);
   return path;
 }
 
@@ -129,26 +131,30 @@ test('fact checks cover English and German commercial claims', () => {
   assert.ok(findUnconfirmedClaims('Das ist der günstigste Preis und ausgebucht.', 'Ein ruhiges Zimmer.').length);
 });
 
-test('JPEG and WebP photos render through the single pipeline', () => {
+test('JPEG and WebP photos render through the single pipeline', async () => {
   const dir = setup();
   const jpg = join(dir, 'bron.jpg');
   const webp = join(dir, 'bron.webp');
-  writeFileSync(jpg, Buffer.from('/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAgGBgcGBQgHBwcJCQgKDBQNDAsLDBkSEw8UHRofHh0aHBwgJC4nICIsIxwcKDcpLDAxNDQ0Hyc5PTgyPC4zNDL/2wBDAQkJCQwLDBgNDRgyIRwhMjIyMjIyMjIyMjIyMjIyMjIyMjIyMjIyMjIyMjIyMjIyMjIyMjIyMjIyMjIyMjIyMjL/wAARCAA8AFADASIAAhEBAxEB/8QAHwAAAQUBAQEBAQEAAAAAAAAAAAECAwQFBgcICQoL/8QAtRAAAgEDAwIEAwUFBAQAAAF9AQIDAAQRBRIhMUEGE1FhByJxFDKBkaEII0KxwRVS0fAkM2JyggkKFhcYGRolJicoKSo0NTY3ODk6Q0RFRkdISUpTVFVWV1hZWmNkZWZnaGlqc3R1dnd4eXqDhIWGh4iJipKTlJWWl5iZmqKjpKWmp6ipqrKztLW2t7i5usLDxMXGx8jJytLT1NXW19jZ2uHi4+Tl5ufo6erx8vP09fb3+Pn6/8QAHwEAAwEBAQEBAQEBAQAAAAAAAAECAwQFBgcICQoL/8QAtREAAgECBAQDBAcFBAQAAQJ3AAECAxEEBSExBhJBUQdhcRMiMoEIFEKRobHBCSMzUvAVYnLRChYkNOEl8RcYGRomJygpKjU2Nzg5OkNERUZHSElKU1RVVldYWVpjZGVmZ2hpanN0dXZ3eHl6goOEhYaHiImKkpOUlZaXmJmaoqOkpaanqKmqsrO0tba3uLm6wsPExcbHyMnK0tPU1dbX2Nna4uPk5ebn6Onq8vP09fb3+Pn6/9oADAMBAAIRAxEAPwDiKKKKk8sKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKAP//Z', 'base64'));
-  writeFileSync(webp, Buffer.from('UklGRkQAAABXRUJQVlA4IDgAAADQAwCdASpQADwAPm02mEkkIqKhIagAgA2JaQAADYqnDhw4cOHDdAAA/vDo1/+6Hvq8qcyAAAAAAA==', 'base64'));
+  const sharp = (await import('sharp')).default;
+  await sharp({ create: { width: 1400, height: 1100, channels: 3, background: '#1d5a46' } }).jpeg().toFile(jpg);
+  await sharp({ create: { width: 1400, height: 1100, channels: 3, background: '#245c48' } }).webp().toFile(webp);
   assert.equal(probeImage(jpg).width > 0, true);
   assert.equal(probeImage(webp).width > 0, true);
   const logo = new URL('../public/brand/logo-horizontal.png', import.meta.url).pathname;
   for (const photo of [jpg, webp]) {
     const out = join(dir, `${photo.endsWith('jpg') ? 'jpg' : 'webp'}-out.png`);
-    renderImage({
+    const gate = renderImage({
       photo,
       logo,
       out,
       width: 1080,
       height: 1350,
-      headline: 'Overnachten bij Nijmegen voor wandelaars',
-      cta: 'Vergelijk campings op VierdaagseLogeren.nl.',
+      headline: 'Overnachten bij Nijmegen',
+      cta: 'Vergelijk campings',
+      audience: 'walker',
+      rightsConfirmed: true,
     });
+    assert.equal(gate.ok, true);
     assert.ok(readFileSync(out).length > 1000);
   }
 });

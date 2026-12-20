@@ -26,7 +26,7 @@ function fixtureDir() {
   writeState(emptyState());
   for (let i = 1; i <= 25; i += 1) {
     const width = 1400;
-    const height = 1000;
+    const height = 1100;
     const rgba = Buffer.alloc(width * height * 4);
     for (let p = 0; p < width * height; p += 1) {
       rgba[p * 4] = 20 + i * 7;
@@ -91,7 +91,8 @@ test('batch import, matching, review, approval and simulated publish', () => {
     assert.equal(post.status, 'pending_review');
     assert.ok(post.renderPath);
     assert.doesNotMatch(post.caption, /€\s?\d+/);
-    assert.equal(post.template.version, 'v1.2.0');
+    assert.equal(post.template.version, 'v2.0.0');
+    assert.equal(post.visualGate.ok, true);
     const rendered = readFileSync(post.renderPath);
     assert.ok(rendered.length > 1000);
   }
@@ -112,6 +113,7 @@ test('batch import, matching, review, approval and simulated publish', () => {
     id: 'extra-approved',
     batchId: second.id,
     status: 'approved',
+    visualGate: { ok: true },
     history: [],
     scheduledAt: null,
   });

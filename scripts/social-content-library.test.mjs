@@ -24,9 +24,9 @@ import { writePng } from '../packages/social-engine/src/image.mjs';
 
 function photos(dir, count) {
   for (let i = 1; i <= count; i += 1) {
-    const rgba = Buffer.alloc(640 * 480 * 4, 40 + i * 9);
+    const rgba = Buffer.alloc(1400 * 1100 * 4, 40 + i * 9);
     for (let p = 3; p < rgba.length; p += 4) rgba[p] = 255;
-    writePng(join(dir, `foto-${i}.png`), 640, 480, rgba);
+    writePng(join(dir, `foto-${i}.png`), 1400, 1100, rgba);
   }
 }
 
