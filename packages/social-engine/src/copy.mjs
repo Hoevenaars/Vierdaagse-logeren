@@ -1,9 +1,11 @@
 /** Fact-safe copy. Rewrites wording. Does not invent prices, availability or places. */
 
-const PRICE = /€\s?\d+|\b\d+\s?(euro|eur)\b/i;
-const AVAILABILITY = /\b(beschikbaar|beschikbaarheid|volgeboekt|uitverkocht|nog plek|vrij)\b/i;
-const REVIEW = /\b(review|★★★★|sterren|gasten zeggen|wij vonden)\b/i;
+const PRICE = /€\s?\d+|\b\d+\s?(euro|eur)\b|\b(prijs|prijzen|tarief|korting|goedkoop|price|prices|cheap|discount|preis|preise|günstig|rabatt)\b/i;
+const AVAILABILITY = /\b(beschikbaar\w*|volgeboekt\w*|uitverkocht|nog plek|available|availability|sold out|fully booked|verfügbar|ausgebucht)\b/i;
+const REVIEW = /\b(review|★★★★|sterren|gasten zeggen|wij vonden|guests say|bewertung|gäste sagen)\b/i;
 const CONTACT = /\b(\+31|0\d{1,3}[- ]?\d{6,8}|[A-Z0-9._%+-]+@[A-Z0-9.-]+\.[A-Z]{2,})\b/i;
+const COMMERCIAL = /\b(beste|goedkoop|goedkoper|goedkoopste|nummer 1|garantie|altijd plek|best price|cheap|cheaper|cheapest|guaranteed|beste preis|günstig|günstiger|immer frei)\b/i;
+const TIME = /\b(20\d{2}|januari|februari|maart|april|mei|juni|juli|augustus|january|february|march|april|may|june|july|august|januar|februar|märz|mai|juni|juli)\b/i;
 
 export function extractFacts(source) {
   const text = String(source || '');
@@ -35,6 +37,8 @@ export function findUnconfirmedClaims(text, source) {
   if (CONTACT.test(text) && extractFacts(text).contacts.some((item) => !sourceFacts.contacts.includes(item))) {
     warnings.push('Contactgegeven zonder bron.');
   }
+  if (COMMERCIAL.test(text)) warnings.push('Commerciële claim is niet verifieerbaar.');
+  if (TIME.test(text)) warnings.push('Tijdsgevoelige claim; controleer actualiteit.');
   return warnings;
 }
 
@@ -45,7 +49,7 @@ function tidy(text) {
   return value.charAt(0).toUpperCase() + value.slice(1);
 }
 
-export function optimizeCopy(source, audience = 'walker', platform = 'instagram') {
+export function optimizeCopy(source, audience = 'walker', platform = 'instagram', requiredTail = '') {
   if (process.env.SOCIAL_AI_PROVIDER) {
     throw new Error('Een betaalde AI-provider mag niet stilzwijgend worden ingeschakeld.');
   }
@@ -90,8 +94,29 @@ export function optimizeCopy(source, audience = 'walker', platform = 'instagram'
     ? ['#VierdaagseLogeren', '#slaapplekaanbieden']
     : ['#VierdaagseLogeren', '#Vierdaagse'];
   let body = kept.join(' ');
-  if (platform === 'instagram' && body.length > 180) body = `${body.slice(0, 177).trim()}…`;
-  if (platform === 'facebook' && body.length > 400) body = `${body.slice(0, 397).trim()}…`;
+  const limit = platform === 'instagram' ? 180 : 400;
+  if (requiredTail && !body.includes(requiredTail)) body = `${body} ${requiredTail}`.trim();
+  if (requiredTail && body.length > limit) {
+    const withoutTail = body.replace(requiredTail, '').trim();
+    const sentences = withoutTail.split(/(?<=[.!?])\s+/).filter(Boolean);
+    let head = '';
+    for (const sentence of sentences) {
+      const next = `${head ? `${head} ` : ''}${sentence} ${requiredTail}`.trim();
+      if (next.length > limit) break;
+      head = head ? `${head} ${sentence}` : sentence;
+    }
+    body = `${head} ${requiredTail}`.trim();
+  }
+  if (body.length > limit) {
+    const sentences = body.split(/(?<=[.!?])\s+/);
+    let keptBody = '';
+    for (const sentence of sentences) {
+      const next = keptBody ? `${keptBody} ${sentence}` : sentence;
+      if (next.length > limit) break;
+      keptBody = next;
+    }
+    body = keptBody || body.slice(0, limit);
+  }
   const caption = `${body} ${cta} ${hashtags.join(' ')}`.trim();
   const headline = kept[0].replace(/[.!?]$/, '');
   return {

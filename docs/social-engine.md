@@ -39,6 +39,10 @@ Standaardplanning: 5 berichten per week, 3 voor wandelaars en 2 voor aanbieders,
 
 De batchmachine kan websitecontent uit de repository lezen, combineren met eigen foto’s en teksten, en bronwijzigingen herkennen. Zie `docs/social-batch-engine-v1.2.1.md`.
 
+## Correctieronde V1.2.2
+
+Goedkeuring, fotorechten, bronvernieuwing en de renderpipeline zijn aangescherpt. Zie `docs/social-batch-engine-v1.2.2.md`.
+
 ## Productie
 
 Deze code wijzigt de live site niet vanzelf. De studio-API blijft dicht zonder lokale vlag of bestaande owner-sessie. Geen cron in `vercel.json`.

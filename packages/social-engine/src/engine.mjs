@@ -229,6 +229,11 @@ export function publishDue(state, now = new Date(), actor = 'system') {
       post.history.push({ at: nowIso(now), actor, action: 'missing_render' });
       continue;
     }
+    if (post.batchId && (post.approvedContentVersion !== post.contentVersion || post.staleSource || !post.rightsConfirmed)) {
+      post.status = 'failed';
+      post.history.push({ at: nowIso(now), actor, action: 'invalid_approved_version' });
+      continue;
+    }
     const calls = buildSimulatedGraphCalls(post);
     transition(post, 'published_simulated');
     const entry = {

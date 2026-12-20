@@ -225,8 +225,9 @@ const GLYPHS = {
 
 function drawText(rgba, width, height, text, x, y, scale, color) {
   let cursor = x;
-  for (const char of text) {
-    const glyph = GLYPHS[char] || GLYPHS[' '];
+  for (const raw of text) {
+    const char = GLYPHS[raw] ? raw : foldChar(raw);
+    const glyph = GLYPHS[char] || GLYPHS[char.toUpperCase()] || GLYPHS[' '];
     for (let gy = 0; gy < 7; gy += 1) {
       for (let gx = 0; gx < 5; gx += 1) {
         if (glyph[gy][gx] !== '1') continue;
@@ -329,28 +330,28 @@ export function renderImageNode(payload) {
   writePng(payload.out, canvas.width, canvas.height, canvas.rgba);
 }
 
-function pythonAvailable() {
-  const result = spawnSync('python3', ['-c', 'import PIL'], { encoding: 'utf8' });
-  return result.status === 0;
+function foldChar(char) {
+  if (char === 'ß') return 'ss';
+  const folded = char.normalize('NFD').replace(/\p{M}/gu, '');
+  return folded || ' ';
+}
+
+export function decodePhotoToPng(path) {
+  const buffer = readFileSync(path);
+  if (buffer.subarray(0, 8).equals(PNG_SIG)) return path;
+  const out = `${path}.decoded.png`;
+  const converted = spawnSync('ffmpeg', ['-y', '-i', path, out], { encoding: 'utf8' });
+  if (converted.status === 0) return out;
+  const pillow = spawnSync('python3', ['-c', 'import sys; from PIL import Image; Image.open(sys.argv[1]).convert("RGBA").save(sys.argv[2])', path, out], { encoding: 'utf8' });
+  if (pillow.status === 0) return out;
+  throw new Error('Foto kon niet worden gelezen. JPEG, PNG en WebP moeten decodeerbaar zijn.');
 }
 
 export function probeImage(path) {
-  if (pythonAvailable()) {
-    const result = spawnSync('python3', [fileURLToPath(new URL('../../../scripts/social_image.py', import.meta.url)), 'probe', path], {
-      encoding: 'utf8',
-    });
-    if (result.status === 0) return JSON.parse(result.stdout);
-  }
   return probeImageNode(path);
 }
 
 export function renderImage(payload) {
-  if (pythonAvailable()) {
-    const result = spawnSync('python3', [fileURLToPath(new URL('../../../scripts/social_image.py', import.meta.url)), 'render'], {
-      encoding: 'utf8',
-      input: JSON.stringify(payload),
-    });
-    if (result.status === 0) return;
-  }
-  renderImageNode(payload);
+  const photo = decodePhotoToPng(payload.photo);
+  renderImageNode({ ...payload, photo });
 }

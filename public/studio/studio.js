@@ -176,10 +176,13 @@ function renderBatches(state) {
       const approve = el('button', 'Goedkeuren', 'primary');
       approve.type = 'button';
       approve.addEventListener('click', () => act({ action: 'approve_batch_post', id: post.id, acknowledgeWarnings: Boolean(post.warnings?.length) }));
+      const refresh = el('button', 'Bron vernieuwen', 'primary');
+      refresh.type = 'button';
+      refresh.addEventListener('click', () => act({ action: 'refresh_from_source', id: post.id }));
       const reject = el('button', 'Afwijzen', 'primary');
       reject.type = 'button';
       reject.addEventListener('click', () => act({ action: 'reject_batch_post', id: post.id }));
-      actions.append(save, regen, approve, reject);
+      actions.append(save, regen, refresh, approve, reject);
       item.append(actions);
       reviewEl.append(item);
     }
@@ -253,7 +256,10 @@ document.getElementById('batch-form').addEventListener('submit', async (event) =
 document.getElementById('upload-form').addEventListener('submit', async (event) => {
   event.preventDefault();
   const form = new FormData(event.target);
-  form.set('rightsStatus', 'owner_supplied');
+  if (!form.get('rightsConfirmed')) {
+    showError('Bevestig eerst de fotorechten.');
+    return;
+  }
   try {
     const response = await fetch('/api/social-studio', { method: 'POST', body: form });
     const data = await response.json();

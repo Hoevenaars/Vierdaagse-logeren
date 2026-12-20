@@ -10,6 +10,10 @@ export function studioAuthorized(req) {
   return host === new URL(ORIGIN).host && ready() && validSession(req);
 }
 
+export function studioActor(req) {
+  return studioAuthorized(req) ? 'owner' : null;
+}
+
 export function mcpAuthorized(req) {
   const header = String(req.headers.authorization || '');
   const token = process.env.SOCIAL_MCP_TOKEN || '';

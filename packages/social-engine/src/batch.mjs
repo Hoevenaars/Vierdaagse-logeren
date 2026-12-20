@@ -49,7 +49,7 @@ export function createBatch(state, input, actor = 'owner') {
     requestedCount: Math.min(20, Math.max(1, Number(input.requestedCount) || 20)),
     walkerShare: Number(input.walkerShare) || 3,
     providerShare: Number(input.providerShare) || 2,
-    sourceMode: ['owner', 'website', 'combined'].includes(input.sourceMode) ? input.sourceMode : 'owner',
+    sourceMode: ['owner', 'website', 'combined'].includes(input.sourceMode) ? input.sourceMode : 'combined',
     language: ['nl', 'en', 'de'].includes(input.language) ? input.language : 'nl',
     status: 'imported',
     mediaIds: [],
@@ -70,6 +70,11 @@ export function importImage(state, batchId, file, actor = 'owner') {
   const mime = file.mime;
   const ext = IMAGE_TYPES[mime];
   if (!ext) throw new Error('Alleen JPEG, PNG en WebP zijn toegestaan.');
+  if (!file.buffer?.length) throw new Error('Leeg bestand.');
+  if (file.buffer.length > 8 * 1024 * 1024) throw new Error('Bestand is groter dan 8 MB.');
+  if (batch.mediaIds.length >= 25 && !state.media.some((row) => row.hash === sha256(file.buffer))) {
+    throw new Error('Een batch mag maximaal 25 foto’s bevatten.');
+  }
   const hash = sha256(file.buffer);
   const existing = state.media.find((row) => row.hash === hash);
   if (existing) {
@@ -90,7 +95,8 @@ export function importImage(state, batchId, file, actor = 'owner') {
     orientation: info.orientation,
     uploadedAt: nowIso(),
     owner: actor,
-    rightsStatus: file.rightsStatus || 'owner_supplied',
+    rightsConfirmed: file.rightsConfirmed === true,
+    rightsStatus: file.rightsConfirmed === true ? 'cleared' : 'unconfirmed',
     categories: file.categories || [],
     tags: file.tags || [],
     audience: file.audience || 'general',
@@ -149,7 +155,7 @@ export function processBatch(state, batchId, actor = 'owner') {
   batch.missing = [];
   const photos = batch.mediaIds.map((id) => state.media.find((row) => row.id === id)).filter(Boolean);
   const texts = batch.textIds.map((id) => state.texts.find((row) => row.id === id)).filter(Boolean);
-  const mode = batch.sourceMode || 'owner';
+  const mode = batch.sourceMode || 'combined';
   if (!photos.length) batch.missing.push('Geen foto’s aangeleverd.');
   if (mode !== 'website' && !texts.length) batch.missing.push('Geen teksten aangeleverd.');
   if (mode !== 'owner') {
@@ -173,14 +179,14 @@ export function processBatch(state, batchId, actor = 'owner') {
   const websiteBriefs = mode === 'owner' ? [] : pickWebsiteBriefs(state.contentLibrary, {
     language: batch.language || 'nl',
     used: state.sourceUsage || [],
-    count: target,
+    count: Math.min(40, target * 2),
     audiencePlan: audiences,
   });
   const logo = fileURLToPath(new URL('../../../public/brand/logo-horizontal.png', import.meta.url));
   loadContentMachineLogo('horizontalPng');
   const created = [];
 
-  for (let index = 0; index < target; index += 1) {
+  for (let index = 0; created.length < target && index < Math.max(target, websiteBriefs.length || target); index += 1) {
     const websiteBrief = mode === 'owner' ? null : websiteBriefs[index];
     const audience = mode === 'website' && websiteBrief
       ? websiteBrief.audience
@@ -209,7 +215,10 @@ export function processBatch(state, batchId, actor = 'owner') {
         batch.missing.push('Geen website- of eigenaarstekst beschikbaar.');
         break;
       }
-      body = [clipAtWord(websiteBrief?.body, ownerText ? 90 : 220), ownerText?.body].filter(Boolean).join(' ');
+      const websiteLine = websiteBrief
+        ? `${websiteBrief.angle.lead} ${firstSentence(String(websiteBrief.body).replace(websiteBrief.angle.lead, '').trim())}`
+        : '';
+      body = [websiteLine, ownerText?.body].filter(Boolean).join(' ');
       sources = [
         ...(websiteBrief ? [sourceRef(websiteBrief)] : []),
         ...(ownerText ? [{ type: 'owner_text', sourceId: ownerText.id, text: ownerText.body }] : []),
@@ -228,7 +237,7 @@ export function processBatch(state, batchId, actor = 'owner') {
     used.add(photo.id);
     photo.useCount += 1;
     const platform = index % 2 === 0 ? 'instagram' : 'facebook';
-    const copy = optimizeCopy(body, audience, platform);
+    const copy = optimizeCopy(body, audience, platform, mode === 'combined' ? ownerText?.body || '' : '');
     copy.warnings = [...new Set([...(copy.warnings || []), ...extraWarnings])];
     copy.sources = sources;
     if (copy.needsInput) {
@@ -277,10 +286,13 @@ export function processBatch(state, batchId, actor = 'owner') {
       warnings: copy.warnings,
       staleSource: false,
       rightsStatus: photo.rightsStatus,
+      rightsConfirmed: photo.rightsConfirmed === true,
       template,
       renderPath,
+      renderHash: sha256(getStorage().read(renderPath)),
       renderUrl: `/api/social-media?kind=render&id=${encodeURIComponent(renderName)}`,
       contentVersion: 1,
+      approvedContentVersion: null,
       status: 'draft',
       scheduledAt: null,
       actor,
@@ -310,6 +322,12 @@ export function processBatch(state, batchId, actor = 'owner') {
   return { batch, posts: created };
 }
 
+function firstSentence(text) {
+  const value = String(text || '').trim();
+  const match = value.match(/^.*?[.!?](?:\s|$)/);
+  return (match ? match[0] : value).trim();
+}
+
 function clipAtWord(text, max) {
   const value = String(text || '').trim();
   if (value.length <= max) return value;
@@ -334,27 +352,40 @@ function sourceRef(brief) {
   };
 }
 
-function postBlocked(post) {
-  return (post.warnings && post.warnings.length) || post.staleSource || !['owner_supplied', 'cleared'].includes(post.rightsStatus);
+function photoRightsOk(state, post) {
+  const photo = state.media.find((row) => row.id === post.sourcePhotoId);
+  return Boolean(photo?.rightsConfirmed && post.rightsConfirmed);
+}
+
+function postBlocked(state, post) {
+  return (post.warnings && post.warnings.length) || post.staleSource || !photoRightsOk(state, post);
+}
+
+function recordApproval(state, post, actor, batchId) {
+  post.approvedContentVersion = post.contentVersion;
+  post.approvedRenderHash = post.renderHash;
+  state.approvalLog.unshift({
+    user: actor,
+    at: nowIso(),
+    contentVersion: post.contentVersion,
+    batchId,
+    action: 'approved',
+    postId: post.id,
+  });
 }
 
 export function approveBatchPost(state, postId, actor = 'owner', acknowledgeWarnings = false) {
   if (actor !== 'owner') throw new Error('Alleen de eigenaar mag goedkeuren.');
   const post = state.posts.find((row) => row.id === postId);
   if (!post) throw new Error('Post niet gevonden.');
+  if (post.status !== 'pending_review') throw new Error('Alleen een post in review kan worden goedgekeurd.');
   if (post.staleSource) throw new Error('Bron is gewijzigd. Controleer de post opnieuw.');
+  if (!photoRightsOk(state, post)) throw new Error('Fotorechten zijn niet bevestigd.');
   if (post.warnings?.length && !acknowledgeWarnings) {
     throw new Error('Deze post heeft waarschuwingen. Bevestig die eerst.');
   }
-  if (post.status === 'pending_review') approvePost(state, post.id, actor, 'Individuele goedkeuring');
-  state.approvalLog.unshift({
-    user: actor,
-    at: nowIso(),
-    contentVersion: post.contentVersion,
-    batchId: post.batchId,
-    action: 'approved',
-    postId: post.id,
-  });
+  approvePost(state, post.id, actor, 'Individuele goedkeuring');
+  recordApproval(state, post, actor, post.batchId);
   return post;
 }
 
@@ -366,16 +397,9 @@ export function approveBatchPosts(state, batchId, postIds, actor = 'owner') {
   for (const id of ids) {
     const post = state.posts.find((row) => row.id === id);
     if (!post || post.batchId !== batchId) continue;
-    if (postBlocked(post)) continue;
-    if (post.status === 'pending_review') approvePost(state, post.id, actor, 'Batchgoedkeuring');
-    state.approvalLog.unshift({
-      user: actor,
-      at: nowIso(),
-      contentVersion: post.contentVersion,
-      batchId,
-      action: 'approved',
-      postId: post.id,
-    });
+    if (post.status !== 'pending_review' || postBlocked(state, post)) continue;
+    approvePost(state, post.id, actor, 'Batchgoedkeuring');
+    recordApproval(state, post, actor, batchId);
     approved.push(post.id);
   }
   const pending = batch.postIds.filter((id) => state.posts.find((post) => post.id === id)?.status === 'pending_review');
@@ -407,15 +431,46 @@ export function scheduleBatch(state, batchId, actor = 'owner') {
   return batch;
 }
 
+function invalidateApproval(post, actor, action) {
+  post.contentVersion += 1;
+  post.approvedContentVersion = null;
+  post.approvedRenderHash = null;
+  post.scheduledAt = null;
+  if (post.status !== 'rejected') post.status = 'pending_review';
+  post.history.push({ at: nowIso(), actor, action, contentVersion: post.contentVersion });
+  post.updatedAt = nowIso();
+}
+
+function rerenderPost(state, post) {
+  const photo = state.media.find((row) => row.id === post.sourcePhotoId);
+  if (!photo) throw new Error('Foto ontbreekt.');
+  const logo = fileURLToPath(new URL('../../../public/brand/logo-horizontal.png', import.meta.url));
+  loadContentMachineLogo('horizontalPng');
+  renderImage({
+    photo: photo.originalPath,
+    logo,
+    out: post.renderPath,
+    width: post.template.width,
+    height: post.template.height,
+    headline: post.headline,
+    cta: post.cta,
+  });
+  post.renderHash = sha256(getStorage().read(post.renderPath));
+  post.photoFilename = photo.filename;
+  post.rightsConfirmed = photo.rightsConfirmed === true;
+  post.rightsStatus = photo.rightsStatus;
+}
+
 export function updateBatchPost(state, postId, patch, actor = 'owner') {
   const post = state.posts.find((row) => row.id === postId);
   if (!post) throw new Error('Post niet gevonden.');
   if (patch.caption) post.caption = String(patch.caption).slice(0, 2200);
   if (patch.headline) post.headline = String(patch.headline).slice(0, 160);
-  post.contentVersion += 1;
-  if (['approved', 'scheduled'].includes(post.status)) post.status = 'pending_review';
-  post.history.push({ at: nowIso(), actor, action: 'edited', contentVersion: post.contentVersion });
-  post.updatedAt = nowIso();
+  if (patch.cta) post.cta = String(patch.cta).slice(0, 160);
+  if (patch.sourcePhotoId) post.sourcePhotoId = patch.sourcePhotoId;
+  if (patch.template) post.template = patch.template;
+  if (patch.headline || patch.cta || patch.sourcePhotoId || patch.template) rerenderPost(state, post);
+  invalidateApproval(post, actor, 'edited');
   return post;
 }
 
@@ -444,10 +499,32 @@ export function regenerateBatchPost(state, postId, actor = 'owner') {
   post.headline = copy.headline;
   post.cta = copy.cta;
   post.warnings = copy.warnings;
-  post.contentVersion += 1;
-  post.status = 'pending_review';
-  post.history.push({ at: nowIso(), actor, action: 'regenerated', contentVersion: post.contentVersion });
-  post.updatedAt = nowIso();
+  post.renderHash = sha256(getStorage().read(post.renderPath));
+  invalidateApproval(post, actor, 'regenerated');
+  return post;
+}
+
+export function refreshFromSource(state, postId, actor = 'owner') {
+  const post = state.posts.find((row) => row.id === postId);
+  if (!post?.websiteSourceId) throw new Error('Deze post heeft geen websitebron.');
+  syncContentLibrary(state, inventoryWebsiteContent());
+  const source = state.contentLibrary.find((row) => row.sourceId === post.websiteSourceId);
+  if (!source) throw new Error('Websitebron ontbreekt.');
+  const body = post.ownerText ? `${source.text.slice(0, 180)} ${post.ownerText}` : source.text.slice(0, 280);
+  const copy = optimizeCopy(body, post.audience, post.platforms[0]);
+  if (copy.needsInput) throw new Error(copy.warnings.join(' ') || 'Brontekst is onvoldoende.');
+  post.caption = copy.caption;
+  post.headline = copy.headline;
+  post.cta = copy.cta;
+  post.sourceText = copy.sourceText;
+  post.websiteHash = source.contentHash;
+  post.warnings = copy.warnings;
+  post.staleSource = false;
+  post.sources = (post.sources || []).map((item) => (
+    item.sourceId === source.sourceId ? { ...item, contentHash: source.contentHash, url: source.url, title: source.title } : item
+  ));
+  rerenderPost(state, post);
+  invalidateApproval(post, actor, 'refreshed_from_source');
   return post;
 }
 

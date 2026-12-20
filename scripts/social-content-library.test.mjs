@@ -76,6 +76,7 @@ test('website and combined batches keep sources, photos and simulated publish', 
       mime: 'image/png',
       buffer: readFileSync(join(dir, `foto-${i}.png`)),
       tags: ['overnachten'],
+      rightsConfirmed: true,
     });
   }
   const processed = processBatch(state, batch.id);
@@ -107,7 +108,9 @@ test('website and combined batches keep sources, photos and simulated publish', 
   assert.equal(state.posts.find((post) => post.id === first.id).staleSource, true);
 
   const second = processed.posts.find((post) => post.id !== first.id);
-  approveBatchPost(state, second.id, 'owner', true);
+  if (state.posts.find((post) => post.id === second.id).status === 'pending_review') {
+    approveBatchPost(state, second.id, 'owner', true);
+  }
   scheduleBatch(state, batch.id, 'owner');
   const scheduled = state.posts.find((post) => post.id === second.id);
   scheduled.scheduledAt = new Date(Date.now() - 1000).toISOString();
@@ -135,6 +138,7 @@ test('combined mode stores both website and owner text', () => {
       filename: `foto-${i}.png`,
       mime: 'image/png',
       buffer: readFileSync(join(dir, `foto-${i}.png`)),
+      rightsConfirmed: true,
     });
   }
   importTexts(state, batch.id, [{ body: 'Owner note about a quiet night.', audience: 'walker' }]);

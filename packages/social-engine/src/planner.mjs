@@ -1,4 +1,5 @@
-const SLOT_HOURS = [10, 18];
+const SLOT_HOUR = 10;
+const PUBLISH_DAYS = new Set([1, 2, 3, 4, 5]);
 
 function amsterdamParts(date) {
   const parts = new Intl.DateTimeFormat('en-GB', {
@@ -30,13 +31,12 @@ export function planSlots(startDate, endDate, count, existing = []) {
   for (let cursor = new Date(start); cursor <= end && slots.length < count; cursor = new Date(cursor.getTime() + 86400000)) {
     const parts = amsterdamParts(cursor);
     const day = `${parts.year}-${parts.month}-${parts.day}`;
-    for (const hour of SLOT_HOURS) {
-      if (slots.length >= count) break;
-      const iso = amsterdamSlot(day, hour);
-      if (!taken.has(iso)) {
-        taken.add(iso);
-        slots.push(iso);
-      }
+    const weekday = new Date(`${day}T12:00:00+01:00`).getUTCDay();
+    if (!PUBLISH_DAYS.has(weekday)) continue;
+    const iso = amsterdamSlot(day, SLOT_HOUR);
+    if (!taken.has(iso)) {
+      taken.add(iso);
+      slots.push(iso);
     }
   }
   return slots;

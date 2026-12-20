@@ -45,10 +45,11 @@ test('batch import, matching, review, approval and simulated publish', () => {
   const batch = createBatch(state, {
     title: 'Acceptatiebatch',
     periodStart: '2027-07-12',
-    periodEnd: '2027-07-25',
+    periodEnd: '2027-08-13',
     requestedCount: 20,
     walkerShare: 3,
     providerShare: 2,
+    sourceMode: 'owner',
   });
   for (let i = 1; i <= 25; i += 1) {
     const filename = `foto-${String(i).padStart(2, '0')}.png`;
@@ -58,12 +59,14 @@ test('batch import, matching, review, approval and simulated publish', () => {
       buffer: readFileSync(join(dir, filename)),
       tags: [i % 2 ? 'wandelen' : 'camping'],
       audience: i % 2 ? 'walker' : 'provider',
+      rightsConfirmed: true,
     });
   }
   const duplicate = importImage(state, batch.id, {
     filename: 'foto-01-kopie.png',
     mime: 'image/png',
     buffer: readFileSync(join(dir, 'foto-01.png')),
+    rightsConfirmed: true,
   });
   assert.equal(duplicate.duplicate, true);
   assert.equal(state.media.length, 25);

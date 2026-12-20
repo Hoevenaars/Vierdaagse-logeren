@@ -168,17 +168,18 @@ export function inventoryWebsiteContent(root = ROOT) {
   return items;
 }
 
-const PRICE = /€\s?\d+|\b\d+\s?(euro|eur)\b|\bprijs|\bprijzen|\btarief|\bkost/i;
-const AVAILABILITY = /\b(beschikbaar|beschikbaarheid|volgeboekt|uitverkocht|vol zitten|nog plek|sold out|ausgebucht)\b/i;
-const TIME = /\b(20\d{2}|januari|februari|maart|april|mei|juni|juli|augustus|july|juli)\b/i;
+const PRICE = /€\s?\d+|\b\d+\s?(euro|eur)\b|\b(prijs|prijzen|tarief|korting|goedkoop|price|prices|cheap|discount|preis|preise|günstig|rabatt|kost)\b/i;
+const AVAILABILITY = /\b(beschikbaar\w*|volgeboekt\w*|uitverkocht|vol zitten|nog plek|available|availability|sold out|fully booked|verfügbar|ausgebucht)\b/i;
+const TIME = /\b(20\d{2}|januari|februari|maart|april|mei|juni|juli|augustus|january|february|march|may|june|july|august|januar|februar|märz|mai)\b/i;
+const COMMERCIAL = /\b(beste|goedkoop|goedkoper|goedkoopste|nummer 1|garantie|best price|cheap|cheaper|cheapest|guaranteed|beste preis|günstig|günstiger)\b/i;
 
 export function assessWebsiteText(text) {
   const warnings = [];
   const sentences = String(text || '').split(/(?<=[.!?])\s+/).filter(Boolean);
   const kept = [];
   for (const sentence of sentences) {
-    if (PRICE.test(sentence) || AVAILABILITY.test(sentence)) {
-      warnings.push('Tijdsgevoelige prijs- of beschikbaarheidsclaim weggelaten; controleer de bron.');
+    if (PRICE.test(sentence) || AVAILABILITY.test(sentence) || COMMERCIAL.test(sentence)) {
+      warnings.push('Commerciële of tijdsgevoelige claim weggelaten; controleer de bron.');
       continue;
     }
     kept.push(sentence);
@@ -199,6 +200,29 @@ export const ANGLES = Object.freeze([
   { id: 'choosing', audience: 'walker', lead: 'Welke informatie helpt bij het kiezen van een verblijf?' },
 ]);
 
+function providerTopic(topic) {
+  return /private|host|particuliere|aanbieden|verhuur|over-ons/.test(topic);
+}
+
+function angleFor(topic, audience) {
+  if (audience === 'provider' || providerTopic(topic)) return ANGLES.find((item) => item.id === 'providers');
+  if (/faq|wanneer|boeken|last-minute/.test(topic)) return ANGLES.find((item) => item.id === 'start-early');
+  if (/camping|hotel|group|gast|verblijf/.test(topic)) return ANGLES.find((item) => item.id === 'stay-types');
+  if (/gebied/.test(topic)) return ANGLES.find((item) => item.id === 'choosing');
+  return ANGLES.find((item) => item.id === 'checklist');
+}
+
+function completeExcerpt(text, max = 280) {
+  const sentences = String(text || '').split(/(?<=[.!?])\s+/).filter(Boolean);
+  let out = '';
+  for (const sentence of sentences) {
+    const next = out ? `${out} ${sentence}` : sentence;
+    if (next.length > max) break;
+    out = next;
+  }
+  return out;
+}
+
 export function pickWebsiteBriefs(library, { language = 'nl', used = [], count = 10, audiencePlan = [] } = {}) {
   const usedKeys = new Set(used.map((row) => `${row.sourceId}:${row.angle}`));
   const usedTopics = new Map();
@@ -206,25 +230,28 @@ export function pickWebsiteBriefs(library, { language = 'nl', used = [], count =
   const candidates = library
     .filter((item) => item.socialEligible && item.language === language && item.text.length > 80)
     .sort((a, b) => (usedTopics.get(a.topic) || 0) - (usedTopics.get(b.topic) || 0) || a.topic.localeCompare(b.topic));
+  const providerCandidates = candidates.filter((item) => providerTopic(item.topic));
+  const walkerCandidates = candidates.filter((item) => !providerTopic(item.topic));
   const briefs = [];
   let cursor = 0;
   const limit = Math.max(1, candidates.length * ANGLES.length);
   while (briefs.length < count && cursor < limit) {
-    const source = candidates[cursor % candidates.length];
-    const wanted = audiencePlan[briefs.length];
-    const pool = wanted ? ANGLES.filter((item) => item.audience === wanted) : ANGLES;
-    const chosen = pool[Math.floor(cursor / candidates.length) % pool.length] || ANGLES[0];
+    const wanted = audiencePlan[briefs.length] || 'walker';
+    const pool = wanted === 'provider' && providerCandidates.length ? providerCandidates : walkerCandidates;
+    const source = pool[cursor % pool.length];
+    const chosen = angleFor(source.topic, wanted);
     cursor += 1;
     const key = `${source.sourceId}:${chosen.id}`;
-    if (usedKeys.has(key)) continue;
+    if (usedKeys.has(key) && briefs.length < Math.min(count, pool.length)) continue;
     const assessed = assessWebsiteText(source.text);
-    if (!assessed.text) continue;
+    const excerpt = completeExcerpt(assessed.text);
+    if (!excerpt) continue;
     usedKeys.add(key);
     briefs.push({
       source,
       angle: chosen,
       audience: chosen.audience,
-      body: `${chosen.lead} ${assessed.text}`.slice(0, 420),
+      body: `${chosen.lead} ${excerpt}`,
       warnings: assessed.warnings,
     });
   }
@@ -249,6 +276,8 @@ export function syncContentLibrary(state, library = inventoryWebsiteContent()) {
     post.warnings = [...new Set([...(post.warnings || []), 'Websitebron is gewijzigd; opnieuw controleren.'])];
     if (['approved', 'scheduled'].includes(post.status)) {
       post.status = 'pending_review';
+      post.scheduledAt = null;
+      post.approvedContentVersion = null;
       post.history = post.history || [];
       post.history.push({ at: new Date().toISOString(), actor: 'system', action: 'approval_invalidated_source_change' });
     }
