@@ -1,5 +1,12 @@
 # AI-beeldbank en campingconcepten
 
+## Nieuwe campingbeelden, 21 december 2026
+
+Drie pakketten leverden 16 unieke campingbeelden. Twee bestanden zaten dubbel in de ZIP’s en zijn één keer opgenomen.
+14 beelden zijn scherp genoeg voor social. `13-groepsontbijt-camping.webp` en `16-camping-wandelaars-ontbijt.webp` zijn te zacht en blijven ongebruikt.
+14 van de 16 campingconcepten hebben een eigen beeld. Twee campingconcepten blijven zonder beeld. Niets is gepubliceerd.
+
+
 Datum: 20 december 2026. Niets hiervan is live gezet.
 
 ## Import

@@ -4,11 +4,11 @@ import { buildConceptPosts, CAMPING_CONCEPTS } from '../packages/social-engine/s
 import { loadImageBank, selectBankImage } from '../packages/social-engine/src/image-bank.mjs';
 import { assessPhotoRights } from '../packages/social-engine/src/rights.mjs';
 
-test('six owner packs import as unique AI illustrations and stay unpublished', () => {
+test('owner packs import as unique AI illustrations and stay unpublished', () => {
   const images = loadImageBank();
-  assert.equal(images.length, 6);
-  assert.equal(new Set(images.map((image) => image.hash)).size, 6);
-  assert.equal(new Set(images.map((image) => image.id)).size, 6);
+  assert.equal(images.length, 22);
+  assert.equal(new Set(images.map((image) => image.hash)).size, 22);
+  assert.equal(new Set(images.map((image) => image.id)).size, 22);
   for (const image of images) {
     assert.equal(image.aiGenerated, true);
     assert.equal(image.illustrativeOnly, true);
@@ -17,9 +17,11 @@ test('six owner packs import as unique AI illustrations and stay unpublished', (
     assert.ok(image.bytes < 8 * 1024 * 1024);
     assert.equal(image.orientation, 'landscape');
   }
-  const camping = images.filter((image) => image.category.includes('camping') || image.category.includes('glamping'));
-  assert.equal(camping.length, 3);
-  assert.ok(camping.every((image) => image.usable === false));
+  const freshCamping = images.filter((image) => image.id.startsWith('ai-camping-'));
+  assert.equal(freshCamping.length, 16);
+  assert.equal(freshCamping.filter((image) => image.usable).length, 14);
+  assert.equal(images.find((image) => image.id === 'ai-camping-13').usable, false);
+  assert.equal(images.find((image) => image.id === 'ai-camping-16').usable, false);
 });
 
 test('concept posts stay distinct, prefer camping, and do not reuse an image', () => {
@@ -31,6 +33,7 @@ test('concept posts stay distinct, prefer camping, and do not reuse an image', (
   assert.equal(new Set(posts.map((post) => post.caption)).size, 20);
   const used = posts.map((post) => post.imageId).filter(Boolean);
   assert.equal(new Set(used).size, used.length);
+  assert.equal(posts.filter((post) => post.camping && post.imageId).length, 14);
   assert.ok(posts.every((post) => post.publication === 'blocked'));
   assert.ok(posts.some((post) => post.audience === 'walker'));
   assert.ok(posts.some((post) => post.audience === 'provider'));

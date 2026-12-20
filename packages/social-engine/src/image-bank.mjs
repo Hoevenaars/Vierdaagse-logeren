@@ -76,6 +76,22 @@ export const IMAGE_BANK = Object.freeze([
     recognizablePeople: true,
     depictsNijmegenView: false,
   },
+  { id: 'ai-camping-01', file: '01-vierdaagsecamping-samenkomst.webp', category: 'vierdaagsecamping', audience: 'walker', tags: ['camping', 'vierdaagse', 'groep'], alt: 'Sfeerbeeld van een fictieve camping met tenten en caravans, AI-gegenereerd', recognizablePeople: true, depictsNijmegenView: true, qualityHold: false },
+  { id: 'ai-camping-02', file: '02-boerencamping-weide.webp', category: 'boerencamping', audience: 'walker', tags: ['camping', 'boerencamping', 'landelijk', 'camper'], alt: 'Sfeerbeeld van een fictieve boerencamping, AI-gegenereerd', recognizablePeople: false, depictsNijmegenView: false, qualityHold: false },
+  { id: 'ai-camping-03', file: '03-glamping-vrienden.webp', category: 'glamping', audience: 'walker', tags: ['camping', 'glamping', 'groep'], alt: 'Sfeerbeeld van fictieve glamping, AI-gegenereerd', recognizablePeople: true, depictsNijmegenView: false, qualityHold: false },
+  { id: 'ai-camping-04', file: '04-vierdaagsecamping-overdag.webp', category: 'vierdaagsecamping', audience: 'walker', tags: ['camping', 'vierdaagse', 'tent'], alt: 'Sfeerbeeld van een fictief kampeerterrein overdag, AI-gegenereerd', recognizablePeople: true, depictsNijmegenView: false, qualityHold: false },
+  { id: 'ai-camping-05', file: '05-camperplaats-groen.webp', category: 'camperplaats', audience: 'walker', tags: ['camping', 'camper'], alt: 'Sfeerbeeld van een fictieve camperplaats, AI-gegenereerd', recognizablePeople: true, depictsNijmegenView: false, qualityHold: false },
+  { id: 'ai-camping-06', file: '06-minicamping-boerderij.webp', category: 'boerencamping', audience: 'walker', tags: ['camping', 'boerencamping', 'landelijk'], alt: 'Sfeerbeeld van een fictieve kleinschalige camping, AI-gegenereerd', recognizablePeople: false, depictsNijmegenView: false, qualityHold: false },
+  { id: 'ai-camping-07', file: '07-groepskamperen-avond.webp', category: 'groepskamperen', audience: 'walker', tags: ['camping', 'groep', 'glamping'], alt: 'Sfeerbeeld van een fictieve groep bij tenten, AI-gegenereerd', recognizablePeople: true, depictsNijmegenView: false, qualityHold: false },
+  { id: 'ai-camping-08', file: '08-tijdelijk-kampeerterrein-ochtend.webp', category: 'tijdelijk', audience: 'walker', tags: ['camping', 'tijdelijk', 'tent'], alt: 'Sfeerbeeld van een fictief tentenkamp in de ochtend, AI-gegenereerd', recognizablePeople: false, depictsNijmegenView: false, qualityHold: false },
+  { id: 'ai-camping-09', file: '09-natuurcamping-bos.webp', category: 'natuurcamping', audience: 'walker', tags: ['camping', 'landelijk', 'tent'], alt: 'Sfeerbeeld van een fictieve tent in het bos, AI-gegenereerd', recognizablePeople: false, depictsNijmegenView: false, qualityHold: false },
+  { id: 'ai-camping-10', file: '10-safaritent-glamping.webp', category: 'glamping', audience: 'walker', tags: ['camping', 'glamping'], alt: 'Sfeerbeeld van een fictieve safaritent, AI-gegenereerd', recognizablePeople: false, depictsNijmegenView: false, qualityHold: false },
+  { id: 'ai-camping-11', file: '11-vierdaagse-aankomst.webp', category: 'vierdaagsecamping', audience: 'walker', tags: ['camping', 'vierdaagse', 'wandelen'], alt: 'Sfeerbeeld van fictieve wandelaars die een kampeerterrein oplopen, AI-gegenereerd', recognizablePeople: true, depictsNijmegenView: false, qualityHold: false },
+  { id: 'ai-camping-12', file: '12-camperplaats-zonsondergang.webp', category: 'camperplaats', audience: 'walker', tags: ['camping', 'camper'], alt: 'Sfeerbeeld van een fictieve camper bij zonsondergang, AI-gegenereerd', recognizablePeople: false, depictsNijmegenView: false, qualityHold: false },
+  { id: 'ai-camping-13', file: '13-groepsontbijt-camping.webp', category: 'groepskamperen', audience: 'walker', tags: ['camping', 'groep'], alt: 'Sfeerbeeld van een fictief groepsontbijt op een camping, AI-gegenereerd', recognizablePeople: true, depictsNijmegenView: false, qualityHold: true },
+  { id: 'ai-camping-14', file: '14-boerencamping-koeien.webp', category: 'boerencamping', audience: 'walker', tags: ['camping', 'boerencamping', 'landelijk'], alt: 'Sfeerbeeld van een fictieve boerencamping bij een weide, AI-gegenereerd', recognizablePeople: false, depictsNijmegenView: false, qualityHold: false },
+  { id: 'ai-camping-15', file: '15-tijdelijk-kampeerterrein-avond.webp', category: 'tijdelijk', audience: 'walker', tags: ['camping', 'tijdelijk'], alt: 'Sfeerbeeld van een fictief kampeerterrein in de avond, AI-gegenereerd', recognizablePeople: true, depictsNijmegenView: false, qualityHold: false },
+  { id: 'ai-camping-16', file: '16-camping-wandelaars-ontbijt.webp', category: 'vierdaagsecamping', audience: 'walker', tags: ['camping', 'groep'], alt: 'Sfeerbeeld van een fictief ontbijt op een camping, AI-gegenereerd', recognizablePeople: true, depictsNijmegenView: false, qualityHold: true },
 ]);
 
 export function sha256(buffer) {
@@ -88,12 +104,13 @@ export function assessBankImage(entry, probe) {
   if (probe && Math.min(probe.width, probe.height) < 1000) {
     reasons.push('Korte zijde is kleiner dan 1000 pixels en te klein voor een scherpe social uitsnede.');
   }
+  if (entry.qualityHold) reasons.push('Uitsnede is te zacht voor een social post.');
   if (entry.recognizablePeople) {
     reasons.push('Beeld toont AI-gegenereerde personen. De eigenaar heeft bevestigd dat het geen echte personen zijn.');
   }
   reasons.push('AI-sfeerbeeld. Rechten zijn door de eigenaar bevestigd. Publicatie wacht nog op akkoord per post.');
   return {
-    socialReady: Boolean(probe && Math.min(probe.width, probe.height) >= 1000),
+    socialReady: Boolean(probe && Math.min(probe.width, probe.height) >= 1000 && !entry.qualityHold),
     publicationApproved: false,
     reasons,
   };
