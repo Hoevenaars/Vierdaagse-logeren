@@ -2,22 +2,32 @@
 import type { Locale } from '../i18n/ui';
 import BaseLayout from '../layouts/BaseLayout.astro';
 import CampingsView from './CampingsView.astro';
+import CampingCityPage from './CampingCityPage.astro';
 import AlertCapture from './AlertCapture.astro';
-import { seoFilterCopy,type CampingPathKind } from '../lib/routes';
-import { getProviderBySlug,getProvidersByCity,getPublishedProviders } from '../lib/providers';
+import { seoFilterCopy, type CampingPathKind } from '../lib/routes';
+import { getProviderBySlug, getProvidersByCity, getPublishedProviders } from '../lib/providers';
 import { providersForSeoFilter } from '../lib/search';
 import { getLocalizedPath } from '../i18n/utils';
-interface Props {locale:Locale;path:CampingPathKind}
-const {locale,path}=Astro.props;
-const provider=path.kind==='provider'?getProviderBySlug(path.slug):undefined;
-const candidates=path.kind==='city'?getProvidersByCity(path.citySlug):path.kind==='filter'?providersForSeoFilter(getPublishedProviders(),path.filter):[];
-const c={
-nl:{pending:'Campinginformatie wordt gecontroleerd',pendingInfo:'Deze oude vermelding is niet beschikbaar zolang de informatie niet onafhankelijk is gecontroleerd.',browse:'Bekijk het campingoverzicht',source:'Website van de aanbieder',note:'Controleer actuele prijzen en beschikbaarheid rechtstreeks bij de aanbieder.',city:'Vierdaagsecampings'},
-en:{pending:'Campsite information under review',pendingInfo:'This previous listing is unavailable until its information has been independently checked.',browse:'Browse campsite information',source:'Provider website',note:'Check current prices and availability directly with the provider.',city:'Four Days Marches campsites in'},
-de:{pending:'Campinginformationen werden geprüft',pendingInfo:'Dieser frühere Eintrag ist erst nach unabhängiger Prüfung wieder verfügbar.',browse:'Campingübersicht ansehen',source:'Website des Anbieters',note:'Prüfe aktuelle Preise und Verfügbarkeit direkt beim Anbieter.',city:'Vierdaagse-Campingplätze in'}
+import { campingCityCopy } from '../lib/camping-city-copy';
+
+interface Props { locale: Locale; path: CampingPathKind }
+const { locale, path } = Astro.props;
+const provider = path.kind === 'provider' ? getProviderBySlug(path.slug) : undefined;
+const candidates = path.kind === 'city' ? getProvidersByCity(path.citySlug) : path.kind === 'filter' ? providersForSeoFilter(getPublishedProviders(), path.filter) : [];
+const cityCopy = path.kind === 'city' ? campingCityCopy(path.citySlug, locale) : undefined;
+const c = {
+  nl: { pending: 'Campinginformatie wordt gecontroleerd', pendingInfo: 'Deze oude vermelding is niet beschikbaar zolang de informatie niet onafhankelijk is gecontroleerd.', browse: 'Bekijk het campingoverzicht', source: 'Website van de aanbieder', note: 'Controleer actuele prijzen en beschikbaarheid rechtstreeks bij de aanbieder.', city: 'Vierdaagsecampings' },
+  en: { pending: 'Campsite information under review', pendingInfo: 'This previous listing is unavailable until its information has been independently checked.', browse: 'Browse campsite information', source: 'Provider website', note: 'Check current prices and availability directly with the provider.', city: 'Four Days Marches campsites in' },
+  de: { pending: 'Campinginformationen werden geprüft', pendingInfo: 'Dieser frühere Eintrag ist erst nach unabhängiger Prüfung wieder verfügbar.', browse: 'Campingübersicht ansehen', source: 'Website des Anbieters', note: 'Prüfe aktuelle Preise und Verfügbarkeit direkt beim Anbieter.', city: 'Vierdaagse-Campingplätze in' },
 }[locale];
-const heading=path.kind==='city'?c.city+' '+path.cityName:path.kind==='filter'?seoFilterCopy(path.filter,locale).title:provider?.name??c.pending;
+const heading = cityCopy?.heading ?? (path.kind === 'city' ? c.city + ' ' + path.cityName : path.kind === 'filter' ? seoFilterCopy(path.filter, locale).title : provider?.name ?? c.pending);
+const description = cityCopy?.description ?? (provider ? c.note : path.kind === 'provider' ? c.pendingInfo : heading);
+const indexCity = path.kind === 'city' && Boolean(cityCopy);
 ---
-<BaseLayout title={heading+' | Vierdaagse Logeren'} description={provider?c.note:path.kind==='provider'?c.pendingInfo:heading} locale={locale} noindex={true}>
-{path.kind==='provider' ? <section class="reading-page"><header class="reading-heading"><h1>{heading}</h1></header><div class="reading-content">{provider?<><p>{provider.city}</p><p>{c.note}</p><p><a href={provider.websiteUrl!} rel="noopener noreferrer">{c.source} →</a></p></>:<p>{c.pendingInfo}</p>}<p><a href={getLocalizedPath('/campings',locale)}>{c.browse}</a></p></div><AlertCapture locale={locale} defaultStay="camping"/></section> : <CampingsView locale={locale} heading={heading} intro="" providers={candidates}/>}
+<BaseLayout title={heading + ' | Vierdaagse Logeren'} description={description} locale={locale} noindex={!indexCity}>
+{path.kind === 'city' && cityCopy
+  ? <CampingCityPage locale={locale} citySlug={path.citySlug} cityName={path.cityName} />
+  : path.kind === 'provider'
+    ? <section class="reading-page"><header class="reading-heading"><h1>{heading}</h1></header><div class="reading-content">{provider ? <><p>{provider.city}</p><p>{c.note}</p><p><a href={provider.websiteUrl!} rel="noopener noreferrer">{c.source} →</a></p></> : <p>{c.pendingInfo}</p>}<p><a href={getLocalizedPath('/campings', locale)}>{c.browse}</a></p></div><AlertCapture locale={locale} defaultStay="camping" /></section>
+    : <CampingsView locale={locale} heading={heading} intro="" providers={candidates} />}
 </BaseLayout>
