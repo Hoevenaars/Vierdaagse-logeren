@@ -12,6 +12,7 @@ import { languages, type Locale } from '../i18n/ui';
 import { useTranslations, getLocalizedPath } from '../i18n/utils';
 import { canonicalPagePath, isIndexablePath } from '../lib/seo-policy.mjs';
 import { providerCopy } from '../lib/provider-copy';
+import { BRAND_ASSETS, BRAND_LOGO_ALT } from '../lib/brand-assets.mjs';
 
 interface Props {
   title: string;
@@ -26,7 +27,7 @@ const currentPath = Astro.url.pathname;
 const isHome = /^\/(?:en\/?|de\/?)?$/.test(currentPath);
 const canonicalUrl = new URL(canonicalPagePath(currentPath), Astro.site);
 const excludeFromIndex = noindex || !isIndexablePath(currentPath);
-const ogImageUrl = new URL('/og-image.png', Astro.site);
+const ogImageUrl = new URL(BRAND_ASSETS.ogImage, Astro.site);
 
 // hreflang: alle taalversies van dezelfde pagina, plus x-default (NL, geen prefix)
 const hreflangMap = {
@@ -44,8 +45,9 @@ const hreflangMap = {
     <title>{title}</title>
     <meta name="description" content={description} />
     <meta name="robots" content={excludeFromIndex ? "noindex,follow" : "index,follow,max-image-preview:large"} />
-    <link rel="icon" href="/logos/logo-icon-effen.svg" type="image/svg+xml" />
-    <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+    <link rel="icon" href={BRAND_ASSETS.faviconSvg} type="image/svg+xml" />
+    <link rel="icon" href={BRAND_ASSETS.faviconIco} sizes="any" />
+    <link rel="apple-touch-icon" href={BRAND_ASSETS.appleTouchIcon} />
     <link rel="manifest" href="/site.webmanifest" />
     <link rel="canonical" href={canonicalUrl} />
 
@@ -89,7 +91,7 @@ const hreflangMap = {
         name: 'Vierdaagse Logeren',
         url: Astro.site?.href ?? 'https://www.vierdaagselogeren.nl/',
         email: 'contact@vierdaagselogeren.nl',
-        logo: new URL('/logos/logo-icon-effen.svg', Astro.site).href,
+        logo: new URL(BRAND_ASSETS.icon512, Astro.site).href,
       },
     })} />}
   </head>
@@ -99,7 +101,7 @@ const hreflangMap = {
     <header>
       <div class="header-inner">
         <a href={getLocalizedPath('/', locale)} class="logo-link">
-          <img src="/logos/logo-horizontaal.svg" alt="Vierdaagse Logeren" height="40" />
+          <img src={BRAND_ASSETS.horizontalSvg} alt={BRAND_LOGO_ALT} width="168" height="54" />
         </a>
         <a class="provider-nav" href={getLocalizedPath('/verblijf-aanbieden', locale)}>{providerCopy[locale].nav}</a>
         <div class="lang-switch" role="group" aria-label="Taal wisselen">
@@ -218,6 +220,12 @@ const hreflangMap = {
         color: var(--color-primary);
         text-decoration: underline;
       }
+      .logo-link img {
+        display: block;
+        width: auto;
+        height: 54px;
+        max-width: min(220px, 58vw);
+      }
       .provider-nav {
         margin-left: auto;
         color: var(--color-text-dark);
@@ -289,12 +297,15 @@ const hreflangMap = {
       .copyright a {
         color: var(--color-primary);
       }
-      @media (max-width: 500px) {
-        .header-inner {padding: .75rem 1rem;gap:.5rem;flex-wrap:nowrap}
-        .logo-link img {max-width:150px;height:auto;max-height:34px}
-        .provider-nav {font-size:.78rem}
+      @media (max-width: 720px) {
+        .header-inner {padding: .75rem 1rem;gap:.55rem .75rem;flex-wrap:wrap}
+        .logo-link {margin-right:auto}
+        .logo-link img {max-width:148px;height:auto;max-height:46px}
+        .provider-nav {order:3;flex:1 0 100%;margin-left:0;font-size:.82rem}
         .lang-switch {gap:.15rem}
         .lang-switch a {padding:.25rem .4rem}
+      }
+      @media (max-width: 500px) {
         main {padding:1rem}
         .footer-inner nav {gap:.6rem 1.1rem}
       }

@@ -9,10 +9,13 @@ import '../styles/tokens.css';
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>Pagina niet gevonden | Vierdaagse Logeren</title>
     <meta name="robots" content="noindex" />
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <link rel="icon" href="/favicon.ico" sizes="any" />
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
   </head>
   <body>
     <main class="not-found">
-      <img src="/logos/logo-horizontaal.svg" alt="Vierdaagse Logeren" height="40" />
+      <img src="/brand/logo-horizontal.svg" alt="Vierdaagse Logeren" width="220" height="71" />
       <h1>Deze pagina kunnen we niet vinden</h1>
       <p>Misschien is de pagina verplaatst. Via de homepage helpen we je graag verder.</p>
       <ul>
@@ -36,6 +39,12 @@ import '../styles/tokens.css';
         text-align: center;
         max-width: 28rem;
         padding: var(--space-5);
+      }
+      .not-found img {
+        display: block;
+        width: min(220px, 80vw);
+        height: auto;
+        margin: 0 auto 1rem;
       }
       h1 {
         color: var(--color-primary);

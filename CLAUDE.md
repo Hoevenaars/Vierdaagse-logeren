@@ -1,3 +1,7 @@
+## Brand and logo
+
+The official logo is the approved reference `brand/master/logo-approved-reference.png`. Never generate, redraw, improvise or modify the logo with AI. Future AI content, pages, emails, social images and ads must use only the official files listed in `brand/BRAND_RULES.md`, especially `/brand/logo-horizontal.svg`, `/brand/logo-horizontal.png` and `/brand/logo-icon.svg`. Do not invent a new mark, wordmark or colourway. `brand/master/logo-master.svg` stays a candidate until the owner approves vector fidelity. No production logo change without that approval.
+
 ## Development
 
 When starting the dev server, use background mode:

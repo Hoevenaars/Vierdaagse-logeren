@@ -1,0 +1,5 @@
+# Brand masters require owner review. GitHub branch protection must still be
+# enabled separately; this file only requests review.
+/brand/master/ @Hoevenaars
+/brand/BRAND_RULES.md @Hoevenaars
+/brand/ASSET_CHECKLIST.md @Hoevenaars
