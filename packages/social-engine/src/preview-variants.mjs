@@ -1,4 +1,4 @@
-/** Visual Engine V2.1 templates.
+/** Visual Engine V2.2 templates.
  *  Cinematic is the primary social template.
  *  Editorial is the secondary template for informative content.
  */
@@ -8,7 +8,7 @@ import { fileURLToPath } from 'node:url';
 import sharp from 'sharp';
 import { loadContentMachineLogo } from '../../../src/lib/brand-assets.mjs';
 
-export const TEMPLATE_ENGINE_VERSION = 'v2.1.0';
+export const TEMPLATE_ENGINE_VERSION = 'v2.2.0';
 
 const COLORS = Object.freeze({
   deep: '#04342c',
@@ -22,9 +22,9 @@ const FONT_BODY_STRONG = fileURLToPath(new URL('../fonts/Inter-SemiBold.ttf', im
 const DEFAULT_LOGO = fileURLToPath(new URL('../../../public/brand/logo-horizontal.png', import.meta.url));
 
 const FORMAT = Object.freeze({
-  '1080x1350': { marginX: 72, marginTop: 56, safeBottom: 168, logoW: 198, headline: 58, cta: 26, buttonH: 64 },
-  '1080x1080': { marginX: 68, marginTop: 48, safeBottom: 112, logoW: 190, headline: 52, cta: 24, buttonH: 58 },
-  '1200x630': { marginX: 56, marginTop: 40, safeBottom: 44, logoW: 168, headline: 42, cta: 22, buttonH: 52 },
+  '1080x1350': { marginX: 72, marginTop: 56, safeBottom: 168, logoW: 228, headline: 73, cta: 34, buttonH: 83 },
+  '1080x1080': { marginX: 68, marginTop: 48, safeBottom: 112, logoW: 218, headline: 65, cta: 31, buttonH: 75 },
+  '1200x630': { marginX: 56, marginTop: 40, safeBottom: 44, logoW: 193, headline: 53, cta: 29, buttonH: 68 },
 });
 
 function escapeXml(value) {
@@ -167,18 +167,20 @@ function logoPlate(logoW, logoH) {
   };
 }
 
-function cinematicOverlay(width, height, bottomOpacity) {
-  const mid = Math.min(0.62, bottomOpacity * 0.72);
+function cinematicOverlay(width, height, bottomOpacity, cover = 0.5, hold = 0.28) {
+  const mid = Math.min(0.7, bottomOpacity * 0.88);
+  const fade = clamp(cover, 0.42, 0.6);
+  const holdAt = clamp(hold, 0.18, fade - 0.08);
   return Buffer.from(`<svg width="${width}" height="${height}" xmlns="http://www.w3.org/2000/svg">
     <defs>
       <linearGradient id="top" x1="0" y1="0" x2="0" y2="1">
-        <stop offset="0" stop-color="${COLORS.deep}" stop-opacity="0.18"/>
-        <stop offset="0.16" stop-color="${COLORS.deep}" stop-opacity="0"/>
+        <stop offset="0" stop-color="${COLORS.deep}" stop-opacity="0.12"/>
+        <stop offset="0.14" stop-color="${COLORS.deep}" stop-opacity="0"/>
       </linearGradient>
       <linearGradient id="bottom" x1="0" y1="1" x2="0" y2="0">
         <stop offset="0" stop-color="${COLORS.deep}" stop-opacity="${bottomOpacity}"/>
-        <stop offset="0.2" stop-color="${COLORS.deep}" stop-opacity="${mid}"/>
-        <stop offset="0.42" stop-color="${COLORS.deep}" stop-opacity="0"/>
+        <stop offset="${holdAt.toFixed(3)}" stop-color="${COLORS.deep}" stop-opacity="${mid}"/>
+        <stop offset="${fade.toFixed(3)}" stop-color="${COLORS.deep}" stop-opacity="0"/>
       </linearGradient>
     </defs>
     <rect width="${width}" height="${height}" fill="url(#top)"/>
@@ -228,25 +230,28 @@ export async function renderTemplate(payload) {
     size: spec.headline,
     color: textColor,
     width: textW,
-    maxLines: 2,
+    maxLines: 3,
   });
   const ctaText = await renderTextBlock({
     text: cta,
     fontfile: FONT_BODY_STRONG,
     size: spec.cta,
     color: COLORS.deep,
-    width: Math.min(textW - 48, 520),
+    width: Math.min(textW - 64, 640),
     maxLines: 1,
   });
 
-  const buttonPadX = 28;
-  const buttonW = Math.min(textW, Math.max(220, ctaText.width + buttonPadX * 2));
+  const buttonPadX = 36;
+  const buttonW = Math.min(textW, Math.max(260, ctaText.width + buttonPadX * 2));
   const buttonH = spec.buttonH;
   const buttonLeft = spec.marginX;
   const buttonTop = height - spec.safeBottom - buttonH;
-  const headlineTop = buttonTop - 28 - headlineBlock.height;
+  const headlineTop = buttonTop - 32 - headlineBlock.height;
   if (headlineTop < spec.marginTop + logo.height + 28) {
     throw new Error('Tekst valt buiten de veilige marge.');
+  }
+  if (buttonLeft < spec.marginX || buttonLeft + buttonW > width - spec.marginX) {
+    throw new Error('CTA valt buiten de veilige marge.');
   }
 
   const panelY = cinematic ? height : Math.max(Math.round(height * 0.58), headlineTop - 36);
@@ -258,40 +263,50 @@ export async function renderTemplate(payload) {
     width: photoBox.width,
     height: Math.max(8, Math.round(photoBox.height * 0.3)),
   });
-  const bottomOpacity = cinematic
-    ? clamp(0.64 + photoTone.mean * 0.5, 0.64, 0.9)
+  let bottomOpacity = cinematic
+    ? clamp(0.34 + photoTone.mean * 0.46, 0.34, 0.78)
     : 0;
 
   const button = ctaButton(buttonW, buttonH);
   const ctaLeft = buttonLeft + Math.round((buttonW - ctaText.width) / 2);
   const ctaTop = buttonTop + Math.round((buttonH - ctaText.height) / 2);
 
-  const composites = [
-    { input: photo.buffer, left: 0, top: 0 },
-    { input: cinematic ? cinematicOverlay(width, height, bottomOpacity) : editorialOverlay(width, height, panelY), left: 0, top: 0 },
-    { input: plate.buffer, left: spec.marginX - plate.pad, top: spec.marginTop - plate.pad },
-    { input: logo.buffer, left: spec.marginX, top: spec.marginTop },
-    { input: headlineBlock.buffer, left: spec.marginX, top: headlineTop },
-    { input: button, left: buttonLeft, top: buttonTop },
-    { input: ctaText.buffer, left: ctaLeft, top: ctaTop },
-  ];
+  const cover = cinematic ? clamp((height - headlineTop + 160) / height, 0.46, 0.6) : 0;
+  const hold = cinematic ? clamp((height - (headlineTop + headlineBlock.height) + 24) / height, 0.2, cover - 0.1) : 0;
+  async function compose(opacity) {
+    const layers = [
+      { input: photo.buffer, left: 0, top: 0 },
+      { input: cinematic ? cinematicOverlay(width, height, opacity, cover, hold) : editorialOverlay(width, height, panelY), left: 0, top: 0 },
+      { input: plate.buffer, left: spec.marginX - plate.pad, top: spec.marginTop - plate.pad },
+      { input: logo.buffer, left: spec.marginX, top: spec.marginTop },
+      { input: headlineBlock.buffer, left: spec.marginX, top: headlineTop },
+      { input: button, left: buttonLeft, top: buttonTop },
+      { input: ctaText.buffer, left: ctaLeft, top: ctaTop },
+    ];
+    const image = await sharp({
+      create: { width, height, channels: 3, background: cinematic ? COLORS.deep : COLORS.sand },
+    }).composite(layers).png().toBuffer();
+    const plateOnly = await sharp({
+      create: { width, height, channels: 3, background: cinematic ? COLORS.deep : COLORS.sand },
+    }).composite(layers.filter((item) => item.input !== headlineBlock.buffer && item.input !== ctaText.buffer)).png().toBuffer();
+    const contrast = await sampleContrast(plateOnly, {
+      left: spec.marginX,
+      top: headlineTop,
+      width: Math.min(headlineBlock.width, textW),
+      height: headlineBlock.height,
+      maxW: width,
+      maxH: height,
+    }, textColor);
+    return { image, contrast };
+  }
 
-  const composed = await sharp({
-    create: { width, height, channels: 3, background: cinematic ? COLORS.deep : COLORS.sand },
-  }).composite(composites).png().toBuffer();
-
-  const background = await sharp({
-    create: { width, height, channels: 3, background: cinematic ? COLORS.deep : COLORS.sand },
-  }).composite(composites.filter((item) => item.input !== headlineBlock.buffer && item.input !== ctaText.buffer)).png().toBuffer();
-
-  const headlineContrast = await sampleContrast(background, {
-    left: spec.marginX,
-    top: headlineTop,
-    width: Math.min(headlineBlock.width, textW),
-    height: headlineBlock.height,
-    maxW: width,
-    maxH: height,
-  }, textColor);
+  let rendered = await compose(bottomOpacity);
+  while (cinematic && rendered.contrast < 4.5 && bottomOpacity < 0.9) {
+    bottomOpacity = Math.min(0.9, bottomOpacity + 0.04);
+    rendered = await compose(bottomOpacity);
+  }
+  const composed = rendered.image;
+  const headlineContrast = rendered.contrast;
   const ctaContrast = contrastRatio(hexLuminance(COLORS.deep), hexLuminance(COLORS.orange));
   const photoCheck = await regionStats(composed, {
     left: 12,
@@ -315,7 +330,8 @@ export async function renderTemplate(payload) {
   if (sourceCheck.variance > 0.004 && photoCheck.variance < 0.0015) {
     errors.push('De originele foto is niet zichtbaar verwerkt.');
   }
-  if (headlineBlock.lines > 2) errors.push('Headline past niet binnen twee regels.');
+  if (headlineBlock.lines > 3) errors.push('Headline past niet binnen drie regels.');
+  if (headlineBlock.fontSize < spec.cta) errors.push('Headline is niet meer dominant ten opzichte van de CTA.');
   if (buttonTop + buttonH > height - spec.safeBottom + 1) errors.push('CTA valt buiten de veilige marge.');
   if (errors.length) {
     const error = new Error(errors.join(' '));

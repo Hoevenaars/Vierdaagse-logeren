@@ -82,4 +82,11 @@ await sharp({ create: { width: sheetW, height: sheetH, channels: 3, background: 
   })))
   .png()
   .toFile(join(outDir, 'contact-sheet.png'));
+
+const mobileW = 390;
+const quarterW = Math.round(1080 * 0.25);
+for (const post of posts) {
+  await sharp(join(outDir, `${post.id}.png`)).resize({ width: mobileW }).png().toFile(join(outDir, `${post.id}-mobile.png`));
+  await sharp(join(outDir, `${post.id}.png`)).resize({ width: quarterW }).png().toFile(join(outDir, `${post.id}-25.png`));
+}
 writeFileSync(join(outDir, 'report.json'), JSON.stringify(report, null, 2));

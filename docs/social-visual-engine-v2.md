@@ -1,6 +1,6 @@
-# Social Visual Engine V2.1
+# Social Visual Engine V2.2
 
-Datum: 20 december 2026. Branch: `cursor/social-batch-engine-v121-56c9`, PR #20.
+Datum: 20 december 2026. Branch: `cursor/visual-engine-v2-previews-56c9`, PR #21.
 Geen merge, geen productiedeploy, geen Meta-koppeling, geen live publicatie, geen productie-cron.
 
 ## Waarom
@@ -21,7 +21,7 @@ De eerdere batchrenders gebruikten een 5×7-bitmaplettertype, vlakke kleurvlakke
 
 - **Cinematic (primair):** fotografie over het hele vlak, subtiele groene gradient, compacte headline, oranje CTA-knop.
 - **Editorial (informatief):** fotografie met een zandkleurig tekstpaneel, dezelfde marges, headline en CTA-knop.
-- Het officiële logo is ongeveer 20% kleiner dan in de eerste V2-previews.
+- V2.2 vergroot headline, CTA en logo ten opzichte van V2.1, met de headline als dominante tekst.
 - Op de afbeelding staan alleen headline en CTA. Aanvullende informatie blijft in de caption.
 
 Per formaat is de compositie anders:

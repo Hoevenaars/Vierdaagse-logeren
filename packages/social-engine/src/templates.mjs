@@ -1,4 +1,4 @@
-export const TEMPLATE_VERSION = 'v2.1.0';
+export const TEMPLATE_VERSION = 'v2.2.0';
 
 export const TEMPLATES = Object.freeze({
   'walker-instagram-portrait': { kind: 'walker', audience: 'walker', platform: 'instagram', width: 1080, height: 1350, version: TEMPLATE_VERSION },

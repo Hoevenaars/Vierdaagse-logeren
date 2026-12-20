@@ -1,4 +1,4 @@
-/** Social Visual Engine V2.1.
+/** Social Visual Engine V2.2.
  *  Cinematic is the primary social template. Editorial is the informative template.
  *  No bitmap fallback. A failed render or quality gate blocks approval.
  */

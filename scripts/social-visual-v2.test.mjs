@@ -42,7 +42,7 @@ test('visual engine renders the three formats with official typography', async (
     assert.equal(gate.ok, true);
     assert.equal(meta.width, width);
     assert.equal(meta.height, height);
-    assert.equal(gate.engine, 'v2.1.0');
+    assert.equal(gate.engine, 'v2.2.0');
     assert.ok(gate.headlineContrast >= 4.5);
   }
 });
