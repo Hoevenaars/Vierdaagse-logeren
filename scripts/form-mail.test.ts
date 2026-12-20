@@ -63,7 +63,7 @@ test('notification mail uses the site colors and escapes form text', () => {
   });
   assert.match(html, /#0F6E56/);
   assert.match(html, /#F5EFE1/);
-  assert.match(html, /logo-horizontaal\.png/);
+  assert.match(html, /\/brand\/logo-horizontal\.png/);
   assert.match(html, /lang="nl"/);
   assert.equal(html.includes('<img src=x'), false);
   assert.match(html, /&lt;img src=x onerror=alert\(1\)&gt;/);
@@ -105,7 +105,7 @@ test('walker and provider signups notify the team and confirm to the sender', as
     assert.deepEqual(sent[0].to, ['contact@vierdaagselogeren.nl', FORM_COPY_EMAIL]);
     assert.deepEqual(sent[1].to, ['ada@example.com']);
     assert.equal(sent[1].reply_to, 'contact@vierdaagselogeren.nl');
-    assert.match(sent[1].html || '', /logo-horizontaal\.png/);
+    assert.match(sent[1].html || '', /\/brand\/logo-horizontal\.png/);
   }
   assert.match(walkerMail.sent[1].subject || '', /zoekvraag/);
   assert.match(walkerMail.sent[1].html || '', /geen reservering/);

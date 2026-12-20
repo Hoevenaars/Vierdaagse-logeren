@@ -1,0 +1,22 @@
+{
+  "approved_reference_sha256": "186cb8b016c148a09862966856d419cdebac3cabfb0b524a39192fd18a4dd772",
+  "vector_status": "candidate_pending_owner_approval",
+  "trace": {
+    "tool": "potrace",
+    "turdsize": 2,
+    "alphamax": 0.8,
+    "opttolerance": 0.2
+  },
+  "lockup_size": [
+    1786,
+    575
+  ],
+  "fidelity_vs_approved_crop": {
+    "mean_abs": 2.7319,
+    "changed_px": 54061,
+    "strong_px": 9918,
+    "changed_pct": 5.2642,
+    "strong_pct": 0.9658
+  },
+  "note": "Differences versus the approved PNG are expected on antialiased edges. Owner approval is required before logo-master.svg becomes source of truth."
+}

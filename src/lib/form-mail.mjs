@@ -4,7 +4,7 @@ import { signupOutcome } from './signup-outcome.mjs';
 export const FORM_COPY_EMAIL = 'contact@kopvast.nl';
 
 const SITE = 'https://www.vierdaagselogeren.nl';
-const LOGO = `${SITE}/logos/logo-horizontaal.png`;
+const LOGO = `${SITE}/brand/logo-horizontal.png`;
 
 const COLOR = {
   primary: '#0F6E56',
@@ -171,7 +171,7 @@ export function renderNotification({ title, intro, fields = [], note, replyTo, r
             <tr>
               <td style="padding:24px 32px;border-bottom:1px solid ${COLOR.border};">
                 <a href="${home}" style="text-decoration:none;">
-                  <img src="${LOGO}" width="180" height="54" alt="${escapeHtml(voice.logo)}" style="display:block;border:0;width:180px;height:auto;max-width:180px;">
+                  <img src="${LOGO}" width="220" height="71" alt="${escapeHtml(voice.logo)}" style="display:block;border:0;width:220px;height:auto;max-width:220px;">
                 </a>
               </td>
             </tr>
