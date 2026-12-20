@@ -12,9 +12,12 @@ export const TEMPLATES = Object.freeze({
   'informative-facebook-feed': { kind: 'informative', audience: 'informative', platform: 'facebook', width: 1200, height: 630, version: TEMPLATE_VERSION },
 });
 
-export function templateFor(audience, platform, format = 'portrait') {
+export function templateFor(audience, platform, format = 'portrait', variant = 'cinematic') {
   const kind = audience === 'provider' ? 'provider' : audience === 'informative' ? 'informative' : 'walker';
-  if (platform === 'facebook') return TEMPLATES[`${kind}-facebook-feed`];
-  if (format === 'square') return TEMPLATES[`${kind}-square`];
-  return TEMPLATES[`${kind}-instagram-portrait`];
+  const base = platform === 'facebook'
+    ? TEMPLATES[`${kind}-facebook-feed`]
+    : format === 'square'
+      ? TEMPLATES[`${kind}-square`]
+      : TEMPLATES[`${kind}-instagram-portrait`];
+  return { ...base, variant: variant === 'editorial' ? 'editorial' : 'cinematic' };
 }

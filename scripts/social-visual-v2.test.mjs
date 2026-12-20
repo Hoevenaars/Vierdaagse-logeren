@@ -15,6 +15,8 @@ import { emptyState } from '../packages/social-engine/src/engine.mjs';
 import { writeState } from '../packages/social-engine/src/store.mjs';
 import { renderImage } from '../packages/social-engine/src/image.mjs';
 import { writePng } from '../packages/social-engine/src/image.mjs';
+import { variantForContent, visualCta, visualHeadline } from '../packages/social-engine/src/visual-copy.mjs';
+import { updateBatchPost } from '../packages/social-engine/src/batch.mjs';
 
 const logo = new URL('../public/brand/logo-horizontal.png', import.meta.url).pathname;
 
@@ -75,4 +77,49 @@ test('failed visual gate blocks approval and scheduling', async () => {
   assert.equal(post.status, 'failed');
   assert.equal(post.visualGate.ok, false);
   assert.throws(() => approveBatchPost(state, post.id, 'owner', true), /review|kwaliteit|klein|uitsnede/i);
+});
+
+test('content type selects cinematic or editorial and languages keep short CTAs', () => {
+  assert.equal(variantForContent('walker', 'stay-types'), 'cinematic');
+  assert.equal(variantForContent('walker', 'checklist'), 'editorial');
+  assert.equal(variantForContent('provider', 'providers', 'hotel'), 'cinematic');
+  assert.equal(variantForContent('provider', 'providers', 'over-ons'), 'editorial');
+  assert.equal(visualCta({ audience: 'walker', angle: 'stay-types', language: 'en' }), 'Find your stay');
+  assert.equal(visualCta({ audience: 'provider', angle: 'providers', language: 'de' }), 'Unterkunft anmelden');
+  assert.match(visualHeadline({ audience: 'walker', angle: 'checklist', language: 'nl' }), /overnachten/);
+});
+
+test('manual focus and template changes rerender without offering a failed post', async () => {
+  const dir = mkdtempSync(join(tmpdir(), 'vl-visual-focus-'));
+  process.env.SOCIAL_STORE_PATH = join(dir, 'store.json');
+  process.env.SOCIAL_MEDIA_ROOT = join(dir, 'media');
+  writeState(emptyState());
+  const state = emptyState();
+  const batch = createBatch(state, {
+    title: 'Focus',
+    periodStart: '2027-07-12',
+    periodEnd: '2027-07-20',
+    requestedCount: 1,
+    sourceMode: 'owner',
+  });
+  const photo = join(dir, 'foto.jpg');
+  await sharp('public/images/zevenheuvelenweg.webp').resize(1600, 1200, { fit: 'cover' }).jpeg().toFile(photo);
+  importImage(state, batch.id, {
+    filename: 'foto.jpg',
+    mime: 'image/jpeg',
+    buffer: readFileSync(photo),
+    rightsConfirmed: true,
+    focusX: 0.4,
+    focusY: 0.45,
+  });
+  importTexts(state, batch.id, [{ body: 'Wandelaars zoeken een slaapplek rond Nijmegen.', audience: 'walker' }]);
+  const post = processBatch(state, batch.id).posts[0];
+  assert.equal(post.status, 'pending_review');
+  assert.equal(post.variant, 'cinematic');
+  const before = post.renderHash;
+  const edited = updateBatchPost(state, post.id, { focusX: 0.7, focusY: 0.3, variant: 'editorial' }, 'owner');
+  assert.equal(edited.variant, 'editorial');
+  assert.equal(edited.status, 'pending_review');
+  assert.notEqual(edited.renderHash, before);
+  assert.equal(edited.visualGate.ok, true);
 });

@@ -9,18 +9,8 @@ import { audiencePlan, planSlots } from './planner.mjs';
 import { getStorage, sha256 } from './storage.mjs';
 import { templateFor } from './templates.mjs';
 import { compactHeadline, shortCta } from './visual-engine.mjs';
+import { variantForContent, visualCta, visualHeadline } from './visual-copy.mjs';
 import { inventoryWebsiteContent, pickWebsiteBriefs, syncContentLibrary } from './content-library.mjs';
-
-function visualSupport(body) {
-  const sentences = String(body || '')
-    .replace(/<[^>]+>/g, ' ')
-    .split(/(?<=[.!?])\s+/)
-    .map((sentence) => sentence.replace(/\s+/g, ' ').trim())
-    .filter(Boolean);
-  const candidate = (sentences[1] || '').replace(/[.!?]+$/, '');
-  if (candidate.length < 18 || candidate.length > 70) return '';
-  return candidate;
-}
 
 const IMAGE_TYPES = Object.freeze({
   'image/jpeg': 'jpg',
@@ -63,6 +53,7 @@ export function createBatch(state, input, actor = 'owner') {
     providerShare: Number(input.providerShare) || 2,
     sourceMode: ['owner', 'website', 'combined'].includes(input.sourceMode) ? input.sourceMode : 'combined',
     language: ['nl', 'en', 'de'].includes(input.language) ? input.language : 'nl',
+    platformMode: input.platformMode === 'mixed' ? 'mixed' : 'instagram',
     status: 'imported',
     mediaIds: [],
     textIds: [],
@@ -109,6 +100,8 @@ export function importImage(state, batchId, file, actor = 'owner') {
     owner: actor,
     rightsConfirmed: file.rightsConfirmed === true,
     rightsStatus: file.rightsConfirmed === true ? 'cleared' : 'unconfirmed',
+    focusX: Number.isFinite(Number(file.focusX)) ? Number(file.focusX) : 0.5,
+    focusY: Number.isFinite(Number(file.focusY)) ? Number(file.focusY) : 0.48,
     categories: file.categories || [],
     tags: file.tags || [],
     audience: file.audience || 'general',
@@ -191,18 +184,24 @@ export function processBatch(state, batchId, actor = 'owner') {
   const websiteBriefs = mode === 'owner' ? [] : pickWebsiteBriefs(state.contentLibrary, {
     language: batch.language || 'nl',
     used: state.sourceUsage || [],
-    count: Math.min(40, target * 2),
+    count: Math.min(60, target * 3),
     audiencePlan: audiences,
   });
   const logo = fileURLToPath(new URL('../../../public/brand/logo-horizontal.png', import.meta.url));
   loadContentMachineLogo('horizontalPng');
   const created = [];
 
-  for (let index = 0; created.length < target && index < Math.max(target, websiteBriefs.length || target); index += 1) {
-    const websiteBrief = mode === 'owner' ? null : websiteBriefs[index];
+  const attemptLimit = Math.max(target * 3, websiteBriefs.length || target, photos.length);
+  const usedBriefs = new Set();
+  for (let index = 0; created.length < target && index < attemptLimit; index += 1) {
+    const plannedAudience = audiences[created.length] === 'provider' ? 'provider' : 'walker';
+    const websiteBrief = mode === 'owner' ? null : (
+      websiteBriefs.find((brief) => !usedBriefs.has(`${brief.source.sourceId}:${brief.angle.id}`) && (mode === 'website' || brief.audience === plannedAudience))
+      || null
+    );
     const audience = mode === 'website' && websiteBrief
       ? websiteBrief.audience
-      : (audiences[index] === 'provider' ? 'provider' : 'walker');
+      : plannedAudience;
     const ownerText = texts.find((row) => !usedTexts.has(row.id) && (row.audience === audience || row.audience === 'mixed'))
       || texts.find((row) => row.audience === audience || row.audience === 'mixed')
       || texts[index % Math.max(texts.length, 1)];
@@ -240,16 +239,9 @@ export function processBatch(state, batchId, actor = 'owner') {
       body = ownerText.body;
       sources = [{ type: 'owner_text', sourceId: ownerText.id, text: ownerText.body }];
     }
-    const matched = matchPhoto(photos, { body, audience, tags: ownerText?.tags || [] }, audience, used);
-    const photo = matched?.photo;
-    if (!photo) {
-      batch.missing.push('Onvoldoende bruikbare foto’s met rechten.');
-      break;
-    }
-    used.add(photo.id);
-    photo.useCount += 1;
-    const platform = index % 2 === 0 ? 'instagram' : 'facebook';
-    const copy = optimizeCopy(body, audience, platform, mode === 'combined' ? ownerText?.body || '' : '');
+    const platform = batch.platformMode === 'mixed' && created.length % 2 === 1 ? 'facebook' : 'instagram';
+    const language = batch.language || 'nl';
+    const copy = optimizeCopy(body, audience, platform, mode === 'combined' ? ownerText?.body || '' : '', language);
     copy.warnings = [...new Set([...(copy.warnings || []), ...extraWarnings])];
     copy.sources = sources;
     if (copy.needsInput) {
@@ -258,11 +250,26 @@ export function processBatch(state, batchId, actor = 'owner') {
     }
     const captionKey = copy.caption.toLowerCase();
     if (mode !== 'owner' && usedCaptions.has(captionKey)) {
+      if (websiteBrief) usedBriefs.add(`${websiteBrief.source.sourceId}:${websiteBrief.angle.id}`);
       batch.missing.push('Bijna identieke caption overgeslagen.');
       continue;
     }
+    const matched = matchPhoto(photos, { body, audience, tags: ownerText?.tags || [] }, audience, used);
+    const photo = matched?.photo;
+    if (!photo) {
+      batch.missing.push('Onvoldoende bruikbare foto’s met rechten.');
+      break;
+    }
+    used.add(photo.id);
+    photo.useCount += 1;
     usedCaptions.add(captionKey);
-    const template = templateFor(audience, platform);
+    if (websiteBrief) usedBriefs.add(`${websiteBrief.source.sourceId}:${websiteBrief.angle.id}`);
+    const angle = websiteBrief?.angle.id || null;
+    const topic = websiteBrief?.source.topic || '';
+    const variant = variantForContent(audience, angle, topic);
+    const template = templateFor(audience, platform, 'portrait', variant);
+    const headline = visualHeadline({ audience, angle, topic, language, index: created.length });
+    const visualCtaText = visualCta({ audience, angle, topic, language });
     const renderName = `${batch.id}-${index + 1}.png`;
     const renderPath = getStorage().writeRender(renderName, Buffer.from(''));
     const support = '';
@@ -274,14 +281,16 @@ export function processBatch(state, batchId, actor = 'owner') {
         out: renderPath,
         width: template.width,
         height: template.height,
-        headline: compactHeadline(copy.headline),
+        headline,
         support,
-        cta: shortCta(audience),
+        cta: visualCtaText,
         audience,
         template: template.kind || audience,
+        variant,
+        language,
         rightsConfirmed: photo.rightsConfirmed === true,
         focusX: photo.focusX ?? 0.5,
-        focusY: photo.focusY ?? 0.5,
+        focusY: photo.focusY ?? 0.48,
       });
     } catch (error) {
       visualGate = error.gate || { ok: false, errors: [error instanceof Error ? error.message : 'Rendering mislukt.'] };
@@ -291,10 +300,12 @@ export function processBatch(state, batchId, actor = 'owner') {
       brandId: BRAND_ID,
       batchId: batch.id,
       caption: copy.caption,
-      headline: compactHeadline(copy.headline),
+      headline,
       support,
       cta: copy.cta,
-      visualCta: shortCta(audience),
+      visualCta: visualCtaText,
+      variant,
+      language,
       visualGate,
       audience,
       platforms: [platform],
@@ -490,12 +501,14 @@ function rerenderPost(state, post) {
       height: post.template.height,
       headline: post.headline,
       support: post.support || '',
-      cta: post.visualCta || shortCta(post.audience),
+      cta: post.visualCta || shortCta(post.audience, post.language),
       audience: post.audience,
       template: post.template.kind || post.audience,
       rightsConfirmed: photo.rightsConfirmed === true,
+      variant: post.variant || post.template?.variant || 'cinematic',
+      language: post.language || 'nl',
       focusX: post.focusX ?? photo.focusX ?? 0.5,
-      focusY: post.focusY ?? photo.focusY ?? 0.5,
+      focusY: post.focusY ?? photo.focusY ?? 0.48,
     });
   } catch (error) {
     post.visualGate = error.gate || { ok: false, errors: [error instanceof Error ? error.message : 'Rendering mislukt.'] };
@@ -518,8 +531,14 @@ export function updateBatchPost(state, postId, patch, actor = 'owner') {
   if (patch.focusX !== undefined) post.focusX = Number(patch.focusX);
   if (patch.focusY !== undefined) post.focusY = Number(patch.focusY);
   if (patch.sourcePhotoId) post.sourcePhotoId = patch.sourcePhotoId;
-  if (patch.template) post.template = patch.template;
-  if (patch.headline || patch.cta || patch.visualCta || patch.support !== undefined || patch.focusX !== undefined || patch.focusY !== undefined || patch.sourcePhotoId || patch.template) rerenderPost(state, post);
+  if (patch.variant === 'cinematic' || patch.variant === 'editorial') {
+    post.variant = patch.variant;
+    post.template = { ...post.template, variant: patch.variant };
+  }
+  if (patch.template) post.template = typeof patch.template === 'string'
+    ? { ...post.template, variant: patch.template === 'editorial' ? 'editorial' : 'cinematic' }
+    : patch.template;
+  if (patch.headline || patch.cta || patch.visualCta || patch.support !== undefined || patch.focusX !== undefined || patch.focusY !== undefined || patch.sourcePhotoId || patch.template || patch.variant) rerenderPost(state, post);
   invalidateApproval(post, actor, 'edited');
   return post;
 }
@@ -532,13 +551,23 @@ export function regenerateBatchPost(state, postId, actor = 'owner') {
   if (!photo) throw new Error('Bronmateriaal ontbreekt.');
   const body = post.sourceText || text?.body;
   if (!body) throw new Error('Bronmateriaal ontbreekt.');
-  const copy = optimizeCopy(body, post.audience, post.platforms[0]);
+  const copy = optimizeCopy(body, post.audience, post.platforms[0], '', post.language || 'nl');
   if (copy.needsInput) throw new Error(copy.warnings.join(' ') || 'Onvoldoende brontekst.');
   post.caption = copy.caption;
-  post.headline = compactHeadline(copy.headline);
-  post.support = visualSupport(body);
+  post.headline = visualHeadline({
+    audience: post.audience,
+    angle: post.angle,
+    topic: post.sources?.find((source) => source.topic)?.topic || '',
+    language: post.language || 'nl',
+  });
+  post.support = '';
   post.cta = copy.cta;
-  post.visualCta = shortCta(post.audience);
+  post.visualCta = visualCta({
+    audience: post.audience,
+    angle: post.angle,
+    topic: post.sources?.find((source) => source.topic)?.topic || '',
+    language: post.language || 'nl',
+  });
   post.warnings = copy.warnings;
   rerenderPost(state, post);
   invalidateApproval(post, actor, 'regenerated');
@@ -552,11 +581,22 @@ export function refreshFromSource(state, postId, actor = 'owner') {
   const source = state.contentLibrary.find((row) => row.sourceId === post.websiteSourceId);
   if (!source) throw new Error('Websitebron ontbreekt.');
   const body = post.ownerText ? `${source.text.slice(0, 180)} ${post.ownerText}` : source.text.slice(0, 280);
-  const copy = optimizeCopy(body, post.audience, post.platforms[0]);
+  const copy = optimizeCopy(body, post.audience, post.platforms[0], post.ownerText || '', post.language || 'nl');
   if (copy.needsInput) throw new Error(copy.warnings.join(' ') || 'Brontekst is onvoldoende.');
   post.caption = copy.caption;
-  post.headline = copy.headline;
+  post.headline = visualHeadline({
+    audience: post.audience,
+    angle: post.angle,
+    topic: post.sources?.find((source) => source.topic)?.topic || '',
+    language: post.language || 'nl',
+  });
   post.cta = copy.cta;
+  post.visualCta = visualCta({
+    audience: post.audience,
+    angle: post.angle,
+    topic: post.sources?.find((source) => source.topic)?.topic || '',
+    language: post.language || 'nl',
+  });
   post.sourceText = copy.sourceText;
   post.websiteHash = source.contentHash;
   post.warnings = copy.warnings;

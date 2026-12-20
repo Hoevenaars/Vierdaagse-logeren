@@ -69,7 +69,9 @@ function missingGlyphs(text, fontPath) {
 }
 
 export function compactHeadline(text, max = 52) {
-  const clean = String(text || '').replace(/\s+/g, ' ').trim();
+  const lines = String(text || '').split('\n').map((line) => line.replace(/\s+/g, ' ').trim()).filter(Boolean);
+  if (lines.length > 1) return lines.slice(0, 3).join('\n');
+  const clean = lines[0] || '';
   if (clean.length <= max) return clean;
   const words = clean.split(' ');
   let out = '';
@@ -84,10 +86,10 @@ export function compactHeadline(text, max = 52) {
   return parts.join(' ');
 }
 
-export function shortCta(audience) {
-  if (audience === 'provider') return 'Meld je accommodatie aan';
-  if (audience === 'informative') return 'Lees verder';
-  return 'Vind jouw verblijf';
+export function shortCta(audience, language = 'nl') {
+  if (audience === 'provider') return language === 'en' ? 'List your stay' : language === 'de' ? 'Unterkunft anmelden' : 'Meld je accommodatie aan';
+  if (audience === 'informative') return language === 'en' ? 'Read the tips' : language === 'de' ? 'Lies die Tipps' : 'Lees de tips';
+  return language === 'en' ? 'Find your stay' : language === 'de' ? 'Finde deine Unterkunft' : 'Vind jouw verblijf';
 }
 
 export async function inspectPhoto(path) {

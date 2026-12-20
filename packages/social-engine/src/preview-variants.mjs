@@ -1,6 +1,7 @@
-/** Visual Engine V2.2 templates.
- *  Cinematic is the primary social template.
- *  Editorial is the secondary template for informative content.
+/** Official Social Visual Templates V2.2.
+ *  Cinematic is the primary template for walkers and accommodation providers.
+ *  Editorial is the secondary template for informative and educational posts.
+ *  Typography, colours, CTA style, logo position and proportions are locked.
  */
 
 import { existsSync } from 'node:fs';
@@ -309,10 +310,10 @@ export async function renderTemplate(payload) {
   const headlineContrast = rendered.contrast;
   const ctaContrast = contrastRatio(hexLuminance(COLORS.deep), hexLuminance(COLORS.orange));
   const photoCheck = await regionStats(composed, {
-    left: 12,
-    top: spec.marginTop + logo.height + 24,
-    width: Math.min(220, width - 24),
-    height: 80,
+    left: Math.round(width * 0.28),
+    top: Math.round(photoBox.height * 0.28),
+    width: Math.min(240, width - Math.round(width * 0.28) - 12),
+    height: Math.min(90, Math.max(24, photoBox.height - Math.round(photoBox.height * 0.28) - 12)),
   });
   const sourceCheck = await regionStats(photo.buffer, {
     left: 0,
