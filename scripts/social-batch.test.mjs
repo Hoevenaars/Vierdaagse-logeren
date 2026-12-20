@@ -11,9 +11,11 @@ import {
   importTexts,
   processBatch,
   regenerateBatchPost,
+  recordRightsAudit,
   scheduleBatch,
   updateBatchPost,
 } from '../packages/social-engine/src/batch.mjs';
+import { fixtureRightsAudit } from '../packages/social-engine/src/rights.mjs';
 import { emptyState, publishDue } from '../packages/social-engine/src/engine.mjs';
 import { handleMcp } from '../packages/social-engine/src/mcp.mjs';
 import { readState, writeState } from '../packages/social-engine/src/store.mjs';
@@ -100,6 +102,9 @@ test('batch import, matching, review, approval and simulated publish', () => {
   }
 
   assert.throws(() => approveBatchPosts(state, batch.id, processed.posts.map((post) => post.id), 'cursor'), /eigenaar/);
+  const blocked = approveBatchPosts(state, batch.id, processed.posts.map((post) => post.id), 'owner');
+  assert.equal(blocked.approved.length, 0);
+  for (const photo of state.media) recordRightsAudit(state, photo.id, fixtureRightsAudit(), 'owner');
   const approved = approveBatchPosts(state, batch.id, processed.posts.map((post) => post.id), 'owner');
   assert.equal(approved.approved.length, processed.posts.length);
   scheduleBatch(state, batch.id, 'owner');
@@ -122,7 +127,7 @@ test('batch import, matching, review, approval and simulated publish', () => {
   second.postIds.push('extra-approved');
   scheduleBatch(state, second.id, 'owner');
   assert.notEqual(second.status, 'scheduled');
-  assert.match(second.missing.join(' '), /tijdslots/);
+  assert.match(second.missing.join(' '), /fotorechten/);
 
   const edited = updateBatchPost(state, scheduled[0].id, { caption: scheduled[0].caption + ' Aangepast.' }, 'owner');
   assert.equal(edited.status, 'pending_review');

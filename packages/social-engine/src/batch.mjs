@@ -14,6 +14,7 @@ import { templateFor } from './templates.mjs';
 import { compactHeadline, shortCta } from './visual-engine.mjs';
 import { variantForContent, visualCta, visualHeadline } from './visual-copy.mjs';
 import { inventoryWebsiteContent, pickWebsiteBriefs, syncContentLibrary } from './content-library.mjs';
+import { assessPhotoRights, unverifiedRightsAudit } from './rights.mjs';
 
 const IMAGE_TYPES = Object.freeze({
   'image/jpeg': 'jpg',
@@ -103,6 +104,9 @@ export function importImage(state, batchId, file, actor = 'owner') {
     owner: actor,
     rightsConfirmed: file.rightsConfirmed === true,
     rightsStatus: file.rightsConfirmed === true ? 'cleared' : 'unconfirmed',
+    rightsAudit: unverifiedRightsAudit(file.rightsConfirmed === true
+      ? 'Upload of aanvinken is geen bewijs van publicatierechten.'
+      : 'Geen aantoonbaar bewijs van publicatierechten.'),
     focusX: Number.isFinite(Number(file.focusX)) ? Number(file.focusX) : 0.5,
     focusY: Number.isFinite(Number(file.focusY)) ? Number(file.focusY) : 0.48,
     categories: file.categories || [],
@@ -346,6 +350,7 @@ export function processBatch(state, batchId, actor = 'owner') {
     post.photoFilename = photo.filename;
     post.rightsStatus = photo.rightsStatus;
     post.rightsConfirmed = photo.rightsConfirmed === true;
+    post.rightsAudit = photo.rightsAudit || unverifiedRightsAudit();
     post.photoRelevance = matched.relevance;
     post.visualGate = visualGate;
     post.renderPath = renderPath;
@@ -458,7 +463,33 @@ function sourceRef(brief) {
 
 function photoRightsOk(state, post) {
   const photo = state.media.find((row) => row.id === post.sourcePhotoId);
-  return Boolean(photo?.rightsConfirmed && post.rightsConfirmed);
+  return assessPhotoRights(photo).ok;
+}
+
+export function recordRightsAudit(state, mediaId, audit, actor = 'owner') {
+  if (actor !== 'owner') throw new Error('Alleen de eigenaar mag rechten vastleggen.');
+  const photo = state.media.find((row) => row.id === mediaId);
+  if (!photo) throw new Error('Foto niet gevonden.');
+  const next = { ...unverifiedRightsAudit(), ...audit };
+  if (!['verified', 'review_required', 'blocked'].includes(next.status)) {
+    throw new Error('Rechtenstatus moet verified, review_required of blocked zijn.');
+  }
+  const assessed = assessPhotoRights({ rightsAudit: next });
+  if (next.status === 'verified' && !assessed.ok) throw new Error(assessed.reason);
+  photo.rightsAudit = assessed.ok ? { ...next, status: 'verified', flag: null, reason: '' } : { ...next, flag: next.flag || 'rights_unverified' };
+  photo.rightsStatus = assessed.ok ? 'verified' : (next.status === 'review_required' ? 'review_required' : 'rights_unverified');
+  for (const post of state.posts.filter((row) => row.sourcePhotoId === photo.id)) {
+    post.rightsAudit = photo.rightsAudit;
+    post.rightsStatus = photo.rightsStatus;
+    if (post.status === 'approved' || post.status === 'scheduled') {
+      post.status = 'pending_review';
+      post.approvedContentVersion = null;
+      post.approvedRenderHash = null;
+      post.scheduledAt = null;
+      post.history.push({ at: new Date().toISOString(), actor, action: 'rights_audit_changed' });
+    }
+  }
+  return photo;
 }
 
 function postBlocked(state, post) {
@@ -484,7 +515,7 @@ export function approveBatchPost(state, postId, actor = 'owner', acknowledgeWarn
   if (!post) throw new Error('Post niet gevonden.');
   if (post.status !== 'pending_review') throw new Error('Alleen een post in review kan worden goedgekeurd.');
   if (post.staleSource) throw new Error('Bron is gewijzigd. Controleer de post opnieuw.');
-  if (!photoRightsOk(state, post)) throw new Error('Fotorechten zijn niet bevestigd.');
+  if (!photoRightsOk(state, post)) throw new Error(assessPhotoRights(state.media.find((row) => row.id === post.sourcePhotoId)).reason || 'Fotorechten zijn niet aantoonbaar vastgelegd.');
   if (post.visualGate?.ok !== true) throw new Error(post.visualGate?.errors?.join(' ') || 'Visuele kwaliteitscontrole is niet geslaagd.');
   if (post.contentGate && post.contentGate.ok !== true) throw new Error(post.contentGate.errors?.join(' ') || 'Inhoudelijke kwaliteitscontrole is niet geslaagd.');
   if (post.warnings?.length && !acknowledgeWarnings) {
@@ -519,7 +550,13 @@ export function scheduleBatch(state, batchId, actor = 'owner') {
   const batch = findBatch(state, batchId);
   const approved = batch.postIds
     .map((id) => state.posts.find((post) => post.id === id))
-    .filter((post) => post && post.status === 'approved' && post.visualGate?.ok === true);
+    .filter((post) => post && post.status === 'approved' && post.visualGate?.ok === true && photoRightsOk(state, post));
+  const rightsBlocked = batch.postIds
+    .map((id) => state.posts.find((post) => post.id === id))
+    .filter((post) => post && post.status === 'approved' && !photoRightsOk(state, post));
+  if (rightsBlocked.length) {
+    batch.missing = [...(batch.missing || []), `${rightsBlocked.length} goedgekeurde posts hebben geen aantoonbare fotorechten.`];
+  }
   const existing = state.posts.map((post) => post.scheduledAt).filter(Boolean);
   const slots = planSlots(batch.periodStart, batch.periodEnd, approved.length, existing);
   approved.forEach((post, index) => {
@@ -529,6 +566,8 @@ export function scheduleBatch(state, batchId, actor = 'owner') {
   const unscheduled = approved.filter((post) => post.status !== 'scheduled');
   if (unscheduled.length) {
     batch.missing = [...(batch.missing || []), `Onvoldoende vrije tijdslots voor ${unscheduled.length} goedgekeurde posts.`];
+  }
+  if (unscheduled.length || rightsBlocked.length) {
     batch.status = 'partially_approved';
   } else {
     batch.status = 'scheduled';
@@ -580,6 +619,7 @@ function rerenderPost(state, post) {
   post.photoFilename = photo.filename;
   post.rightsConfirmed = photo.rightsConfirmed === true;
   post.rightsStatus = photo.rightsStatus;
+  post.rightsAudit = photo.rightsAudit || unverifiedRightsAudit();
 }
 
 export function updateBatchPost(state, postId, patch, actor = 'owner') {

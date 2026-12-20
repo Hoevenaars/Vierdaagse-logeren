@@ -4,6 +4,7 @@
  */
 
 import { randomUUID } from 'node:crypto';
+import { assessPhotoRights } from './rights.mjs';
 import {
   BRAND_ASSETS,
   assertNoGeneratedLogo,
@@ -150,9 +151,16 @@ export function submitForReview(state, id, actor = 'owner') {
   return post;
 }
 
+function batchRightsOk(state, post) {
+  if (!post.batchId && !post.sourcePhotoId) return true;
+  const photo = (state.media || []).find((row) => row.id === post.sourcePhotoId);
+  return assessPhotoRights(photo).ok;
+}
+
 export function approvePost(state, id, actor = 'owner', comment = '') {
   if (actor !== 'owner') throw new Error('Alleen de eigenaar mag goedkeuren.');
   const post = findPost(state, id);
+  if (!batchRightsOk(state, post)) throw new Error('Fotorechten zijn niet aantoonbaar vastgelegd.');
   transition(post, 'approved');
   post.history.push({ at: nowIso(), actor, action: 'approved', comment: String(comment || '').slice(0, 500) });
   return post;
@@ -172,6 +180,7 @@ export function schedulePost(state, id, scheduledAt, actor = 'owner') {
   if (post.status !== 'approved') {
     throw new Error('Eerst goedkeuren, daarna inplannen.');
   }
+  if (!batchRightsOk(state, post)) throw new Error('Fotorechten zijn niet aantoonbaar vastgelegd.');
   const when = new Date(scheduledAt);
   if (Number.isNaN(when.getTime())) throw new Error('Ongeldige plantijd.');
   transition(post, 'scheduled');
@@ -229,7 +238,7 @@ export function publishDue(state, now = new Date(), actor = 'system') {
       post.history.push({ at: nowIso(now), actor, action: 'missing_render' });
       continue;
     }
-    if (post.batchId && (post.approvedContentVersion !== post.contentVersion || post.staleSource || !post.rightsConfirmed)) {
+    if (post.batchId && (post.approvedContentVersion !== post.contentVersion || post.staleSource || !batchRightsOk(state, post))) {
       post.status = 'failed';
       post.history.push({ at: nowIso(now), actor, action: 'invalid_approved_version' });
       continue;
