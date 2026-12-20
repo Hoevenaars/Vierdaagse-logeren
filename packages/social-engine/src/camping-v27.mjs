@@ -46,14 +46,14 @@ export const CAMPING_POSTS_V27 = Object.freeze([
   { id: 'host-small', audience: 'provider', category: 'boerencampings', imageId: 'ai-camping-06', variant: 'cinematic', headline: 'Ook een kleine camping\nkan zich aanmelden.', caption: 'Een kleinschalige camping kan zich aanmelden met type, plaats en capaciteit. Aanmelden is gratis en geen belofte van boekingen.', cta: PROVIDER_CTAS.latenZien, source: SOURCE.aanbieden },
   { id: 'host-camper', audience: 'provider', category: 'campers-caravans', imageId: 'ai-camping-12', variant: 'cinematic', headline: 'Laat zien of je een\ncamperplaats aanbiedt.', caption: 'Noem of je een tentplek, caravanplaats of camperplaats aanbiedt. Wandelaars zoeken op nachten en het soort verblijf.', cta: PROVIDER_CTAS.latenZien, source: SOURCE.campings },
   { id: 'host-group', audience: 'provider', category: 'groepskamperen', imageId: 'ai-camping-03', variant: 'cinematic', headline: 'Kun je een wandelgroep\nbij elkaar zetten?', caption: 'Noem hoeveel personen je kunt ontvangen en welke nachten. Jij bepaalt zelf of een aanvraag interessant is.', cta: PROVIDER_CTAS.bereik, source: SOURCE.aanbieden },
-  { id: 'host-how', audience: 'provider', category: 'aanbieders-werven', imageId: null, variant: 'editorial', headline: 'Zo werkt aanmelden\nvoor een camping.', caption: 'Je meldt je camping aan met een paar basisgegevens. Daarna kijken wij welke zoekaanvragen bij type, plaats en capaciteit kunnen passen.', cta: PROVIDER_CTAS.hoe, source: SOURCE.aanbieden },
-  { id: 'host-needs', audience: 'provider', category: 'voorzieningen', imageId: null, variant: 'editorial', headline: 'Wandelaars vragen naar\nsanitair en de route.', caption: 'Wandelaars letten op reistijd naar de Wedren, sanitair, stroom, parkeren en nachtrust. Een duidelijke omschrijving helpt hen om te kiezen.', cta: PROVIDER_CTAS.latenZien, source: SOURCE.campings },
-  { id: 'host-farm', audience: 'provider', category: 'boerencampings', imageId: null, variant: 'cinematic', headline: 'Bied je een boerencamping\nof minicamping aan?', caption: 'Noem dat het om een camping gaat, in welke plaats die ligt en hoeveel plaatsen je hebt. Contactgegevens delen we pas na afzonderlijke toestemming.', cta: PROVIDER_CTAS.aanmelden, source: SOURCE.aanbieden },
-  { id: 'host-week', audience: 'provider', category: 'vierdaagsecampings', imageId: null, variant: 'cinematic', headline: 'Nieuwe camping,\nnog weinig bekend?', caption: 'Ook een camping die net open is kan zich aanmelden. Wandelaars zoeken tijdens de Vierdaagse een slaapplek. Jij bepaalt zelf welke aanvraag interessant is.', cta: PROVIDER_CTAS.bereik, source: SOURCE.aanbieden },
+  { id: 'host-how', audience: 'provider', category: 'aanbieders-werven', imageId: 'ai-camping-06', variant: 'editorial', headline: 'Zo werkt aanmelden\nvoor een camping.', caption: 'Je meldt je camping aan met een paar basisgegevens. Daarna kijken wij welke zoekaanvragen bij type, plaats en capaciteit kunnen passen.', cta: PROVIDER_CTAS.hoe, source: SOURCE.aanbieden },
+  { id: 'host-needs', audience: 'provider', category: 'voorzieningen', imageId: 'ai-camping-10', variant: 'editorial', headline: 'Wandelaars vragen naar\nsanitair en de route.', caption: 'Wandelaars letten op reistijd naar de Wedren, sanitair, stroom, parkeren en nachtrust. Een duidelijke omschrijving helpt hen om te kiezen.', cta: PROVIDER_CTAS.latenZien, source: SOURCE.campings },
+  { id: 'host-farm', audience: 'provider', category: 'boerencampings', imageId: 'ai-camping-02', variant: 'cinematic', headline: 'Bied je een boerencamping\nof minicamping aan?', caption: 'Noem dat het om een camping gaat, in welke plaats die ligt en hoeveel plaatsen je hebt. Contactgegevens delen we pas na afzonderlijke toestemming.', cta: PROVIDER_CTAS.aanmelden, source: SOURCE.aanbieden },
+  { id: 'host-week', audience: 'provider', category: 'vierdaagsecampings', imageId: 'ai-camping-01', variant: 'cinematic', headline: 'Nieuwe camping,\nnog weinig bekend?', caption: 'Ook een camping die net open is kan zich aanmelden. Wandelaars zoeken tijdens de Vierdaagse een slaapplek. Jij bepaalt zelf welke aanvraag interessant is.', cta: PROVIDER_CTAS.bereik, source: SOURCE.aanbieden },
   { id: 'tip-check', audience: 'tip', category: 'voorzieningen', imageId: 'ai-camping-11', variant: 'editorial', headline: 'Waar let je op bij\neen Vierdaagsecamping?', caption: 'Kijk naar de reistijd naar de Wedren, ook vroeg in de ochtend. Vraag ook naar de totale prijs, toeslagen, minimumverblijf en annuleringsvoorwaarden.', cta: WALKER_CTAS.letten, source: SOURCE.campings },
-  { id: 'tip-type', audience: 'tip', category: 'campers-caravans', imageId: null, variant: 'editorial', headline: 'Tent, caravan of camper:\nhet begint bij je plek.', caption: 'Kies eerst hoe je wilt kamperen. Daarna pas de ligging. Een tent, caravan en camper stellen andere eisen aan de plaats.', cta: WALKER_CTAS.vergelijken, source: SOURCE.campings },
+  { id: 'tip-type', audience: 'tip', category: 'campers-caravans', imageId: 'ai-camping-04', variant: 'editorial', headline: 'Tent, caravan of camper:\nhet begint bij je plek.', caption: 'Kies eerst hoe je wilt kamperen. Daarna pas de ligging. Een tent, caravan en camper stellen andere eisen aan de plaats.', cta: WALKER_CTAS.vergelijken, source: SOURCE.campings },
   { id: 'tip-route', audience: 'tip', category: 'buiten-nijmegen', imageId: 'ai-camping-15', variant: 'editorial', headline: 'Reken de vroege route\nnaar de start mee.', caption: 'Controleer de verbinding vroeg in de ochtend, niet alleen de afstand overdag. Na de finish moet de terugweg ook haalbaar zijn.', cta: WALKER_CTAS.letten, source: SOURCE.campings },
-  { id: 'tip-nights', audience: 'tip', category: 'vierdaagsecampings', imageId: null, variant: 'editorial', headline: 'Plan je campingnachten\nrond je aanmelding.', caption: 'Plan je aankomst voor je aanmeldmoment en je vertrek na de laatste wandeldag. Geef die nachten door als je je zoektocht start.', cta: WALKER_CTAS.zoeken, source: SOURCE.zoeken },
+  { id: 'tip-nights', audience: 'tip', category: 'vierdaagsecampings', imageId: 'ai-camping-08', variant: 'editorial', headline: 'Plan je campingnachten\nrond je aanmelding.', caption: 'Plan je aankomst voor je aanmeldmoment en je vertrek na de laatste wandeldag. Geef die nachten door als je je zoektocht start.', cta: WALKER_CTAS.zoeken, source: SOURCE.zoeken },
 ]);
 
 const ARTIFICIAL = [/ontdek de magie/i, /jouw uitvalsbasis/i, /een goede nachtrust begint hier/i, /vind jouw verblijf rond nijmegen/i];
@@ -72,23 +72,45 @@ export function assessCampingPost(post, recent = []) {
   return { ok: errors.length === 0, errors };
 }
 
+function usableCampingImages(images) {
+  return images.filter((image) => image.id.startsWith('ai-camping-') && image.rightsAudit?.status === 'verified' && image.usable === true && image.illustrativeOnly === true);
+}
+
 export function buildCampingBatch(images) {
+  const pool = usableCampingImages(images);
+  const reserved = new Set(CAMPING_POSTS_V27.map((post) => post.imageId).filter(Boolean));
   const used = new Set();
+  const counts = new Map();
+  let previousId = null;
   return CAMPING_POSTS_V27.map((post) => {
-    const image = post.imageId ? images.find((item) => item.id === post.imageId) : null;
-    const rightsOk = image?.rightsAudit?.status === 'verified' && image.usable === true && image.illustrativeOnly === true;
-    const take = rightsOk && !used.has(image.id);
-    if (take) used.add(image.id);
+    const preferred = post.imageId ? pool.find((item) => item.id === post.imageId && item.id !== previousId) : null;
+    const unused = pool.find((item) => !used.has(item.id) && !reserved.has(item.id) && item.id !== previousId)
+      || pool.find((item) => !used.has(item.id) && item.id !== previousId);
+    const reused = [...pool]
+      .filter((item) => item.id !== previousId)
+      .sort((a, b) => (counts.get(a.id) || 0) - (counts.get(b.id) || 0) || a.id.localeCompare(b.id))[0] || null;
+    const image = preferred || unused || reused;
+    const reusedImage = Boolean(image && used.has(image.id));
+    if (image) {
+      used.add(image.id);
+      counts.set(image.id, (counts.get(image.id) || 0) + 1);
+      previousId = image.id;
+    }
     const quality = assessCampingPost(post, CAMPING_POSTS_V27);
     return {
       ...post,
-      image: take ? image : null,
-      rightsStatus: take ? 'verified' : 'geen_beeld',
-      illustrative: take,
-      disclosure: take ? 'Illustratief AI-sfeerbeeld, geen foto van een aangesloten camping.' : 'Geen ongebruikt, scherp en geverifieerd beeld.',
+      image: image || null,
+      reused: reusedImage,
+      rightsStatus: image ? 'verified' : 'geen_beeld',
+      illustrative: Boolean(image),
+      disclosure: image
+        ? (reusedImage
+          ? 'Illustratief AI-sfeerbeeld, hergebruikt omdat er geen ongebruikt beeld meer is. Geen foto van een aangesloten camping.'
+          : 'Illustratief AI-sfeerbeeld, geen foto van een aangesloten camping.')
+        : 'Geen geverifieerd beeld.',
       quality,
       publication: 'blocked',
-      status: take && quality.ok ? 'concept' : 'needs_media',
+      status: image && quality.ok ? 'concept' : 'needs_media',
     };
   });
 }

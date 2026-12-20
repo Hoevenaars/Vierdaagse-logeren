@@ -11,8 +11,11 @@ test('v2.7 camping batch keeps audience split, unique copy and verified images',
   assert.equal(posts.filter((post) => post.audience === 'tip').length, 4);
   assert.equal(new Set(posts.map((post) => post.headline)).size, 20);
   assert.equal(new Set(posts.map((post) => post.caption)).size, 20);
-  const used = posts.filter((post) => post.image).map((post) => post.image.id);
-  assert.equal(new Set(used).size, used.length);
+  assert.equal(posts.filter((post) => post.image).length, 20);
+  assert.ok(posts.every((post) => post.image));
+  for (let index = 1; index < posts.length; index += 1) {
+    assert.notEqual(posts[index].image.id, posts[index - 1].image.id);
+  }
   assert.ok(posts.every((post) => post.quality.ok));
   assert.ok(posts.every((post) => post.publication === 'blocked'));
   assert.ok(posts.filter((post) => post.image).every((post) => post.rightsStatus === 'verified' && post.illustrative));
