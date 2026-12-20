@@ -21,3 +21,6 @@ npm-debug.log*
 
 # local potrace scratch files
 brand/.trace-work/
+
+# local social studio store
+.data/

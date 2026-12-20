@@ -8,6 +8,7 @@ const robots=read(join(root,'robots.txt'));
 assert.match(robots,/^User-agent: \*$/m);
 assert.match(robots,/^Allow: \/$/m);
 assert.match(robots,/^Disallow: \/admin\$$/m);
+assert.match(robots,/^Disallow: \/studio\$$/m);
 assert.match(robots,/^Disallow: \/api\$$/m);
 assert.match(robots,/^Sitemap: https:\/\/www\.vierdaagselogeren\.nl\/sitemap-index\.xml$/m);
 const sitemapFiles=readdirSync(root).filter(x=>/^sitemap-\d+\.xml$/.test(x));

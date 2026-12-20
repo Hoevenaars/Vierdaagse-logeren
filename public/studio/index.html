@@ -1,0 +1,65 @@
+<!doctype html>
+<html lang="nl">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex,nofollow">
+  <meta name="referrer" content="no-referrer">
+  <title>Social studio | Vierdaagse Logeren</title>
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="/studio/studio.css">
+  <script type="module" src="/admin/brand.js"></script>
+  <script src="/studio/studio.js" defer></script>
+</head>
+<body>
+  <header>
+    <div class="top">
+      <img data-brand-logo src="/brand/logo-horizontal.svg" alt="Vierdaagse Logeren" width="168" height="54">
+      <p class="banner">Simulatie · geen live Instagram of Facebook · €0 extra hosting</p>
+    </div>
+  </header>
+  <main>
+    <h1>Social studio</h1>
+    <p class="lead">VierdaagseLogeren.nl beheert content en merkbestanden. Deze studio keurt goed, plant in en publiceert alleen gesimuleerd.</p>
+    <p id="notice" class="error" role="status" hidden></p>
+
+    <section class="panel">
+      <h2>1. Concept</h2>
+      <form id="idea-form">
+        <label>Titel <input name="title" required maxlength="160" placeholder="Vierdaagse-week: slaapplek bij Nijmegen"></label>
+        <label>Notitie <textarea name="notes" maxlength="2000" rows="2"></textarea></label>
+        <button class="primary" type="submit">Concept opslaan</button>
+      </form>
+      <div id="ideas" class="rows"></div>
+    </section>
+
+    <section class="panel">
+      <h2>2. Conceptpost</h2>
+      <form id="draft-form">
+        <label>Tekst <textarea name="caption" required maxlength="2200" rows="3" placeholder="Vierdaagse Logeren: slaapplekken rond Nijmegen."></textarea></label>
+        <fieldset>
+          <legend>Kanalen</legend>
+          <label><input type="checkbox" name="facebook" checked> Facebook</label>
+          <label><input type="checkbox" name="instagram" checked> Instagram</label>
+        </fieldset>
+        <label>Officieel merkbeeld
+          <select name="media" id="media"></select>
+        </label>
+        <button class="primary" type="submit">Conceptpost maken</button>
+      </form>
+    </section>
+
+    <section class="panel">
+      <h2>3. Goedkeuring en planning</h2>
+      <div id="posts" class="rows"></div>
+    </section>
+
+    <section class="panel">
+      <h2>4. Kalender en simulatie</h2>
+      <button id="publish-due" class="primary" type="button">Publiceer vervallen posts gesimuleerd</button>
+      <div id="calendar" class="rows"></div>
+      <div id="log" class="rows"></div>
+    </section>
+  </main>
+</body>
+</html>

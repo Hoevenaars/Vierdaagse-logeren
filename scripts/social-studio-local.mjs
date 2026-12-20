@@ -1,0 +1,71 @@
+#!/usr/bin/env node
+/** Local €0 studio. Binds to loopback only. Never talks to Meta. */
+
+import { createServer } from 'node:http';
+import { readFileSync, existsSync } from 'node:fs';
+import { extname, join } from 'node:path';
+import { fileURLToPath } from 'node:url';
+import studio from '../api/social-studio.ts';
+import mcp from '../api/social-mcp.ts';
+import cron from '../api/social-cron.ts';
+
+process.env.SOCIAL_STUDIO_LOCAL = '1';
+process.env.SOCIAL_STORE_PATH ||= fileURLToPath(new URL('../.data/social-studio.json', import.meta.url));
+
+const root = fileURLToPath(new URL('../public', import.meta.url));
+const types = {
+  '.html': 'text/html; charset=utf-8',
+  '.js': 'text/javascript; charset=utf-8',
+  '.css': 'text/css; charset=utf-8',
+  '.svg': 'image/svg+xml',
+  '.png': 'image/png',
+  '.ico': 'image/x-icon',
+  '.mjs': 'text/javascript; charset=utf-8',
+};
+
+function send(res, status, body, headers = {}) {
+  res.writeHead(status, headers);
+  res.end(body);
+}
+
+function wrap(handler) {
+  return async (req, res, body) => {
+    const fake = {
+      statusCode: 200,
+      headers: {},
+      setHeader(key, value) { this.headers[key.toLowerCase()] = value; },
+      status(code) { this.statusCode = code; return this; },
+      json(payload) {
+        send(res, this.statusCode, JSON.stringify(payload), { 'content-type': 'application/json; charset=utf-8', ...this.headers });
+        return this;
+      },
+      end() { send(res, this.statusCode, '', this.headers); return this; },
+    };
+    req.body = body;
+    await handler(req, fake);
+  };
+}
+
+const server = createServer(async (req, res) => {
+  const url = new URL(req.url || '/', 'http://127.0.0.1:4177');
+  const chunks = [];
+  for await (const chunk of req) chunks.push(chunk);
+  const raw = Buffer.concat(chunks).toString('utf8');
+  let body = {};
+  if (raw) {
+    try { body = JSON.parse(raw); } catch { body = {}; }
+  }
+
+  if (url.pathname === '/api/social-studio') return wrap(studio)(req, res, body);
+  if (url.pathname === '/api/social-mcp') return wrap(mcp)(req, res, body);
+  if (url.pathname === '/api/social-cron') return wrap(cron)(req, res, body);
+
+  let file = url.pathname === '/studio' || url.pathname === '/studio/' ? '/studio/index.html' : url.pathname;
+  const path = join(root, file);
+  if (!path.startsWith(root) || !existsSync(path)) return send(res, 404, 'Niet gevonden');
+  send(res, 200, readFileSync(path), { 'content-type': types[extname(path)] || 'application/octet-stream' });
+});
+
+server.listen(4177, '127.0.0.1', () => {
+  console.log('Social studio: http://127.0.0.1:4177/studio/');
+});

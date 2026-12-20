@@ -1,0 +1,34 @@
+# Eigen social engine
+
+Deze motor is bewust klein. VierdaagseLogeren.nl blijft de bron voor content, goedkeuring en Brand Identity V1.0. Er is geen extra VPS, geen Postiz en geen BrightBean.
+
+## Kosten
+
+- Software: €0, eigen code in deze repo.
+- Hosting: dezelfde Vercel-site. Geen extra server.
+- Opslag nu: lokaal bestand `.data/social-studio.json`.
+- Later: dezelfde dedicated Supabase, zonder nieuw product.
+- Live Meta-publicatie: uit. Geen Instagram- of Facebook-account gekoppeld.
+
+Vercel Hobby-cron is te grof voor strakke posttijden. Daarom plant de studio zelf in, en publiceert een lokale of later goedgekeurde cron alleen gesimuleerd.
+
+## Lokaal
+
+```sh
+npx tsx scripts/social-studio-local.mjs
+```
+
+Open `http://127.0.0.1:4177/studio/`.
+
+## Regels
+
+- Alleen paden uit `src/lib/brand-assets.mjs`.
+- Instagram vereist een officieel beeld.
+- Alleen de eigenaar keurt goed en plant in.
+- Cursor/MCP mag concepten maken, niet goedkeuren of publiceren.
+- `instagram-512.png` blijft unpublished.
+- `SOCIAL_LIVE_PUBLISH` blijft uit tot aparte eigenaarsgoedkeuring.
+
+## Productie
+
+Deze code wijzigt de live site niet vanzelf. De studio-API blijft dicht zonder lokale vlag of bestaande owner-sessie. Geen cron in `vercel.json`.
