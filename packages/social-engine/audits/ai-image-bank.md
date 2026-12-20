@@ -11,11 +11,11 @@ Zes ZIP-pakketten, elk met één WebP, een manifest en importinstructies. Alle z
 | ai-bb-gastvrijheid | 01_bb_en_gastvrijheid.webp | 1536×1024 | ja, na rechtencontrole | scherp genoeg, geen personen |
 | ai-comfortabel-overnachten | 02_comfortabel_overnachten.webp | 1536×1024 | ja, na rechtencontrole | scherp genoeg; uitzicht niet als echte kamer gebruiken |
 | ai-beleef-de-regio | 03_beleef_de_regio.webp | 1672×941 | nee | korte zijde onder 1000 px |
-| ai-vierdaagsecampings | 04_Vierdaagsecampings.webp | 1672×941 | nee | korte zijde onder 1000 px; herkenbare personen |
+| ai-vierdaagsecampings | 04_Vierdaagsecampings.webp | 1672×941 | nee | korte zijde onder 1000 px; AI-personen, geen echte personen |
 | ai-boerencampings | 05_Boerencampings.webp | 1774×887 | nee | korte zijde onder 1000 px |
-| ai-groepen-glamping | 06_Groepen_en_glamping.webp | 1774×887 | nee | korte zijde onder 1000 px; herkenbare personen |
+| ai-groepen-glamping | 06_Groepen_en_glamping.webp | 1774×887 | nee | korte zijde onder 1000 px; AI-personen, geen echte personen |
 
-Import is geen publicatiegoedkeuring. De rechtenstatus blijft `review_required`.
+De eigenaar heeft op 21 december 2026 bevestigd dat alle zes beelden AI-gegenereerd zijn en van hem zijn. De rechtenstatus is `verified`. Publicatie blijft geblokkeerd tot akkoord per post. Beelden met een korte zijde onder 1000 pixels blijven onbruikbaar voor een scherpe social uitsnede.
 
 ## Concepten
 

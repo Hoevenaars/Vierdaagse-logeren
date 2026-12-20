@@ -39,7 +39,7 @@ export function buildConceptPosts(images, selectImage) {
       imageId: image?.id || null,
       imageFile: image?.file || null,
       imageNote: image
-        ? 'Voorgesteld AI-sfeerbeeld. Niet gekoppeld aan een echte accommodatie. Publicatie wacht op rechtencontrole.'
+        ? 'Voorgesteld AI-sfeerbeeld. Niet gekoppeld aan een echte accommodatie. Rechten zijn door de eigenaar bevestigd. Publicatie wacht op akkoord.'
         : 'Geen ongebruikt, scherp en passend beeld. Geen hergebruik om het aantal te halen.',
       disclosure: 'Sfeerbeeld, geen foto van een aangesloten accommodatie.',
     };

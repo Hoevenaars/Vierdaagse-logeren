@@ -13,7 +13,7 @@ test('six owner packs import as unique AI illustrations and stay unpublished', (
     assert.equal(image.aiGenerated, true);
     assert.equal(image.illustrativeOnly, true);
     assert.equal(image.publicationApproved, false);
-    assert.equal(assessPhotoRights({ hash: image.hash, rightsAudit: image.rightsAudit }).ok, false);
+    assert.equal(assessPhotoRights({ hash: image.hash, rightsAudit: image.rightsAudit }).ok, true);
     assert.ok(image.bytes < 8 * 1024 * 1024);
     assert.equal(image.orientation, 'landscape');
   }

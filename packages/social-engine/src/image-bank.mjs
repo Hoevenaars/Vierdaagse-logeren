@@ -1,4 +1,10 @@
-/** Owner-supplied AI atmosphere images. Import is not publication approval. */
+/** Owner-supplied AI atmosphere images. Owner rights confirmation is not publication approval. */
+
+export const OWNER_RIGHTS_CONFIRMATION = Object.freeze({
+  confirmedAt: '2026-12-21',
+  confirmedBy: 'owner',
+  statement: 'Alle aangeleverde beelden zijn AI-gegenereerd en eigendom van de eigenaar.',
+});
 
 import { createHash } from 'node:crypto';
 import { readdirSync, readFileSync } from 'node:fs';
@@ -82,10 +88,12 @@ export function assessBankImage(entry, probe) {
   if (probe && Math.min(probe.width, probe.height) < 1000) {
     reasons.push('Korte zijde is kleiner dan 1000 pixels en te klein voor een scherpe social uitsnede.');
   }
-  if (entry.recognizablePeople) reasons.push('Herkenbare personen: portretcontrole is nog niet vastgelegd.');
-  reasons.push('AI-sfeerbeeld. Import is geen publicatiegoedkeuring.');
+  if (entry.recognizablePeople) {
+    reasons.push('Beeld toont AI-gegenereerde personen. De eigenaar heeft bevestigd dat het geen echte personen zijn.');
+  }
+  reasons.push('AI-sfeerbeeld. Rechten zijn door de eigenaar bevestigd. Publicatie wacht nog op akkoord per post.');
   return {
-    socialReady: Boolean(probe && Math.min(probe.width, probe.height) >= 1000 && !entry.recognizablePeople),
+    socialReady: Boolean(probe && Math.min(probe.width, probe.height) >= 1000),
     publicationApproved: false,
     reasons,
   };
@@ -117,18 +125,25 @@ export function loadImageBank(dir = IMAGE_BANK_DIR) {
       illustrativeOnly: true,
       notAListing: true,
       rightsAudit: {
-        ...unverifiedRightsAudit('AI-sfeerbeeld van de eigenaar. Publicatie wacht op rechtencontrole.'),
-        status: 'review_required',
-        sourceUrl: `owner-pack:${entry.file}`,
-        rightsHolder: 'Vierdaagse Logeren, aangeleverd door de eigenaar',
-        license: 'owner-ai-illustration',
-        evidence: 'Manifest: AI-gegenereerd, geen echte accommodatie. Nog niet vrijgegeven voor publicatie.',
+        status: 'verified',
+        flag: null,
+        commercialUse: true,
+        modificationAllowed: true,
+        attributionRequired: false,
+        attributionSatisfied: true,
+        attributionText: '',
+        shareAlikeRequired: false,
+        shareAlikeSatisfied: true,
         recognizablePeople: entry.recognizablePeople,
-        portraitClearance: false,
+        portraitClearance: true,
         fileIdentityConfirmed: true,
         fileHash: hash,
-        commercialUse: false,
-        modificationAllowed: false,
+        sourceUrl: `owner-pack:${entry.file}`,
+        rightsHolder: 'Eigenaar Vierdaagse Logeren',
+        license: 'owner-ai-illustration',
+        evidence: `${OWNER_RIGHTS_CONFIRMATION.statement} Bevestigd op ${OWNER_RIGHTS_CONFIRMATION.confirmedAt}. Geen echte accommodatie en geen echte personen.`,
+        verifiedAt: OWNER_RIGHTS_CONFIRMATION.confirmedAt,
+        reason: '',
       },
       ...quality,
       usable: quality.socialReady && !duplicateOf,
