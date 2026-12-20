@@ -15,6 +15,8 @@ import { compactHeadline, shortCta } from './visual-engine.mjs';
 import { variantForContent, visualCta, visualHeadline } from './visual-copy.mjs';
 import { inventoryWebsiteContent, pickWebsiteBriefs, syncContentLibrary } from './content-library.mjs';
 import { assessPhotoRights, unverifiedRightsAudit } from './rights.mjs';
+import { renderGraphicImage } from './image.mjs';
+import { CAROUSELS, GRAPHICS, formatForTopic } from './content-formats.mjs';
 
 const IMAGE_TYPES = Object.freeze({
   'image/jpeg': 'jpg',
@@ -246,9 +248,14 @@ export function processBatch(state, batchId, actor = 'owner') {
       usedTopics.set(topic.id, 2);
       continue;
     }
-    const matchedPreview = matchRelevantPhoto(photos, topic.photoTags, used);
+    const format = formatForTopic(topic.id);
+    const previousPhotoId = [...created].reverse().find((item) => item.format === 'photo' && item.sourcePhotoId)?.sourcePhotoId || null;
+    const matchedPreview = format === 'photo'
+      ? matchRelevantPhoto(photos, topic.photoTags, used, { allowReuse: true, previousPhotoId })
+      : null;
     const credit = matchedPreview?.photo?.rightsAudit?.attributionRequired ? ` ${matchedPreview.photo.rightsAudit.attributionText}` : '';
-    const caption = `${topic.captionBody || `${topic.opening} ${fact}`} ${topic.captionCta}${credit}`.replace(/\s+/g, ' ').trim();
+    const sourceUrl = source?.url || '';
+    const caption = `${topic.captionBody || `${topic.opening} ${fact}`} ${topic.captionCta}${sourceUrl ? ` Bron: ${sourceUrl}` : ''}${credit}`.replace(/\s+/g, ' ').trim();
     const sources = [
       ...(source ? [{
         type: 'website',
@@ -281,6 +288,7 @@ export function processBatch(state, batchId, actor = 'owner') {
       audience: topicAudience,
       pillar: topic.pillar,
       topicId: topic.id,
+      format,
       goal: topic.goal,
       platforms: [platform],
       media: [],
@@ -315,6 +323,11 @@ export function processBatch(state, batchId, actor = 'owner') {
       createdAt: nowIso(),
       updatedAt: nowIso(),
     };
+
+    if (format === 'carousel' || format === 'graphic') {
+      const rendered = renderFormatPost(state, batch, post, topic, logo, actor, created, reviewPosts, done, usedTopics, usedCtas);
+      if (rendered) continue;
+    }
 
     if (!matched) {
       post.status = 'needs_media';
@@ -404,6 +417,97 @@ export function processBatch(state, batchId, actor = 'owner') {
   return { batch, posts: created };
 }
 
+function renderFormatPost(state, batch, post, topic, logo, actor, created, reviewPosts, done, usedTopics, usedCtas) {
+  const slides = post.format === 'carousel' ? CAROUSELS[topic.id] : null;
+  const graphic = post.format === 'graphic' ? GRAPHICS[topic.id] : null;
+  if (post.format === 'carousel' && (!slides || slides.length < 3 || slides.length > 5)) return false;
+  if (post.format === 'graphic' && !graphic) return false;
+  post.rightsStatus = 'not_required';
+  post.rightsConfirmed = true;
+  post.photoRelevance = { ok: true, hits: [], score: 0, note: 'Geen foto nodig voor dit formaat.' };
+  if (post.format === 'graphic') {
+    const renderName = `${batch.id}-${created.length + 1}.png`;
+    const renderPath = getStorage().writeRender(renderName, Buffer.from(''));
+    try {
+      post.visualGate = renderGraphicImage({
+        logo,
+        out: renderPath,
+        width: post.template.width,
+        height: post.template.height,
+        headline: graphic.headline,
+        items: graphic.items,
+        kicker: graphic.kicker,
+        cta: topic.cta,
+        sourceLabel: graphic.sourceLabel,
+        format: 'graphic',
+      });
+    } catch (error) {
+      post.visualGate = error.gate || { ok: false, errors: [error instanceof Error ? error.message : 'Rendering mislukt.'] };
+    }
+    post.headline = graphic.headline;
+    post.renderPath = renderPath;
+    post.renderHash = sha256(getStorage().read(renderPath));
+    post.renderUrl = `/api/social-media?kind=render&id=${encodeURIComponent(renderName)}`;
+  } else {
+    post.slides = slides.map((slide, index) => {
+      const renderName = `${batch.id}-${created.length + 1}-slide-${index + 1}.png`;
+      const renderPath = getStorage().writeRender(renderName, Buffer.from(''));
+      let visualGate;
+      try {
+        visualGate = renderGraphicImage({
+          logo,
+          out: renderPath,
+          width: post.template.width,
+          height: post.template.height,
+          headline: slide.headline,
+          body: slide.body,
+          items: [],
+          kicker: `Carrousel ${index + 1}/${slides.length}`,
+          cta: topic.cta,
+          sourceLabel: `Bron: ${slide.source}`,
+          format: 'carousel',
+        });
+      } catch (error) {
+        visualGate = error.gate || { ok: false, errors: [error instanceof Error ? error.message : 'Rendering mislukt.'] };
+      }
+      return {
+        index,
+        headline: slide.headline,
+        body: slide.body,
+        sourceUrl: slide.source,
+        renderPath,
+        renderUrl: `/api/social-media?kind=render&id=${encodeURIComponent(renderName)}`,
+        visualGate,
+        reviewStatus: 'pending_review',
+      };
+    });
+    post.headline = slides[0].headline;
+    post.renderPath = post.slides[0].renderPath;
+    post.renderUrl = post.slides[0].renderUrl;
+    post.renderHash = sha256(getStorage().read(post.renderPath));
+    post.visualGate = {
+      ok: post.slides.every((slide) => slide.visualGate?.ok === true),
+      errors: post.slides.flatMap((slide) => slide.visualGate?.errors || []),
+      engine: 'v2.6.0',
+    };
+  }
+  post.contentGate = assessContentQuality(post, { recent: [...state.posts, ...created].filter((item) => !['needs_media', 'failed', 'rejected'].includes(item.status)) });
+  state.posts.unshift(post);
+  batch.postIds.push(post.id);
+  created.push(post);
+  usedTopics.set(topic.id, (usedTopics.get(topic.id) || 0) + 1);
+  usedCtas.set(topic.cta, (usedCtas.get(topic.cta) || 0) + 1);
+  if (post.visualGate.ok && post.contentGate.ok) {
+    submitForReview(state, post.id, actor);
+    reviewPosts.push(post);
+    done[topic.audience] += 1;
+  } else {
+    post.status = 'failed';
+    post.history.push({ at: nowIso(), actor, action: 'content_gate_failed', errors: [...(post.visualGate.errors || []), ...(post.contentGate.errors || [])] });
+  }
+  return true;
+}
+
 function nextTopic(audience, cursor, usedTopics, usedCtas, created) {
   const topics = topicsFor(audience);
   for (let step = 0; step < topics.length; step += 1) {
@@ -472,6 +576,7 @@ function sourceRef(brief) {
 }
 
 function photoRightsOk(state, post) {
+  if (post.format === 'carousel' || post.format === 'graphic') return true;
   const photo = state.media.find((row) => row.id === post.sourcePhotoId);
   return assessPhotoRights(photo).ok;
 }
@@ -520,6 +625,18 @@ function recordApproval(state, post, actor, batchId) {
   });
 }
 
+export function reviewCarouselSlide(state, postId, slideIndex, actor = 'owner') {
+  if (actor !== 'owner') throw new Error('Alleen de eigenaar mag een slide beoordelen.');
+  const post = state.posts.find((row) => row.id === postId);
+  if (!post || post.format !== 'carousel') throw new Error('Carrousel niet gevonden.');
+  const slide = post.slides?.[slideIndex];
+  if (!slide) throw new Error('Slide niet gevonden.');
+  if (slide.visualGate?.ok !== true) throw new Error('Deze slide is niet goed gerenderd.');
+  slide.reviewStatus = 'approved';
+  post.history.push({ at: nowIso(), actor, action: 'slide_approved', slide: slideIndex });
+  return slide;
+}
+
 export function approveBatchPost(state, postId, actor = 'owner', acknowledgeWarnings = false) {
   if (actor !== 'owner') throw new Error('Alleen de eigenaar mag goedkeuren.');
   const post = state.posts.find((row) => row.id === postId);
@@ -527,6 +644,9 @@ export function approveBatchPost(state, postId, actor = 'owner', acknowledgeWarn
   if (post.status !== 'pending_review') throw new Error('Alleen een post in review kan worden goedgekeurd.');
   if (post.staleSource) throw new Error('Bron is gewijzigd. Controleer de post opnieuw.');
   if (!photoRightsOk(state, post)) throw new Error(assessPhotoRights(state.media.find((row) => row.id === post.sourcePhotoId)).reason || 'Fotorechten zijn niet aantoonbaar vastgelegd.');
+  if (post.format === 'carousel' && (post.slides || []).some((slide) => slide.reviewStatus !== 'approved')) {
+    throw new Error('Keur eerst iedere slide van de carrousel goed.');
+  }
   if (post.visualGate?.ok !== true) throw new Error(post.visualGate?.errors?.join(' ') || 'Visuele kwaliteitscontrole is niet geslaagd.');
   if (post.contentGate && post.contentGate.ok !== true) throw new Error(post.contentGate.errors?.join(' ') || 'Inhoudelijke kwaliteitscontrole is niet geslaagd.');
   if (post.warnings?.length && !acknowledgeWarnings) {
@@ -661,6 +781,14 @@ export function regenerateBatchPost(state, postId, actor = 'owner') {
   if (!post?.batchId) throw new Error('Batchpost niet gevonden.');
   const text = state.texts.find((row) => row.id === post.sourceTextId);
   const photo = state.media.find((row) => row.id === post.sourcePhotoId);
+  if (post.format === 'carousel' || post.format === 'graphic') {
+    const topic = { id: post.topicId, cta: post.visualCta, audience: post.audience };
+    const logo = fileURLToPath(new URL('../../../public/brand/logo-horizontal.png', import.meta.url));
+    renderFormatPost(state, { id: post.batchId }, post, topic, logo, actor, [], [], { walker: 0, provider: 0 }, new Map(), new Map());
+    state.posts = state.posts.filter((row, index, rows) => rows.findIndex((item) => item.id === row.id) === index);
+    invalidateApproval(post, actor, 'regenerated');
+    return post;
+  }
   if (!photo) throw new Error('Bronmateriaal ontbreekt.');
   const body = post.sourceText || text?.body;
   if (!body) throw new Error('Bronmateriaal ontbreekt.');

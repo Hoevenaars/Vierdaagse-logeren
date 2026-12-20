@@ -61,7 +61,7 @@ test('failed visual gate blocks approval and scheduling', async () => {
     title: 'Te klein',
     periodStart: '2027-07-12',
     periodEnd: '2027-07-20',
-    requestedCount: 1,
+    requestedCount: 6,
     sourceMode: 'owner',
   });
   const rgba = Buffer.alloc(640 * 480 * 4, 80);
@@ -73,11 +73,11 @@ test('failed visual gate blocks approval and scheduling', async () => {
     mime: 'image/png',
     buffer: readFileSync(photo),
     rightsConfirmed: true,
-    tags: ['wandelen', 'vierdaagse', 'nijmegen', 'hotel', 'kamer', 'overnachten'],
+    tags: ['wandelen', 'vierdaagse', 'nijmegen', 'hotel', 'kamer', 'overnachten', 'camping', 'tent'],
   });
   importTexts(state, batch.id, [{ body: 'Wandelaars zoeken een slaapplek rond Nijmegen.', audience: 'walker' }]);
   for (const photo of state.media) recordRightsAudit(state, photo.id, fixtureRightsAudit(photo.hash), 'owner');
-  const post = processBatch(state, batch.id).posts[0];
+  const post = processBatch(state, batch.id).posts.find((row) => row.format === 'photo');
   assert.equal(post.status, 'failed');
   assert.equal(post.visualGate.ok, false);
   assert.throws(() => approveBatchPost(state, post.id, 'owner', true), /review|kwaliteit|klein|uitsnede/i);
@@ -103,7 +103,7 @@ test('manual focus and template changes rerender without offering a failed post'
     title: 'Focus',
     periodStart: '2027-07-12',
     periodEnd: '2027-07-20',
-    requestedCount: 1,
+    requestedCount: 6,
     sourceMode: 'owner',
   });
   const photo = join(dir, 'foto.jpg');
@@ -119,7 +119,7 @@ test('manual focus and template changes rerender without offering a failed post'
   });
   importTexts(state, batch.id, [{ body: 'Wandelaars zoeken een slaapplek rond Nijmegen.', audience: 'walker' }]);
   for (const photo of state.media) recordRightsAudit(state, photo.id, fixtureRightsAudit(photo.hash), 'owner');
-  const post = processBatch(state, batch.id).posts[0];
+  const post = processBatch(state, batch.id).posts.find((row) => row.format === 'photo');
   assert.equal(post.status, 'pending_review');
   assert.equal(post.variant, 'cinematic');
   const before = post.renderHash;

@@ -61,7 +61,7 @@ test('upload limits, rights confirmation and approval bypass are enforced', () =
     title: 'Rechten',
     periodStart: '2027-07-12',
     periodEnd: '2027-07-30',
-    requestedCount: 1,
+    requestedCount: 6,
     sourceMode: 'owner',
   });
   const path = png(dir, 'a.png', 80);
@@ -80,7 +80,7 @@ test('upload limits, rights confirmation and approval bypass are enforced', () =
   assert.equal(imported.media.rightsConfirmed, false);
   importTexts(state, batch.id, [{ body: 'Wandelaars zoeken een slaapplek rond Nijmegen.', audience: 'walker' }]);
   const processed = processBatch(state, batch.id);
-  assert.equal(processed.status || processed.batch?.status, 'needs_input');
+  assert.ok(processed.posts.some((post) => post.format === 'photo' && post.status === 'needs_media') || processed.posts.every((post) => post.format !== 'photo'));
 
   const ok = importImage(state, batch.id, {
     filename: 'b.png',
@@ -92,10 +92,11 @@ test('upload limits, rights confirmation and approval bypass are enforced', () =
   assert.equal(ok.media.rightsStatus, 'cleared');
   assert.equal(ok.media.rightsAudit.flag, 'rights_unverified');
   const blocked = processBatch(state, batch.id);
-  assert.equal(blocked.posts[0].status, 'needs_media');
+  const blockedPhoto = blocked.posts.find((row) => row.format === 'photo');
+  assert.equal(blockedPhoto.status, 'needs_media');
   recordRightsAudit(state, ok.media.id, fixtureRightsAudit(ok.media.hash), 'owner');
   const again = processBatch(state, batch.id);
-  const post = again.posts.find((row) => row.status === 'pending_review');
+  const post = again.posts.find((row) => row.status === 'pending_review' && row.format === 'photo');
   assert.throws(() => approveBatchPost(state, post.id, 'cursor', true), /eigenaar/);
   approveBatchPost(state, post.id, 'owner', true);
   const logCount = state.approvalLog.length;
@@ -113,7 +114,7 @@ test('content edits invalidate approval and rerender headline changes', () => {
     title: 'Wijziging',
     periodStart: '2027-07-12',
     periodEnd: '2027-07-30',
-    requestedCount: 1,
+    requestedCount: 6,
     sourceMode: 'owner',
   });
   importImage(state, batch.id, {
@@ -125,7 +126,7 @@ test('content edits invalidate approval and rerender headline changes', () => {
   });
   importTexts(state, batch.id, [{ body: 'Wandelaars zoeken een slaapplek rond Nijmegen.', audience: 'walker' }]);
   for (const photo of state.media) recordRightsAudit(state, photo.id, fixtureRightsAudit(photo.hash), 'owner');
-  const post = processBatch(state, batch.id).posts[0];
+  const post = processBatch(state, batch.id).posts.find((row) => row.format === 'photo' && row.status === 'pending_review');
   approveBatchPost(state, post.id, 'owner', true);
   scheduleBatch(state, batch.id, 'owner');
   const before = post.renderHash;
@@ -200,7 +201,7 @@ test('refreshFromSource updates hash and requires reapproval; stale publish is b
     title: 'Bron',
     periodStart: '2027-09-01',
     periodEnd: '2027-09-30',
-    requestedCount: 1,
+    requestedCount: 6,
     sourceMode: 'website',
     language: 'nl',
   });
@@ -212,7 +213,7 @@ test('refreshFromSource updates hash and requires reapproval; stale publish is b
     tags: ['wandelen', 'vierdaagse', 'nijmegen', 'hotel', 'kamer', 'overnachten', 'accommodatie', 'camping', 'brug', 'stad'],
   });
   for (const photo of state.media) recordRightsAudit(state, photo.id, fixtureRightsAudit(photo.hash), 'owner');
-  const post = processBatch(state, batch.id).posts[0];
+  const post = processBatch(state, batch.id).posts.find((row) => row.format === 'photo' && row.status === 'pending_review');
   approveBatchPost(state, post.id, 'owner', true);
   const oldHash = post.websiteHash;
   state.contentLibrary = state.contentLibrary.map((item) => (
