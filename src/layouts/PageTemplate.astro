@@ -2,6 +2,7 @@
 import ContentPage from './ContentPage.astro';
 import type { Locale } from '../i18n/ui';
 import { marked } from 'marked';
+import { canonicalInternalHref } from '../i18n/utils';
 
 interface Veld {
   nl: string;
@@ -29,8 +30,9 @@ function veld(v: Veld): string {
 
 let inhoudMarkdown = veld(data.inhoud);
 for (const [placeholder, url] of Object.entries(links)) {
-  inhoudMarkdown = inhoudMarkdown.replaceAll(`{{${placeholder}}}`, url);
+  inhoudMarkdown = inhoudMarkdown.replaceAll(`{{${placeholder}}}`, canonicalInternalHref(url));
 }
+inhoudMarkdown = inhoudMarkdown.replace(/\]\((\/[^)]+)\)/g, (_match, path: string) => '](' + canonicalInternalHref(path) + ')');
 const inhoudHtml = marked.parse(inhoudMarkdown) as string;
 ---
 
