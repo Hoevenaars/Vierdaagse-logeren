@@ -68,3 +68,11 @@ Local `astro dev` at `http://localhost:4321`:
 - No merge.
 - Owner approval is still required for vector fidelity, 16 px favicon treatment, and any production release.
 - `.github/CODEOWNERS` requests review for brand masters. GitHub branch protection still has to be enabled by the owner.
+
+## Finalization review, 20 December 2026
+
+- `logo-master.svg` was compared again with `logo-approved-reference.png`. Composition, wordmark, pin, bridge, colours `#01321E` / `#F97502` and lockup proportions match. Mean channel difference remains 2.73.
+- Technical conclusion: the vector is ready for definitive owner approval.
+- `vector_status` stays `candidate_pending_owner_approval` until that explicit approval.
+- The current official 16 px pin is retained. No new logo variants were drawn.
+- Runtime logos load through `src/lib/brand-assets.mjs`. Instagram export `instagram-512.png` is present and unpublished.

@@ -16,3 +16,5 @@ python3 scripts/brand_export.py
 ```
 
 The approved PNG hash is checked before any export. Production release still needs owner approval.
+
+Runtime code loads logos through `src/lib/brand-assets.mjs`. Instagram uses `exports/final/instagram-512.png` and stays unpublished until a separate owner approval.

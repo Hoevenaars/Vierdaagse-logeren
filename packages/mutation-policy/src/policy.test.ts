@@ -37,6 +37,19 @@ describe('classifyMutation', () => {
     assert.equal(result.decision, 'pending_review');
   });
 
+  it('rejects autonomous logo or brand-asset changes', () => {
+    for (const field of ['logo', 'brand_asset'] as const) {
+      const result = classifyMutation({
+        field,
+        oldValue: '/brand/logo-horizontal.svg',
+        newValue: '/generated/logo.svg',
+        confidenceScore: 1,
+        sourceUrl: 'https://example.com',
+      });
+      assert.equal(result.decision, 'reject');
+    }
+  });
+
   it('requires a source URL for availability changes', () => {
     const result = classifyMutation({
       field: 'availability',

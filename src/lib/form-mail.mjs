@@ -1,10 +1,11 @@
 // Every form notification also goes to this inbox, next to OWNER_EMAIL.
 import { signupOutcome } from './signup-outcome.mjs';
+import { BRAND_SITE, brandAbsoluteUrl, officialBrandAsset } from './brand-assets.mjs';
 
 export const FORM_COPY_EMAIL = 'contact@kopvast.nl';
 
-const SITE = 'https://www.vierdaagselogeren.nl';
-const LOGO = `${SITE}/brand/logo-horizontal.png`;
+const SITE = BRAND_SITE;
+const LOGO = brandAbsoluteUrl(officialBrandAsset('horizontalPng'));
 
 const COLOR = {
   primary: '#0F6E56',

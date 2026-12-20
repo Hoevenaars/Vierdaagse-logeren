@@ -1,5 +1,16 @@
-# Brand masters require owner review. GitHub branch protection must still be
-# enabled separately; this file only requests review.
+# Brand masters and official public copies require owner review.
+# GitHub branch protection for these paths must still be enabled by the owner;
+# this file only requests review.
+/brand/ @Hoevenaars
 /brand/master/ @Hoevenaars
-/brand/BRAND_RULES.md @Hoevenaars
-/brand/ASSET_CHECKLIST.md @Hoevenaars
+/src/lib/brand-assets.mjs @Hoevenaars
+/public/brand/ @Hoevenaars
+/public/favicon.svg @Hoevenaars
+/public/favicon.ico @Hoevenaars
+/public/apple-touch-icon.png @Hoevenaars
+/public/icon-192.png @Hoevenaars
+/public/icon-512.png @Hoevenaars
+/public/og-image.png @Hoevenaars
+/public/logos/ @Hoevenaars
+/scripts/brand-assets.test.mjs @Hoevenaars
+/scripts/brand_export.py @Hoevenaars

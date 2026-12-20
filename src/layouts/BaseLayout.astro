@@ -12,7 +12,7 @@ import { languages, type Locale } from '../i18n/ui';
 import { useTranslations, getLocalizedPath } from '../i18n/utils';
 import { canonicalPagePath, isIndexablePath } from '../lib/seo-policy.mjs';
 import { providerCopy } from '../lib/provider-copy';
-import { BRAND_ASSETS, BRAND_LOGO_ALT } from '../lib/brand-assets.mjs';
+import { BRAND_ASSETS, BRAND_LOGO_ALT, BRAND_OG } from '../lib/brand-assets.mjs';
 
 interface Props {
   title: string;
@@ -71,6 +71,9 @@ const hreflangMap = {
     <meta property="og:description" content={description} />
     <meta property="og:url" content={canonicalUrl} />
     <meta property="og:image" content={ogImageUrl} />
+    <meta property="og:image:width" content={String(BRAND_OG.width)} />
+    <meta property="og:image:height" content={String(BRAND_OG.height)} />
+    <meta property="og:image:alt" content={BRAND_OG.alt} />
     <meta property="og:locale" content={locale === 'nl' ? 'nl_NL' : locale === 'de' ? 'de_DE' : 'en_US'} />
     <meta property="og:site_name" content="Vierdaagse Logeren" />
 

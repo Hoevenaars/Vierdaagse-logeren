@@ -6,7 +6,8 @@
     "node": "22.x"
   },
   "scripts": {
-    "dev": "astro dev",
+    "dev": "node scripts/sync-brand-assets.mjs && astro dev",
+    "prebuild": "node scripts/sync-brand-assets.mjs",
     "build": "astro build",
     "preview": "astro preview",
     "test": "tsx --test packages/pricing-engine/src/calculate.test.ts packages/ranking-engine/src/rank.test.ts packages/mutation-policy/src/policy.test.ts",

@@ -30,8 +30,16 @@ Until the owner approves vector fidelity, the approved PNG remains the visual so
 - PWA: `/icon-192.png`, `/icon-512.png`
 - Open Graph: `/og-image.png`
 
+Load these paths only through `src/lib/brand-assets.mjs`. That module is the central brand library and allowlist for the website, 404 page, admin, email, Open Graph and the future content machine.
+
+## Favicon
+Keep the current official 16 px pin from `brand/exports/final/favicon-16.png` and the matching `/favicon.ico` frame. Larger sizes use the existing official exports. Do not invent a new favicon variant.
+
+## Instagram
+The official avatar is `brand/exports/final/instagram-512.png`. It stays unpublished until the owner separately approves an Instagram upload. Do not change an external profile from this repository.
+
 ## AI content
-Any future AI-generated page, email, social image, advertisement or illustration that shows the brand must place one of the official files above. AI tools must not invent a new mark, wordmark, pin, bridge or colourway.
+Any future AI-generated page, email, social image, advertisement or illustration that shows the brand must place one of the official files above. AI tools must not invent a new mark, wordmark, pin, bridge or colourway. AI must never generate, redraw, replace or upload a logo. The content machine loads the logo only through `loadContentMachineLogo()` and the allowlist in `src/lib/brand-assets.mjs`.
 
 ## Release policy
 Do not publish to production until the owner approves vector fidelity and visual regressions, SEO assets, responsive headers and all icon sizes have been verified.
