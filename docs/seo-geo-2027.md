@@ -12,6 +12,8 @@ Competitive review, 2026-12-03:
 
 ## Technical SEO maintenance
 - Robots.txt permits crawling of public pages and resources, while excluding administrative and API paths. It is not an access-control mechanism; obsolete public URLs remain crawlable so noindex can be read.
-- Canonical URLs, language alternates and sitemap all use a trailing slash. Dedicated noindex signup routes remain usable, but are omitted from the sitemap, with the homepage targeting the broad accommodation query. Legacy aliases, search/filter paths and the 404 page are excluded.
-- Build-time audit validates every sitemap entry, metadata, hreflang reciprocity, real static targets, and robots rules. No keyword-stuffed pages, invented lastmod, fake reviews or ranking guarantees.
+- Canonical URLs, language alternates, sitemap entries and internal links all use a trailing slash. Vercel `trailingSlash: true` sends a permanent redirect from the slashless variant to that canonical URL. Dedicated noindex signup routes remain usable, but are omitted from the sitemap, with the homepage targeting the broad accommodation query. Legacy aliases, search/filter paths, unverified provider listings and the 404 page are excluded.
+- City camping pages such as `/campings/nijmegen/` are indexable landing pages with unique copy. They do not invent listings or availability. Unverified provider detail pages stay `noindex`.
+- `hreflang` includes self-referencing `nl`/`en`/`de` tags plus `x-default` pointing at the Dutch URL. Language versions keep the shared Dutch path segments; the language tags, not translated slugs, tell Google which version to serve.
+- Build-time audit validates every sitemap entry, metadata, hreflang reciprocity, trailing-slash consistency, real static targets, and robots rules. No keyword-stuffed pages, invented lastmod, fake reviews or ranking guarantees.
 - Search Console submission, indexing requests and real search performance require an authorised Search Console account. Do not send indexing API requests for ordinary web pages. External references require editorial relevance and independent approval.
