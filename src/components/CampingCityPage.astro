@@ -1,0 +1,67 @@
+---
+import type { Locale } from '../i18n/ui';
+import { getLocalizedPath } from '../i18n/utils';
+import { campingCityCopy } from '../lib/camping-city-copy';
+import { canonicalPagePath } from '../lib/seo-policy.mjs';
+import AlertCapture from './AlertCapture.astro';
+import ProviderCta from './ProviderCta.astro';
+import VerifiedStaySources from './VerifiedStaySources.astro';
+
+interface Props {
+  locale: Locale;
+  citySlug: string;
+  cityName: string;
+}
+
+const { locale, citySlug, cityName } = Astro.props;
+const copy = campingCityCopy(citySlug, locale);
+if (!copy) throw new Error('Missing camping city copy for ' + citySlug);
+
+const c = {
+  nl: { overview: 'Alle Vierdaagsecampings', area: 'Gebiedsgids', hotels: "Hotels en B&B's", privateStay: 'Particuliere verhuur', nijmegen: 'Camping Nijmegen', nearby: 'Andere zoekplaatsen' },
+  en: { overview: 'All Four Days Marches campsites', area: 'Area guide', hotels: 'Hotels and B&Bs', privateStay: 'Private stays', nijmegen: 'Camping in Nijmegen', nearby: 'Other search areas' },
+  de: { overview: 'Alle Vierdaagse-Campingplätze', area: 'Ortsratgeber', hotels: 'Hotels und B&Bs', privateStay: 'Privatunterkünfte', nijmegen: 'Camping Nijmegen', nearby: 'Weitere Suchorte' },
+}[locale];
+
+const pageUrl = new URL(canonicalPagePath(Astro.url.pathname), Astro.site).href;
+const crumbs = {
+  '@context': 'https://schema.org',
+  '@type': 'BreadcrumbList',
+  itemListElement: [
+    { '@type': 'ListItem', position: 1, name: 'Vierdaagse Logeren', item: new URL(locale === 'nl' ? '/' : `/${locale}/`, Astro.site).href },
+    { '@type': 'ListItem', position: 2, name: locale === 'nl' ? 'Campings' : locale === 'de' ? 'Camping' : 'Campsites', item: new URL(getLocalizedPath('/campings', locale), Astro.site).href },
+    { '@type': 'ListItem', position: 3, name: copy.heading, item: pageUrl },
+  ],
+};
+---
+<script type="application/ld+json" set:html={JSON.stringify(crumbs)} />
+<script type="application/ld+json" set:html={JSON.stringify({
+  '@context': 'https://schema.org',
+  '@type': 'CollectionPage',
+  name: copy.heading,
+  description: copy.description,
+  inLanguage: locale,
+  url: pageUrl,
+  isPartOf: { '@type': 'WebSite', name: 'Vierdaagse Logeren', url: Astro.site?.href },
+})} />
+<section class="camping-guide reading-page">
+  <header class="reading-heading"><h1>{copy.heading}</h1></header>
+  <div class="reading-content">
+    <p>{copy.intro}</p>
+    {copy.sections.map(section => <><h2>{section.heading}</h2><p>{section.body}</p></>)}
+    {citySlug === 'nijmegen' && <VerifiedStaySources locale={locale} category="camping" />}
+    <h2>{c.nearby}</h2>
+    <p>
+      <a href={getLocalizedPath('/campings', locale)}>{c.overview}</a>
+      {copy.areaPath && <> · <a href={getLocalizedPath(copy.areaPath, locale)}>{c.area} {cityName}</a></>}
+      {citySlug !== 'nijmegen' && <> · <a href={getLocalizedPath('/campings/nijmegen', locale)}>{c.nijmegen}</a></>}
+      {' · '}<a href={getLocalizedPath('/hotels-bb', locale)}>{c.hotels}</a>
+      {' · '}<a href={getLocalizedPath('/particuliere-verhuur', locale)}>{c.privateStay}</a>
+    </p>
+  </div>
+  <AlertCapture locale={locale} defaultStay="camping" />
+  <ProviderCta locale={locale} />
+</section>
+<style>
+  .camping-guide { max-width: 46rem; margin: 0 auto; }
+</style>

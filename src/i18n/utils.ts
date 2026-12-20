@@ -25,6 +25,18 @@ export function getLocalizedPath(currentPath: string, targetLocale: Locale): str
   return `/${targetLocale}/${suffix}`;
 }
 
+/** Keep internal page links on the same trailing-slash canonical form. */
+export function canonicalInternalHref(href: string): string {
+  if (!href.startsWith('/') || href.startsWith('//')) return href;
+  const hashIndex = href.indexOf('#');
+  const queryIndex = href.indexOf('?');
+  const cut = [hashIndex, queryIndex].filter(i => i >= 0).sort((a, b) => a - b)[0] ?? href.length;
+  const pathname = href.slice(0, cut) || '/';
+  const suffix = href.slice(cut);
+  if (pathname === '/' || /\.[a-z0-9]+$/i.test(pathname)) return href;
+  return pathname.replace(/\/+$/, '') + '/' + suffix;
+}
+
 /**
  * Vervangt {{placeholders}} door echte paden en zet enkelvoudige markdown-links
  * ([tekst](url)) om naar HTML. Bedoeld voor korte, CMS-bewerkbare tekstvelden
@@ -33,9 +45,9 @@ export function getLocalizedPath(currentPath: string, targetLocale: Locale): str
 export function linkify(text: string, links: Record<string, string> = {}): string {
   let result = text;
   for (const [placeholder, url] of Object.entries(links)) {
-    result = result.replaceAll(`{{${placeholder}}}`, url);
+    result = result.replaceAll(`{{${placeholder}}}`, canonicalInternalHref(url));
   }
-  return result.replace(/\[([^\]]+)\]\(([^)]+)\)/g, '<a href="$2">$1</a>');
+  return result.replace(/\[([^\]]+)\]\(([^)]+)\)/g, (_match, text, url) => `<a href="${canonicalInternalHref(url)}">${text}</a>`);
 }
 
 /** Hide example/demo contact addresses from public listings. */

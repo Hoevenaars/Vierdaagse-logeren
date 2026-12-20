@@ -2,6 +2,19 @@
 import BaseLayout from '../../layouts/BaseLayout.astro';
 import CampingsView from '../../components/CampingsView.astro';
 const locale='nl' as const;
-const title="Camping Vierdaagse Nijmegen 2027 – Kamperen rond de start", description="Informatie over campings en camperplaatsen tijdens de Nijmeegse Vierdaagse. Geef je wensen door of meld een camping aan.";
+const title="Campings Vierdaagse Nijmegen 2027 – Kamperen rond de start";
+const description="Campings en camperplaatsen tijdens de Nijmeegse Vierdaagse 2027. Vergelijk ligging, vervoer naar de Wedren en waar je op let. Zoek je camping Nijmegen, begin bij het plaatsoverzicht.";
+const pageUrl='https://www.vierdaagselogeren.nl/campings/';
 ---
-<BaseLayout title={title+' | Vierdaagse Logeren'} description={description} locale={locale}><CampingsView locale={locale} heading={title} intro={description}/></BaseLayout>
+<BaseLayout title={title+' | Vierdaagse Logeren'} description={description} locale={locale}>
+  <script type="application/ld+json" set:html={JSON.stringify({
+    '@context':'https://schema.org',
+    '@type':'CollectionPage',
+    name:title,
+    description,
+    inLanguage:'nl',
+    url:pageUrl,
+    isPartOf:{'@type':'WebSite',name:'Vierdaagse Logeren',url:'https://www.vierdaagselogeren.nl/'}
+  })} />
+  <CampingsView locale={locale} heading={title} intro={description}/>
+</BaseLayout>

@@ -41,7 +41,7 @@ const gebieden = gebiedenData.gebieden.filter((g: any) => voorbeelden.includes(g
     <tbody>
       {gebieden.map((g: any) => (
         <tr>
-          <td><a href={`/de/gebied/${g.slug}`}>{g.naam}</a></td>
+          <td><a href={`/de/gebied/${g.slug}/`}>{g.naam}</a></td>
           <td>{g.afstandKm}</td>
           <td>{g.ov}</td>
           <td>{g.station}</td>
@@ -52,7 +52,7 @@ const gebieden = gebiedenData.gebieden.filter((g: any) => voorbeelden.includes(g
 
   <p>
     Alle diese Orte sind mit dem Zug erreichbar, mit Fahrzeiten zwischen 12 und 20 Minuten nach
-    Nijmegen. Sehen Sie die vollständige Übersicht <a href="/de/gebied">aller Gebiete rund um Nijmegen</a>.
+    Nijmegen. Sehen Sie die vollständige Übersicht <a href="/de/gebied/">aller Gebiete rund um Nijmegen</a>.
   </p>
 
   <h2>An- und Abreise planen</h2>

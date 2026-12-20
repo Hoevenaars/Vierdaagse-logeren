@@ -5,8 +5,8 @@ export type ProviderTypeValue = (typeof providerTypes)[number];
 
 export const providerCopy = {
   nl: {
-    title: 'Vierdaagselopers zoeken een slaapplek. Heb jij een slaapplek?',
-    description: 'Vierdaagselopers zoeken tijdens de Nijmeegse Vierdaagse een slaapplaats. Meld je accommodatie gratis aan. Jij bepaalt zelf welke aanvragen interessant zijn.',
+    title: 'Accommodatie aanbieden Vierdaagse Nijmegen 2027',
+    description: 'Meld je camping, hotel, B&B of kamer gratis aan voor de Nijmeegse Vierdaagse 2027. Wandelaars zoeken een slaapplaats; jij bepaalt welke aanvragen interessant zijn.',
     headline: 'Vierdaagselopers zoeken een slaapplek. Heb jij een slaapplek?',
     subheadline: 'Ontvang passende aanvragen van wandelaars die tijdens de Nijmeegse Vierdaagse een accommodatie zoeken. Jij bepaalt zelf welke aanvragen interessant zijn.',
     cta: 'Ontvang aanvragen – gratis aanmelden',

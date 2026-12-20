@@ -1,6 +1,66 @@
 {
   "redirects": [
     {
+      "source": "/camping",
+      "destination": "/campings/",
+      "statusCode": 301
+    },
+    {
+      "source": "/camping/",
+      "destination": "/campings/",
+      "statusCode": 301
+    },
+    {
+      "source": "/en/camping",
+      "destination": "/en/campings/",
+      "statusCode": 301
+    },
+    {
+      "source": "/en/camping/",
+      "destination": "/en/campings/",
+      "statusCode": 301
+    },
+    {
+      "source": "/de/camping",
+      "destination": "/de/campings/",
+      "statusCode": 301
+    },
+    {
+      "source": "/de/camping/",
+      "destination": "/de/campings/",
+      "statusCode": 301
+    },
+    {
+      "source": "/accommodatie-aanmelden",
+      "destination": "/verblijf-aanbieden/",
+      "statusCode": 301
+    },
+    {
+      "source": "/accommodatie-aanmelden/",
+      "destination": "/verblijf-aanbieden/",
+      "statusCode": 301
+    },
+    {
+      "source": "/en/accommodatie-aanmelden",
+      "destination": "/en/verblijf-aanbieden/",
+      "statusCode": 301
+    },
+    {
+      "source": "/en/accommodatie-aanmelden/",
+      "destination": "/en/verblijf-aanbieden/",
+      "statusCode": 301
+    },
+    {
+      "source": "/de/accommodatie-aanmelden",
+      "destination": "/de/verblijf-aanbieden/",
+      "statusCode": 301
+    },
+    {
+      "source": "/de/accommodatie-aanmelden/",
+      "destination": "/de/verblijf-aanbieden/",
+      "statusCode": 301
+    },
+    {
       "source": "/(.*)",
       "has": [
         {
@@ -8,8 +68,8 @@
           "value": "vierdaagsekamperen.nl"
         }
       ],
-      "destination": "https://www.vierdaagselogeren.nl/campings",
-      "permanent": true
+      "destination": "https://www.vierdaagselogeren.nl/campings/",
+      "statusCode": 301
     },
     {
       "source": "/(.*)",
@@ -19,8 +79,8 @@
           "value": "www.vierdaagsekamperen.nl"
         }
       ],
-      "destination": "https://www.vierdaagselogeren.nl/campings",
-      "permanent": true
+      "destination": "https://www.vierdaagselogeren.nl/campings/",
+      "statusCode": 301
     },
     {
       "source": "/(.*)",
@@ -30,8 +90,8 @@
           "value": "4daagsekamperen.nl"
         }
       ],
-      "destination": "https://www.vierdaagselogeren.nl/campings",
-      "permanent": true
+      "destination": "https://www.vierdaagselogeren.nl/campings/",
+      "statusCode": 301
     },
     {
       "source": "/(.*)",
@@ -41,8 +101,8 @@
           "value": "www.4daagsekamperen.nl"
         }
       ],
-      "destination": "https://www.vierdaagselogeren.nl/campings",
-      "permanent": true
+      "destination": "https://www.vierdaagselogeren.nl/campings/",
+      "statusCode": 301
     },
     {
       "source": "/(.*)",
@@ -52,8 +112,8 @@
           "value": "vierdaagsecampingplaats.nl"
         }
       ],
-      "destination": "https://www.vierdaagselogeren.nl/campings",
-      "permanent": true
+      "destination": "https://www.vierdaagselogeren.nl/campings/",
+      "statusCode": 301
     },
     {
       "source": "/(.*)",
@@ -63,8 +123,8 @@
           "value": "www.vierdaagsecampingplaats.nl"
         }
       ],
-      "destination": "https://www.vierdaagselogeren.nl/campings",
-      "permanent": true
+      "destination": "https://www.vierdaagselogeren.nl/campings/",
+      "statusCode": 301
     },
     {
       "source": "/(.*)",
@@ -74,8 +134,8 @@
           "value": "4daagsebedden.nl"
         }
       ],
-      "destination": "https://www.vierdaagselogeren.nl/hotels-bb",
-      "permanent": true
+      "destination": "https://www.vierdaagselogeren.nl/hotels-bb/",
+      "statusCode": 301
     },
     {
       "source": "/(.*)",
@@ -85,8 +145,8 @@
           "value": "www.4daagsebedden.nl"
         }
       ],
-      "destination": "https://www.vierdaagselogeren.nl/hotels-bb",
-      "permanent": true
+      "destination": "https://www.vierdaagselogeren.nl/hotels-bb/",
+      "statusCode": 301
     },
     {
       "source": "/(.*)",
@@ -97,7 +157,7 @@
         }
       ],
       "destination": "https://www.vierdaagselogeren.nl/",
-      "permanent": true
+      "statusCode": 301
     },
     {
       "source": "/(.*)",
@@ -108,7 +168,7 @@
         }
       ],
       "destination": "https://www.vierdaagselogeren.nl/",
-      "permanent": true
+      "statusCode": 301
     },
     {
       "source": "/(.*)",
@@ -118,8 +178,8 @@
           "value": "campingpersingen.nl"
         }
       ],
-      "destination": "https://www.vierdaagselogeren.nl/gebied",
-      "permanent": true
+      "destination": "https://www.vierdaagselogeren.nl/gebied/",
+      "statusCode": 301
     },
     {
       "source": "/(.*)",
@@ -129,8 +189,8 @@
           "value": "www.campingpersingen.nl"
         }
       ],
-      "destination": "https://www.vierdaagselogeren.nl/gebied",
-      "permanent": true
+      "destination": "https://www.vierdaagselogeren.nl/gebied/",
+      "statusCode": 301
     },
     {
       "source": "/(.*)",
@@ -140,8 +200,8 @@
           "value": "vierdaagseblaar.nl"
         }
       ],
-      "destination": "https://www.vierdaagselogeren.nl/blarenzorg",
-      "permanent": true
+      "destination": "https://www.vierdaagselogeren.nl/blarenzorg/",
+      "statusCode": 301
     },
     {
       "source": "/(.*)",
@@ -151,8 +211,8 @@
           "value": "www.vierdaagseblaar.nl"
         }
       ],
-      "destination": "https://www.vierdaagselogeren.nl/blarenzorg",
-      "permanent": true
+      "destination": "https://www.vierdaagselogeren.nl/blarenzorg/",
+      "statusCode": 301
     }
   ],
   "headers": [
@@ -241,5 +301,6 @@
         }
       ]
     }
-  ]
+  ],
+  "trailingSlash": true
 }
