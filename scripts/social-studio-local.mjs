@@ -8,6 +8,7 @@ import { fileURLToPath } from 'node:url';
 import studio from '../api/social-studio.ts';
 import mcp from '../api/social-mcp.ts';
 import cron from '../api/social-cron.ts';
+import media from '../api/social-media.ts';
 
 process.env.SOCIAL_STUDIO_LOCAL = '1';
 process.env.SOCIAL_STORE_PATH ||= fileURLToPath(new URL('../.data/social-studio.json', import.meta.url));
@@ -19,6 +20,8 @@ const types = {
   '.css': 'text/css; charset=utf-8',
   '.svg': 'image/svg+xml',
   '.png': 'image/png',
+  '.jpg': 'image/jpeg',
+  '.webp': 'image/webp',
   '.ico': 'image/x-icon',
   '.mjs': 'text/javascript; charset=utf-8',
 };
@@ -29,7 +32,7 @@ function send(res, status, body, headers = {}) {
 }
 
 function wrap(handler) {
-  return async (req, res, body) => {
+  return async (req, res, body, query = {}) => {
     const fake = {
       statusCode: 200,
       headers: {},
@@ -39,9 +42,10 @@ function wrap(handler) {
         send(res, this.statusCode, JSON.stringify(payload), { 'content-type': 'application/json; charset=utf-8', ...this.headers });
         return this;
       },
-      end() { send(res, this.statusCode, '', this.headers); return this; },
+      end(payload) { send(res, this.statusCode, payload || '', this.headers); return this; },
     };
     req.body = body;
+    req.query = query;
     await handler(req, fake);
   };
 }
@@ -50,15 +54,22 @@ const server = createServer(async (req, res) => {
   const url = new URL(req.url || '/', 'http://127.0.0.1:4177');
   const chunks = [];
   for await (const chunk of req) chunks.push(chunk);
-  const raw = Buffer.concat(chunks).toString('utf8');
-  let body = {};
-  if (raw) {
-    try { body = JSON.parse(raw); } catch { body = {}; }
+  const raw = Buffer.concat(chunks);
+  const contentType = String(req.headers['content-type'] || '');
+  let body = raw;
+  if (!contentType.includes('multipart/form-data')) {
+    const text = raw.toString('utf8');
+    body = {};
+    if (text) {
+      try { body = JSON.parse(text); } catch { body = {}; }
+    }
   }
 
-  if (url.pathname === '/api/social-studio') return wrap(studio)(req, res, body);
-  if (url.pathname === '/api/social-mcp') return wrap(mcp)(req, res, body);
-  if (url.pathname === '/api/social-cron') return wrap(cron)(req, res, body);
+  const query = Object.fromEntries(url.searchParams.entries());
+  if (url.pathname === '/api/social-studio') return wrap(studio)(req, res, body, query);
+  if (url.pathname === '/api/social-mcp') return wrap(mcp)(req, res, body, query);
+  if (url.pathname === '/api/social-cron') return wrap(cron)(req, res, body, query);
+  if (url.pathname === '/api/social-media') return wrap(media)(req, res, body, query);
 
   let file = url.pathname === '/studio' || url.pathname === '/studio/' ? '/studio/index.html' : url.pathname;
   const path = join(root, file);

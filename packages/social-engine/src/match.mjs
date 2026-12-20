@@ -1,0 +1,27 @@
+function tokens(value) {
+  return String(value || '')
+    .toLowerCase()
+    .split(/[^a-z0-9à-ÿ]+/i)
+    .filter((part) => part.length > 2);
+}
+
+export function scoreMatch(photo, text, audience) {
+  const photoTokens = new Set([...(photo.tags || []), ...(photo.categories || []), photo.filename].flatMap(tokens));
+  const textTokens = tokens(`${text.body} ${text.audience || ''} ${(text.tags || []).join(' ')}`);
+  let score = 0;
+  for (const token of textTokens) if (photoTokens.has(token)) score += 3;
+  if ((photo.audience || 'general') === audience || photo.audience === 'general' || !photo.audience) score += 2;
+  if (photo.rightsStatus === 'owner_supplied' || photo.rightsStatus === 'cleared') score += 2;
+  score -= (photo.useCount || 0) * 4;
+  if (photo.orientation === 'portrait' && audience === 'walker') score += 1;
+  return score;
+}
+
+export function matchPhoto(photos, text, audience, usedIds) {
+  const ranked = photos
+    .filter((photo) => photo.rightsStatus === 'owner_supplied' || photo.rightsStatus === 'cleared')
+    .map((photo) => ({ photo, score: scoreMatch(photo, text, audience) }))
+    .sort((a, b) => b.score - a.score || a.photo.id.localeCompare(b.photo.id));
+  const unused = ranked.find((row) => !usedIds.has(row.photo.id));
+  return unused || null;
+}

@@ -63,7 +63,7 @@ function render(state) {
   }
 
   postsEl.replaceChildren();
-  for (const post of state.posts) {
+  for (const post of state.posts.filter((row) => !row.batchId)) {
     const card = el('article', undefined, 'card');
     card.append(
       el('strong', post.status),
@@ -71,7 +71,7 @@ function render(state) {
       el('p', post.platforms.join(', ') + ' · ' + post.media.join(', '), 'muted'),
     );
     const image = document.createElement('img');
-    image.src = post.media[0];
+    image.src = post.renderUrl || post.media[0];
     image.alt = 'Officieel merkbeeld';
     card.append(image);
     const actions = el('div', undefined, 'actions');
@@ -103,9 +103,77 @@ function render(state) {
   }
 }
 
+function renderBatches(state) {
+  const select = document.getElementById('batch-select');
+  const batchesEl = document.getElementById('batches');
+  const reviewEl = document.getElementById('review');
+  select.replaceChildren();
+  batchesEl.replaceChildren();
+  reviewEl.replaceChildren();
+  const batches = state.batches || [];
+  const activeId = select.dataset.active || batches[0]?.id;
+  for (const batch of batches) {
+    const option = document.createElement('option');
+    option.value = batch.id;
+    option.textContent = `${batch.title} · ${batch.status}`;
+    if (batch.id === activeId) option.selected = true;
+    select.append(option);
+    const card = el('article', undefined, 'card');
+    card.append(
+      el('strong', `${batch.title} · ${batch.status}`),
+      el('p', `${batch.mediaIds.length} foto’s · ${batch.textIds.length} teksten · ${batch.postIds.length} posts`, 'muted'),
+    );
+    if (batch.missing?.length) card.append(el('p', batch.missing.join(' '), 'warn'));
+    batchesEl.append(card);
+  }
+  const active = batches.find((batch) => batch.id === activeId) || batches[0];
+  if (active) {
+    for (const postId of active.postIds) {
+      const post = state.posts.find((row) => row.id === postId);
+      if (!post) continue;
+      const item = el('article', undefined, 'card');
+      const pick = document.createElement('input');
+      pick.type = 'checkbox';
+      pick.className = 'post-pick';
+      pick.value = post.id;
+      const image = document.createElement('img');
+      image.src = post.renderUrl;
+      image.alt = 'Gerenderde post';
+      const caption = document.createElement('textarea');
+      caption.rows = 4;
+      caption.value = post.caption;
+      item.append(
+        pick,
+        image,
+        el('strong', `${post.status} · ${post.audience}`),
+        caption,
+        el('p', `CTA: ${post.cta || ''}`),
+        el('p', `${post.platforms.join(', ')} · ${post.scheduledAt || 'nog niet gepland'}`, 'muted'),
+        el('p', (post.sources || []).map((source) => source.text).join(' '), 'muted'),
+      );
+      if (post.warnings?.length) item.append(el('p', post.warnings.join(' '), 'warn'));
+      const actions = el('div', undefined, 'actions');
+      const save = el('button', 'Aanpassen', 'primary');
+      save.type = 'button';
+      save.addEventListener('click', () => act({ action: 'update_batch_post', id: post.id, caption: caption.value }));
+      const regen = el('button', 'Opnieuw genereren', 'primary');
+      regen.type = 'button';
+      regen.addEventListener('click', () => act({ action: 'regenerate_batch_post', id: post.id }));
+      const reject = el('button', 'Afwijzen', 'primary');
+      reject.type = 'button';
+      reject.addEventListener('click', () => act({ action: 'reject_batch_post', id: post.id }));
+      actions.append(save, regen, reject);
+      item.append(actions);
+      reviewEl.append(item);
+    }
+  }
+}
+
 async function load() {
   showError('');
-  render(await api('GET'));
+  const state = await api('GET');
+  render(state);
+  renderBatches(state);
 }
 
 document.getElementById('idea-form').addEventListener('submit', async (event) => {
@@ -141,5 +209,78 @@ document.getElementById('draft-form').addEventListener('submit', async (event) =
 });
 
 document.getElementById('publish-due').addEventListener('click', () => act({ action: 'publish_due' }));
+
+document.getElementById('batch-form').addEventListener('submit', async (event) => {
+  event.preventDefault();
+  const form = new FormData(event.target);
+  try {
+    await api('POST', {
+      action: 'create_batch',
+      title: form.get('title'),
+      periodStart: form.get('periodStart'),
+      periodEnd: form.get('periodEnd'),
+      requestedCount: Number(form.get('requestedCount')),
+      walkerShare: Number(form.get('walkerShare')),
+      providerShare: Number(form.get('providerShare')),
+    });
+    await load();
+  } catch (error) {
+    showError(error.message);
+  }
+});
+
+document.getElementById('upload-form').addEventListener('submit', async (event) => {
+  event.preventDefault();
+  const form = new FormData(event.target);
+  form.set('rightsStatus', 'owner_supplied');
+  try {
+    const response = await fetch('/api/social-studio', { method: 'POST', body: form });
+    const data = await response.json();
+    if (!response.ok) throw new Error(data.error || 'Upload mislukt');
+    await load();
+  } catch (error) {
+    showError(error.message);
+  }
+});
+
+document.getElementById('text-form').addEventListener('submit', async (event) => {
+  event.preventDefault();
+  const form = event.target;
+  const file = form.textFile.files[0];
+  let raw = form.raw.value;
+  let format = form.format.value;
+  if (file) {
+    raw = await file.text();
+    if (file.name.endsWith('.csv')) format = 'csv';
+    if (file.name.endsWith('.json')) format = 'json';
+  }
+  try {
+    await api('POST', {
+      action: 'import_texts',
+      batchId: document.getElementById('batch-select').value,
+      raw,
+      format,
+    });
+    await load();
+  } catch (error) {
+    showError(error.message);
+  }
+});
+
+document.getElementById('batch-select').addEventListener('change', async (event) => {
+  event.target.dataset.active = event.target.value;
+  await load();
+});
+document.getElementById('process-batch').addEventListener('click', () => act({ action: 'process_batch', batchId: document.getElementById('batch-select').value }));
+document.getElementById('select-all').addEventListener('click', () => {
+  document.querySelectorAll('.post-pick').forEach((box) => { box.checked = true; });
+});
+document.getElementById('approve-selected').addEventListener('click', () => act({
+  action: 'approve_batch',
+  batchId: document.getElementById('batch-select').value,
+  postIds: [...document.querySelectorAll('.post-pick:checked')].map((box) => box.value),
+}));
+document.getElementById('approve-batch').addEventListener('click', () => act({ action: 'approve_batch', batchId: document.getElementById('batch-select').value }));
+document.getElementById('schedule-batch').addEventListener('click', () => act({ action: 'schedule_batch', batchId: document.getElementById('batch-select').value }));
 
 load().catch((error) => showError(error.message));

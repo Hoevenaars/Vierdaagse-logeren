@@ -29,6 +29,12 @@ Open `http://127.0.0.1:4177/studio/`.
 - `instagram-512.png` blijft unpublished.
 - `SOCIAL_LIVE_PUBLISH` blijft uit tot aparte eigenaarsgoedkeuring.
 
+## Batch Engine V1.2
+
+De eigenaar maakt een batch, uploadt JPEG/PNG/WebP en importeert teksten via plakken, TXT, CSV of JSON. Originelen blijven ongewijzigd op schijf, niet als base64 en niet in Git. Verwerking gebruikt een fallback zonder betaalde AI. Het officiële logo komt alleen uit de merkbibliotheek.
+
+Standaardplanning: 5 berichten per week, 3 voor wandelaars en 2 voor aanbieders, tijdzone Europe/Amsterdam. Ontbreekt materiaal, dan komen er minder posts en een lijst met wat ontbreekt.
+
 ## Productie
 
 Deze code wijzigt de live site niet vanzelf. De studio-API blijft dicht zonder lokale vlag of bestaande owner-sessie. Geen cron in `vercel.json`.

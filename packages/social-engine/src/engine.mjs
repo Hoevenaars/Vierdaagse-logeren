@@ -41,6 +41,11 @@ export function emptyState() {
     ideas: [],
     posts: [],
     publishLog: [],
+    batches: [],
+    media: [],
+    texts: [],
+    approvalLog: [],
+    costLog: [],
   };
 }
 
@@ -173,8 +178,8 @@ export function schedulePost(state, id, scheduledAt, actor = 'owner') {
 }
 
 export function buildSimulatedGraphCalls(post) {
-  const imagePath = post.media[0];
-  const imageUrl = brandAbsoluteUrl(imagePath);
+  const imagePath = post.renderUrl || post.media[0];
+  const imageUrl = post.renderUrl || brandAbsoluteUrl(imagePath);
   const calls = [];
   if (post.platforms.includes('facebook')) {
     calls.push({
@@ -211,6 +216,16 @@ export function publishDue(state, now = new Date(), actor = 'system') {
   const due = state.posts.filter((post) => post.status === 'scheduled' && post.scheduledAt && new Date(post.scheduledAt) <= now);
   const results = [];
   for (const post of due) {
+    if (state.publishLog.some((entry) => entry.postId === post.id)) {
+      post.status = 'failed';
+      post.history.push({ at: nowIso(now), actor, action: 'duplicate_publish_blocked' });
+      continue;
+    }
+    if (post.batchId && !post.renderPath) {
+      post.status = 'failed';
+      post.history.push({ at: nowIso(now), actor, action: 'missing_render' });
+      continue;
+    }
     const calls = buildSimulatedGraphCalls(post);
     transition(post, 'published_simulated');
     const entry = {
@@ -228,7 +243,19 @@ export function publishDue(state, now = new Date(), actor = 'system') {
     state.publishLog.unshift(entry);
     results.push(entry);
   }
+  syncSimulatedBatches(state, now);
   return results;
+}
+
+export function syncSimulatedBatches(state, now = new Date()) {
+  for (const batch of state.batches || []) {
+    const posts = batch.postIds.map((id) => state.posts.find((post) => post.id === id)).filter(Boolean);
+    if (posts.length && posts.every((post) => post.status === 'published_simulated')) {
+      batch.status = 'simulated';
+      batch.updatedAt = nowIso(now);
+    }
+  }
+  return state;
 }
 
 export function calendarItems(state) {

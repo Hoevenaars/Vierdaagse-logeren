@@ -13,6 +13,11 @@ const TOOLS = [
     inputSchema: { type: 'object', properties: {}, additionalProperties: false },
   },
   {
+    name: 'list_batches',
+    description: 'Toon batches. Goedkeuren en publiceren blijven bij de eigenaar.',
+    inputSchema: { type: 'object', properties: {}, additionalProperties: false },
+  },
+  {
     name: 'create_draft',
     description: 'Maak een conceptpost. Kan niet goedkeuren, inplannen of publiceren.',
     inputSchema: {
@@ -58,7 +63,11 @@ export function handleMcp(body) {
     }
     if (name === 'list_posts') {
       const state = readState();
-      return result(id, { content: [{ type: 'text', text: JSON.stringify({ ideas: state.ideas, posts: state.posts }) }] });
+      return result(id, { content: [{ type: 'text', text: JSON.stringify({ ideas: state.ideas, posts: state.posts, batches: state.batches }) }] });
+    }
+    if (name === 'list_batches') {
+      const state = readState();
+      return result(id, { content: [{ type: 'text', text: JSON.stringify(state.batches) }] });
     }
     if (name === 'create_draft') {
       const post = updateState((state) => createDraft(state, args, 'cursor'));
