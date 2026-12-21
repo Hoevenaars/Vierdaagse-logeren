@@ -114,3 +114,21 @@ export function buildCampingBatch(images) {
     };
   });
 }
+
+export function campingReviewPosts(images) {
+  return buildCampingBatch(images).map((post) => ({
+    id: post.id,
+    audience: post.audience,
+    category: post.category,
+    headline: post.headline,
+    caption: post.caption,
+    cta: post.cta,
+    source: post.source,
+    status: post.status,
+    publication: post.publication,
+    disclosure: post.disclosure,
+    imageId: post.image?.id || null,
+    imageAlt: post.image?.alt || '',
+    imageUrl: post.image ? `/api/social-media?kind=bank&id=${encodeURIComponent(post.image.id)}` : null,
+  }));
+}

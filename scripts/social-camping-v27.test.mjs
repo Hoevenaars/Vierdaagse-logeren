@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { buildCampingBatch, CAMPING_POSTS_V27 } from '../packages/social-engine/src/camping-v27.mjs';
+import { buildCampingBatch, campingReviewPosts, CAMPING_POSTS_V27 } from '../packages/social-engine/src/camping-v27.mjs';
 import { loadImageBank } from '../packages/social-engine/src/image-bank.mjs';
 
 test('v2.7 camping batch keeps audience split, unique copy and verified images', () => {
@@ -20,4 +20,8 @@ test('v2.7 camping batch keeps audience split, unique copy and verified images',
   assert.ok(posts.every((post) => post.publication === 'blocked'));
   assert.ok(posts.filter((post) => post.image).every((post) => post.rightsStatus === 'verified' && post.illustrative));
   assert.ok(CAMPING_POSTS_V27.every((post) => post.caption.length > 80));
+  const review = campingReviewPosts(loadImageBank());
+  assert.equal(review.length, 20);
+  assert.ok(review.every((post) => post.imageUrl?.startsWith('/api/social-media?kind=bank&id=')));
+  assert.ok(review.every((post) => post.publication === 'blocked'));
 });
