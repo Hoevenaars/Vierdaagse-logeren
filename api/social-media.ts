@@ -1,5 +1,6 @@
 import { readFileSync } from 'node:fs';
 import { basename, join } from 'node:path';
+import { IMAGE_BANK, IMAGE_BANK_DIR } from '../packages/social-engine/src/image-bank.mjs';
 import { readState } from '../packages/social-engine/src/store.mjs';
 import { mediaRoot } from '../packages/social-engine/src/storage.mjs';
 import { studioAuthorized } from '../src/lib/social-studio-auth.mjs';
@@ -16,6 +17,13 @@ export default async function handler(req: any, res: any) {
     if (kind === 'render') {
       const data = readFileSync(join(mediaRoot(), 'renders', id));
       res.setHeader('Content-Type', 'image/png');
+      return res.status(200).end(data);
+    }
+    if (kind === 'bank') {
+      const entry = IMAGE_BANK.find((row) => row.id === id);
+      if (!entry) return res.status(404).json({ error: 'Bestand niet gevonden.' });
+      const data = readFileSync(join(IMAGE_BANK_DIR, entry.file));
+      res.setHeader('Content-Type', 'image/webp');
       return res.status(200).end(data);
     }
     const media = readState().media.find((row) => row.id === id);

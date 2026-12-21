@@ -26,6 +26,8 @@ import {
 } from '../packages/social-engine/src/engine.mjs';
 import { inventoryWebsiteContent, syncContentLibrary } from '../packages/social-engine/src/content-library.mjs';
 import { publicInstagramStatus } from '../packages/social-engine/src/instagram.mjs';
+import { campingReviewPosts } from '../packages/social-engine/src/camping-v27.mjs';
+import { loadImageBank } from '../packages/social-engine/src/image-bank.mjs';
 import { readState, updateState } from '../packages/social-engine/src/store.mjs';
 import { studioActor, studioAuthorized } from '../src/lib/social-studio-auth.mjs';
 
@@ -61,11 +63,31 @@ export default async function handler(req: any, res: any) {
   if (!actor) return res.status(401).json({ error: 'Studio is niet beschikbaar.' });
   try {
     if (req.method === 'GET') {
-      const state = await updateState((current) => {
-        syncSimulatedBatches(current);
-        return current;
-      });
+      let state;
+      try {
+        state = await updateState((current) => {
+          syncSimulatedBatches(current);
+          return current;
+        });
+      } catch {
+        state = readState();
+        syncSimulatedBatches(state);
+      }
       const instagram = publicInstagramStatus();
+      let campingPosts = [];
+      try {
+        campingPosts = campingReviewPosts(loadImageBank());
+      } catch {
+        campingPosts = [];
+      }
+      let websiteLibrary = state.contentLibrary || [];
+      if (!websiteLibrary.length) {
+        try {
+          websiteLibrary = inventoryWebsiteContent();
+        } catch {
+          websiteLibrary = [];
+        }
+      }
       return res.status(200).json({
         brandId: state.brandId,
         livePublish: instagram.livePublish,
@@ -80,7 +102,8 @@ export default async function handler(req: any, res: any) {
         texts: state.texts,
         approvalLog: state.approvalLog,
         costLog: state.costLog,
-        contentLibrary: (state.contentLibrary?.length ? state.contentLibrary : inventoryWebsiteContent()).map((item) => ({
+        campingPosts,
+        contentLibrary: websiteLibrary.map((item) => ({
           sourceId: item.sourceId,
           url: item.url,
           file: item.file,

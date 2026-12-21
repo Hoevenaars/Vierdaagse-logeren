@@ -6,6 +6,9 @@ const postsEl = document.getElementById('posts');
 const calendarEl = document.getElementById('calendar');
 const logEl = document.getElementById('log');
 const mediaEl = document.getElementById('media');
+const campingEl = document.getElementById('camping-posts');
+const loginHint = document.getElementById('login-hint');
+const audienceNames = { seeker: 'Wandelaars', provider: 'Aanbieders', tip: 'Tips' };
 
 function showError(message) {
   notice.hidden = !message;
@@ -22,10 +25,17 @@ function el(tag, text, className) {
 async function api(method, body) {
   const response = await fetch('/api/social-studio', {
     method,
+    credentials: 'same-origin',
+    cache: 'no-store',
     headers: body ? { 'content-type': 'application/json' } : {},
     body: body ? JSON.stringify(body) : undefined,
   });
   const data = await response.json();
+  if (response.status === 401) {
+    if (loginHint) loginHint.hidden = false;
+    throw new Error('Log eerst in via beheer en open daarna de contentmachine.');
+  }
+  if (loginHint) loginHint.hidden = true;
   if (!response.ok) throw new Error(data.error || 'Studiofout');
   return data;
 }
@@ -72,8 +82,31 @@ function renderInstagram(state) {
   }
 }
 
+function renderCamping(posts) {
+  if (!campingEl) return;
+  campingEl.replaceChildren();
+  for (const post of posts || []) {
+    const card = el('article', undefined, 'card');
+    card.append(
+      el('strong', (audienceNames[post.audience] || post.audience) + ' · ' + post.status),
+      el('p', post.headline.replaceAll('\n', ' ')),
+      el('p', post.caption),
+      el('p', post.disclosure || 'Illustratief AI-sfeerbeeld.', 'muted'),
+      el('p', (post.cta?.label || '') + ' · publicatie geblokkeerd', 'muted'),
+    );
+    if (post.imageUrl) {
+      const image = document.createElement('img');
+      image.src = post.imageUrl;
+      image.alt = post.imageAlt || 'Illustratief campingbeeld';
+      card.append(image);
+    }
+    campingEl.append(card);
+  }
+}
+
 function render(state) {
   renderInstagram(state);
+  renderCamping(state.campingPosts);
   mediaEl.replaceChildren();
   for (const asset of state.assets) {
     const option = document.createElement('option');
@@ -325,7 +358,7 @@ document.getElementById('upload-form').addEventListener('submit', async (event) 
     return;
   }
   try {
-    const response = await fetch('/api/social-studio', { method: 'POST', body: form });
+    const response = await fetch('/api/social-studio', { method: 'POST', credentials: 'same-origin', body: form });
     const data = await response.json();
     if (!response.ok) throw new Error(data.error || 'Upload mislukt');
     await load();

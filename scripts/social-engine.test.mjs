@@ -13,7 +13,22 @@ import {
   submitForReview,
 } from '../packages/social-engine/src/engine.mjs';
 import { handleMcp } from '../packages/social-engine/src/mcp.mjs';
-import { readState, writeState } from '../packages/social-engine/src/store.mjs';
+import { readState, storePath, writeState } from '../packages/social-engine/src/store.mjs';
+
+test('studio store uses a writable path on Vercel', () => {
+  const previousStore = process.env.SOCIAL_STORE_PATH;
+  const previousVercel = process.env.VERCEL;
+  delete process.env.SOCIAL_STORE_PATH;
+  process.env.VERCEL = '1';
+  try {
+    assert.equal(storePath(), '/tmp/vl-social-studio.json');
+  } finally {
+    if (previousStore === undefined) delete process.env.SOCIAL_STORE_PATH;
+    else process.env.SOCIAL_STORE_PATH = previousStore;
+    if (previousVercel === undefined) delete process.env.VERCEL;
+    else process.env.VERCEL = previousVercel;
+  }
+});
 
 test('ideas and drafts stay on the official brand allowlist', () => {
   const state = emptyState();

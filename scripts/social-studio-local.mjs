@@ -74,14 +74,17 @@ const server = createServer(async (req, res) => {
   }
 
   const query = Object.fromEntries(url.searchParams.entries());
-  if (url.pathname === '/api/social-studio') return wrap(studio)(req, res, body, query);
-  if (url.pathname === '/api/social-mcp') return wrap(mcp)(req, res, body, query);
-  if (url.pathname === '/api/social-cron') return wrap(cron)(req, res, body, query);
-  if (url.pathname === '/api/social-media') return wrap(media)(req, res, body, query);
-  if (url.pathname === '/api/social-instagram-auth') return wrap(instagramAuth)(req, res, body, query);
-  if (url.pathname === '/api/social-instagram-callback') return wrap(instagramCallback)(req, res, body, query);
+  const apiPath = url.pathname.replace(/\/$/, '');
+  if (apiPath === '/api/social-studio') return wrap(studio)(req, res, body, query);
+  if (apiPath === '/api/social-mcp') return wrap(mcp)(req, res, body, query);
+  if (apiPath === '/api/social-cron') return wrap(cron)(req, res, body, query);
+  if (apiPath === '/api/social-media') return wrap(media)(req, res, body, query);
+  if (apiPath === '/api/social-instagram-auth') return wrap(instagramAuth)(req, res, body, query);
+  if (apiPath === '/api/social-instagram-callback') return wrap(instagramCallback)(req, res, body, query);
 
-  let file = url.pathname === '/studio' || url.pathname === '/studio/' ? '/studio/index.html' : url.pathname;
+  let file = url.pathname === '/studio' || url.pathname === '/studio/' ? '/studio/index.html'
+    : url.pathname === '/admin' || url.pathname === '/admin/' ? '/admin/index.html'
+    : url.pathname;
   const path = join(root, file);
   if (!path.startsWith(root) || !existsSync(path)) return send(res, 404, 'Niet gevonden');
   send(res, 200, readFileSync(path), { 'content-type': types[extname(path)] || 'application/octet-stream' });

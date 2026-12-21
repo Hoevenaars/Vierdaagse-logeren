@@ -344,5 +344,13 @@
       ]
     }
   ],
-  "trailingSlash": true
+  "trailingSlash": true,
+  "functions": {
+    "api/social-studio.ts": {
+      "includeFiles": "{packages/social-engine/**,src/data/**}"
+    },
+    "api/social-media.ts": {
+      "includeFiles": "packages/social-engine/image-bank/**"
+    }
+  }
 }
