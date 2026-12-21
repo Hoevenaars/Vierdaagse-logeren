@@ -8,7 +8,8 @@ Deze motor is bewust klein. VierdaagseLogeren.nl blijft de bron voor content, go
 - Hosting: dezelfde Vercel-site. Geen extra server.
 - Opslag nu: lokaal bestand `.data/social-studio.json`.
 - Later: dezelfde dedicated Supabase, zonder nieuw product.
-- Live Meta-publicatie: uit. Geen Instagram- of Facebook-account gekoppeld.
+- Live Meta-publicatie: uit tot `SOCIAL_LIVE_PUBLISH=1`.
+- Instagram-doelaccount: `@vierdaagselogeren`. Koppelen: zie `docs/instagram.md`.
 
 Vercel Hobby-cron is te grof voor strakke posttijden. Daarom plant de studio zelf in, en publiceert een lokale of later goedgekeurde cron alleen gesimuleerd.
 
@@ -28,6 +29,7 @@ Open `http://127.0.0.1:4177/studio/`.
 - Cursor/MCP mag concepten maken, niet goedkeuren of publiceren.
 - `instagram-512.png` blijft unpublished.
 - `SOCIAL_LIVE_PUBLISH` blijft uit tot aparte eigenaarsgoedkeuring.
+- Instagram-publicatie gebruikt `@vierdaagselogeren` via Instagram Login.
 
 ## Batch Engine V1.2
 

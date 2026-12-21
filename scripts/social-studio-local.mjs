@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-/** Local €0 studio. Binds to loopback only. Never talks to Meta. */
+/** Local €0 studio. Binds to loopback only. Talks to Instagram only after the owner starts a connection. */
 
 import { createServer } from 'node:http';
 import { readFileSync, existsSync } from 'node:fs';
@@ -9,6 +9,8 @@ import studio from '../api/social-studio.ts';
 import mcp from '../api/social-mcp.ts';
 import cron from '../api/social-cron.ts';
 import media from '../api/social-media.ts';
+import instagramAuth from '../api/social-instagram-auth.ts';
+import instagramCallback from '../api/social-instagram-callback.ts';
 
 process.env.SOCIAL_STUDIO_LOCAL = '1';
 process.env.SOCIAL_STORE_PATH ||= fileURLToPath(new URL('../.data/social-studio.json', import.meta.url));
@@ -43,6 +45,12 @@ function wrap(handler) {
         return this;
       },
       end(payload) { send(res, this.statusCode, payload || '', this.headers); return this; },
+      redirect(code, location) {
+        this.statusCode = code;
+        this.headers.location = location;
+        send(res, code, '', this.headers);
+        return this;
+      },
     };
     req.body = body;
     req.query = query;
@@ -71,6 +79,8 @@ const server = createServer(async (req, res) => {
   if (apiPath === '/api/social-mcp') return wrap(mcp)(req, res, body, query);
   if (apiPath === '/api/social-cron') return wrap(cron)(req, res, body, query);
   if (apiPath === '/api/social-media') return wrap(media)(req, res, body, query);
+  if (apiPath === '/api/social-instagram-auth') return wrap(instagramAuth)(req, res, body, query);
+  if (apiPath === '/api/social-instagram-callback') return wrap(instagramCallback)(req, res, body, query);
 
   let file = url.pathname === '/studio' || url.pathname === '/studio/' ? '/studio/index.html'
     : url.pathname === '/admin' || url.pathname === '/admin/' ? '/admin/index.html'

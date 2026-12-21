@@ -8,8 +8,9 @@ export default async function handler(req: any, res: any) {
   if (!cronAuthorized(req)) return res.status(401).json({ error: 'Cron is niet beschikbaar.' });
   if (req.method !== 'GET' && req.method !== 'POST') return res.status(405).end();
   try {
-    const results = updateState((state) => publishDue(state, new Date(), 'cron'));
-    return res.status(200).json({ mode: 'simulated', live: false, results });
+    const results = await updateState((state) => publishDue(state, new Date(), 'cron'));
+    const live = process.env.SOCIAL_LIVE_PUBLISH === '1';
+    return res.status(200).json({ mode: live ? 'live' : 'simulated', live, results });
   } catch (error) {
     return res.status(400).json({ error: error instanceof Error ? error.message : 'Cronfout' });
   }

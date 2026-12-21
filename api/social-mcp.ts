@@ -7,5 +7,5 @@ export default async function handler(req: any, res: any) {
   if (!mcpAuthorized(req)) return res.status(401).json({ error: 'MCP is niet beschikbaar.' });
   if (req.method !== 'POST') return res.status(405).end();
   const body = typeof req.body === 'string' ? JSON.parse(req.body || '{}') : (req.body || {});
-  return res.status(200).json(handleMcp(body));
+  return res.status(200).json(await handleMcp(body));
 }

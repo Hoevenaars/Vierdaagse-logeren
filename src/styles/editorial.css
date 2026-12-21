@@ -26,6 +26,7 @@
 .editorial-site .footer-inner nav{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:.5rem 1rem;margin-bottom:1.3rem}
 .editorial-site .footer-inner nav a{font-family:var(--font-family-base);font-size:.83rem;font-weight:400;color:var(--reading-muted)}
 .editorial-site .footer-inner nav a:hover{color:var(--color-primary)}
-.editorial-site .footer-inner .provider-footer,.editorial-site .footer-inner .disclosure,.editorial-site .footer-inner .copyright{font-size:.8rem;color:var(--reading-muted);line-height:1.6}
+.editorial-site .footer-inner .provider-footer,.editorial-site .footer-inner .disclosure,.editorial-site .footer-inner .copyright,.editorial-site .footer-inner .social-link{font-size:.8rem;color:var(--reading-muted);line-height:1.6}
+.editorial-site .footer-inner .social-link:hover,.editorial-site .footer-inner .social-link:focus-visible{color:var(--color-primary)}
 @media(min-width:700px){.editorial-site .footer-inner nav{grid-template-columns:repeat(3,minmax(0,1fr))}}
 @media(max-width:480px){.editorial-site #main{padding:1rem 1rem 0}.editorial-site .reading-heading{margin-bottom:1.05rem}.editorial-site .reading-content{line-height:1.7}.editorial-site .reading-content h2{margin-top:1.65rem}.editorial-site .footer-inner nav{gap:.65rem .9rem}}

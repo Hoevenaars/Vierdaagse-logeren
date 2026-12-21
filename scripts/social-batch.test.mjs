@@ -42,7 +42,7 @@ function fixtureDir() {
   return dir;
 }
 
-test('batch import, matching, review, approval and simulated publish', () => {
+test('batch import, matching, review, approval and simulated publish', async () => {
   const dir = fixtureDir();
   const state = emptyState();
   const batch = createBatch(state, {
@@ -149,15 +149,15 @@ test('batch import, matching, review, approval and simulated publish', () => {
   approveBatchPosts(state, batch.id, [edited.id, regenerated.id], 'owner');
   scheduleBatch(state, batch.id, 'owner');
   for (const post of state.posts) if (post.status === 'scheduled') post.scheduledAt = new Date(Date.now() - 1000).toISOString();
-  const published = publishDue(state, new Date(), 'owner');
+  const published = await publishDue(state, new Date(), 'owner');
   assert.ok(published.length >= 1);
   assert.ok(published.every((entry) => entry.live === false));
   assert.equal(state.batches.find((row) => row.id === batch.id).status, 'simulated');
-  const again = publishDue(state, new Date(), 'owner');
+  const again = await publishDue(state, new Date(), 'owner');
   assert.equal(again.length, 0);
 });
 
-test('copy optimizer does not invent prices and MCP cannot approve a batch', () => {
+test('copy optimizer does not invent prices and MCP cannot approve a batch', async () => {
   const clean = optimizeCopy('Wandelaars zoeken een slaapplek rond Nijmegen.', 'walker', 'instagram');
   assert.doesNotMatch(clean.caption, /€/);
   const dirty = optimizeCopy('Camping is beschikbaar voor €40 per nacht.', 'walker', 'facebook');
@@ -168,7 +168,7 @@ test('copy optimizer does not invent prices and MCP cannot approve a batch', () 
   const dir = mkdtempSync(join(tmpdir(), 'vl-mcp-batch-'));
   process.env.SOCIAL_STORE_PATH = join(dir, 'store.json');
   writeState(emptyState());
-  const denied = handleMcp({ jsonrpc: '2.0', id: 1, method: 'tools/call', params: { name: 'approve_batch', arguments: {} } });
+  const denied = await handleMcp({ jsonrpc: '2.0', id: 1, method: 'tools/call', params: { name: 'approve_batch', arguments: {} } });
   assert.match(denied.error.message, /geen agent-tools/);
 });
 

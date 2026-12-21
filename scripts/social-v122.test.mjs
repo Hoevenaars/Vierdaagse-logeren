@@ -194,7 +194,7 @@ test('JPEG and WebP photos render through the single pipeline', async () => {
   }
 });
 
-test('refreshFromSource updates hash and requires reapproval; stale publish is blocked', () => {
+test('refreshFromSource updates hash and requires reapproval; stale publish is blocked', async () => {
   const dir = setup();
   const state = emptyState();
   const batch = createBatch(state, {
@@ -230,7 +230,7 @@ test('refreshFromSource updates hash and requires reapproval; stale publish is b
   post.approvedContentVersion = 0;
   post.scheduledAt = new Date(Date.now() - 1000).toISOString();
   post.status = 'scheduled';
-  const published = publishDue(state, new Date(), 'owner');
+  const published = await publishDue(state, new Date(), 'owner');
   assert.equal(published.length, 0);
   assert.equal(state.posts.find((row) => row.id === post.id).status, 'failed');
 });

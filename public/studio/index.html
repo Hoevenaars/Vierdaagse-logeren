@@ -17,13 +17,13 @@
       <img data-brand-logo src="/brand/logo-horizontal.svg" alt="Vierdaagse Logeren" width="168" height="54">
       <div class="top-actions">
         <a class="banner" href="/admin/">Terug naar beheer</a>
-        <p class="banner">Simulatie · geen live Instagram of Facebook · €0 extra hosting</p>
+        <p class="banner" id="studio-banner">Instagram @vierdaagselogeren · live posten nog uit · €0 extra hosting</p>
       </div>
     </div>
   </header>
   <main>
     <h1>Social studio</h1>
-    <p class="lead">VierdaagseLogeren.nl beheert content en merkbestanden. Deze studio keurt goed, plant in en publiceert alleen gesimuleerd.</p>
+    <p class="lead">VierdaagseLogeren.nl beheert content en merkbestanden. Deze studio keurt goed, plant in en publiceert standaard gesimuleerd.</p>
     <p id="notice" class="error" role="status" hidden></p>
     <p id="login-hint" class="lead" hidden>Log eerst in via <a href="/admin/">beheer</a> en open daarna opnieuw de contentmachine.</p>
 
@@ -31,6 +31,13 @@
       <h2>Campingconcepten</h2>
       <p class="muted">Twintig campingposts voor wandelaars, aanbieders en tips. Alle beelden zijn illustratieve AI-sfeerbeelden. Publicatie blijft geblokkeerd tot jij per post akkoord geeft.</p>
       <div id="camping-posts" class="review"></div>
+    </section>
+
+    <section class="panel">
+      <h2>Instagram</h2>
+      <p id="instagram-status" class="muted">Account @vierdaagselogeren wordt geladen.</p>
+      <p><a id="instagram-connect" class="primary" href="/api/social-instagram-auth">Koppel Instagram</a></p>
+      <p class="muted">Koppelen gebruikt Instagram Login. Het account moet een professioneel Instagram-account zijn. Live posten blijft uit tot je dat apart aanzet.</p>
     </section>
 
     <section class="panel">

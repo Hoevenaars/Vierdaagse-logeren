@@ -62,7 +62,7 @@ test('website facts drop prices and availability and keep source warnings', () =
   assert.equal(new Set(briefs.map((brief) => `${brief.source.sourceId}:${brief.angle.id}`)).size, 10);
 });
 
-test('website and combined batches keep sources, photos and simulated publish', () => {
+test('website and combined batches keep sources, photos and simulated publish', async () => {
   const dir = mkdtempSync(join(tmpdir(), 'vl-web-'));
   process.env.SOCIAL_STORE_PATH = join(dir, 'store.json');
   process.env.SOCIAL_MEDIA_ROOT = join(dir, 'media');
@@ -125,7 +125,7 @@ test('website and combined batches keep sources, photos and simulated publish', 
   scheduleBatch(state, batch.id, 'owner');
   const scheduled = state.posts.find((post) => post.id === second.id);
   scheduled.scheduledAt = new Date(Date.now() - 1000).toISOString();
-  const published = publishDue(state, new Date(), 'owner');
+  const published = await publishDue(state, new Date(), 'owner');
   assert.ok(published.length >= 1);
   assert.ok(published.every((entry) => entry.live === false && entry.calls.every((call) => call.live === false)));
 });

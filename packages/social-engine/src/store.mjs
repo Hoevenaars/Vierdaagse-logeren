@@ -41,9 +41,9 @@ export function writeState(state, path = storePath()) {
   return state;
 }
 
-export function updateState(mutator, path = storePath()) {
+export async function updateState(mutator, path = storePath()) {
   const state = readState(path);
-  const result = mutator(state);
+  const result = await mutator(state);
   writeState(state, path);
   return result;
 }

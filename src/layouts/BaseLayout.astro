@@ -13,6 +13,7 @@ import { useTranslations, getLocalizedPath } from '../i18n/utils';
 import { canonicalPagePath, isIndexablePath } from '../lib/seo-policy.mjs';
 import { providerCopy } from '../lib/provider-copy';
 import { BRAND_ASSETS, BRAND_LOGO_ALT, BRAND_OG } from '../lib/brand-assets.mjs';
+import { INSTAGRAM_ACCOUNT, SOCIAL_PROFILES, instagramProfileLabel } from '../lib/social-accounts.mjs';
 
 interface Props {
   title: string;
@@ -28,6 +29,7 @@ const isHome = /^\/(?:en\/?|de\/?)?$/.test(currentPath);
 const canonicalUrl = new URL(canonicalPagePath(currentPath), Astro.site);
 const excludeFromIndex = noindex || !isIndexablePath(currentPath);
 const ogImageUrl = new URL(BRAND_ASSETS.ogImage, Astro.site);
+const instagramLabel = instagramProfileLabel(locale);
 
 // hreflang: alle taalversies van dezelfde pagina, plus x-default (NL, geen prefix)
 const hreflangMap = {
@@ -95,6 +97,7 @@ const hreflangMap = {
         url: Astro.site?.href ?? 'https://www.vierdaagselogeren.nl/',
         email: 'contact@vierdaagselogeren.nl',
         logo: new URL(BRAND_ASSETS.icon512, Astro.site).href,
+        sameAs: SOCIAL_PROFILES,
       },
     })} />}
   </head>
@@ -150,6 +153,16 @@ const hreflangMap = {
         {isHome && <p class="provider-footer"><a href={getLocalizedPath('/gids/overnachten',locale)}>{locale==='nl'?'Praktische verblijfsgids':locale==='de'?'Unterkunftsratgeber':'Accommodation guide'}</a></p>}
         {!isHome && <p class="provider-footer"><a href={getLocalizedPath('/verblijf-aanbieden', locale)}>{locale==='nl'?'Voor accommodatieaanbieders':locale==='de'?'Für Unterkunftsanbieter':'For accommodation providers'}</a></p>}
         <p class="disclosure">{locale==='nl'?'Onafhankelijke verblijfshulp voor wandelaars.':locale==='de'?'Unabhängige Unterkunftshilfe für Wanderer.':'Independent accommodation help for walkers.'}</p>
+        <p class="social-links">
+          <a class="social-link" href={INSTAGRAM_ACCOUNT.url} target="_blank" rel="noopener noreferrer" aria-label={instagramLabel}>
+            <svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true" focusable="false">
+              <rect x="3.2" y="3.2" width="17.6" height="17.6" rx="5" fill="none" stroke="currentColor" stroke-width="1.8"></rect>
+              <circle cx="12" cy="12" r="4.1" fill="none" stroke="currentColor" stroke-width="1.8"></circle>
+              <circle cx="17.15" cy="6.85" r="1.15" fill="currentColor"></circle>
+            </svg>
+            <span>@{INSTAGRAM_ACCOUNT.username}</span>
+          </a>
+        </p>
         <p class="copyright">© 2026 Vierdaagse Logeren · <a href="mailto:contact@vierdaagselogeren.nl">contact@vierdaagselogeren.nl</a></p>
       </div>
     </footer>
@@ -293,6 +306,28 @@ const hreflangMap = {
       }
 
 
+      .social-links {
+        margin: var(--space-3) 0 0;
+      }
+      .social-link {
+        display: inline-flex;
+        align-items: center;
+        gap: 0.45rem;
+        min-height: 44px;
+        padding: 0;
+        color: var(--color-text-dark);
+        text-decoration: none;
+        font-size: var(--font-size-sm);
+        font-weight: 600;
+      }
+      .social-link svg {
+        display: block;
+        flex: 0 0 auto;
+      }
+      .social-link:hover,
+      .social-link:focus-visible {
+        color: var(--color-primary);
+      }
       .copyright {
         font-size: var(--font-size-sm);
         margin: var(--space-2) 0 0;
