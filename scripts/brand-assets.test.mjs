@@ -137,7 +137,7 @@ test('Instagram avatar is ready in the export library and unpublished', () => {
   assert.equal(BRAND_SOCIAL.instagramAvatarExport, 'brand/exports/final/instagram-512.png');
   assert.equal(BRAND_SOCIAL.instagramAvatarPublicPath, null);
   assert.equal(existsSync(join(root, BRAND_SOCIAL.instagramAvatarExport)), true);
-  assert.equal(sha256(BRAND_SOCIAL.instagramAvatarExport), sha256('brand/exports/final/icon-512.png'));
+  assert.notEqual(sha256(BRAND_SOCIAL.instagramAvatarExport), sha256('brand/exports/final/icon-512.png'));
   assert.equal(existsSync(join(root, 'public/brand/instagram-512.png')), false);
   assert.equal(existsSync(join(root, 'public/instagram-512.png')), false);
 });
