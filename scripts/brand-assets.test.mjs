@@ -161,6 +161,8 @@ test('site, mail, admin, 404 and SEO references use official centralized assets'
   assert.match(layout, /BRAND_OG\.width/);
   assert.match(layout, /BRAND_OG\.height/);
   assert.match(layout, /BRAND_OG\.alt/);
+  assert.match(layout, /INSTAGRAM_ACCOUNT\.url/);
+  assert.match(layout, /instagram\.com\/vierdaagselogeren|INSTAGRAM_ACCOUNT/);
   assert.match(mail, /officialBrandAsset\('horizontalPng'\)/);
   assert.match(mail, /brandAbsoluteUrl/);
   assert.match(admin, /\/admin\/brand\.js/);

@@ -41,7 +41,7 @@ function error(id, message) {
   return { jsonrpc: '2.0', id, error: { code: -32000, message } };
 }
 
-export function handleMcp(body) {
+export async function handleMcp(body) {
   const id = body?.id ?? null;
   const method = body?.method;
   if (method === 'initialize') {
@@ -70,7 +70,7 @@ export function handleMcp(body) {
       return result(id, { content: [{ type: 'text', text: JSON.stringify(state.batches) }] });
     }
     if (name === 'create_draft') {
-      const post = updateState((state) => createDraft(state, args, 'cursor'));
+      const post = await updateState((state) => createDraft(state, args, 'cursor'));
       return result(id, { content: [{ type: 'text', text: JSON.stringify(post) }] });
     }
     return error(id, 'Onbekende tool. Goedkeuren en publiceren zijn geen agent-tools.');

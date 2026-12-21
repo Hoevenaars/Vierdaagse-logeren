@@ -5,6 +5,8 @@
 
 import { randomUUID } from 'node:crypto';
 import { assessPhotoRights } from './rights.mjs';
+import { buildInstagramPublishCalls, instagramCredentials, publishInstagramImage } from './instagram.mjs';
+import { INSTAGRAM_ACCOUNT } from '../../../src/lib/social-accounts.mjs';
 import {
   BRAND_ASSETS,
   assertNoGeneratedLogo,
@@ -22,6 +24,7 @@ export const STATUSES = Object.freeze([
   'approved',
   'scheduled',
   'published_simulated',
+  'published',
   'rejected',
   'failed',
 ]);
@@ -30,8 +33,9 @@ const TRANSITIONS = Object.freeze({
   draft: new Set(['pending_review', 'rejected', 'failed']),
   pending_review: new Set(['approved', 'rejected', 'draft', 'failed']),
   approved: new Set(['scheduled', 'draft']),
-  scheduled: new Set(['published_simulated', 'failed', 'approved']),
+  scheduled: new Set(['published_simulated', 'published', 'failed', 'approved']),
   published_simulated: new Set(),
+  published: new Set(),
   rejected: new Set(['draft']),
   failed: new Set(['scheduled', 'draft', 'pending_review']),
 });
@@ -204,27 +208,15 @@ export function buildSimulatedGraphCalls(post) {
     });
   }
   if (post.platforms.includes('instagram')) {
-    calls.push({
-      platform: 'instagram',
-      method: 'POST',
-      url: 'https://graph.facebook.com/v25.0/{ig-user-id}/media',
-      body: { image_url: imageUrl, caption: post.caption },
-      live: false,
-    });
-    calls.push({
-      platform: 'instagram',
-      method: 'POST',
-      url: 'https://graph.facebook.com/v25.0/{ig-user-id}/media_publish',
-      body: { creation_id: '{container-id}' },
-      live: false,
-    });
+    calls.push(...buildInstagramPublishCalls({ ...post, renderUrl: imageUrl }));
   }
   return calls;
 }
 
-export function publishDue(state, now = new Date(), actor = 'system') {
-  if (process.env.SOCIAL_LIVE_PUBLISH === '1') {
-    throw new Error('Live publicatie staat uit tot de eigenaar Meta-accounts apart goedkeurt.');
+export async function publishDue(state, now = new Date(), actor = 'system') {
+  const live = process.env.SOCIAL_LIVE_PUBLISH === '1';
+  if (live && !instagramCredentials()) {
+    throw new Error('Live publicatie vraagt eerst een gekoppeld Instagram-account @vierdaagselogeren.');
   }
   const due = state.posts.filter((post) => post.status === 'scheduled' && post.scheduledAt && new Date(post.scheduledAt) <= now);
   const results = [];
@@ -244,20 +236,43 @@ export function publishDue(state, now = new Date(), actor = 'system') {
       post.history.push({ at: nowIso(now), actor, action: 'invalid_approved_version' });
       continue;
     }
+    if (live && post.platforms.includes('facebook')) {
+      post.status = 'failed';
+      post.history.push({ at: nowIso(now), actor, action: 'facebook_live_not_connected' });
+      continue;
+    }
     const calls = buildSimulatedGraphCalls(post);
-    transition(post, 'published_simulated');
+    let liveIds = [];
+    if (live && post.platforms.includes('instagram')) {
+      const imageUrl = post.renderUrl && /^https:\/\//.test(post.renderUrl)
+        ? post.renderUrl
+        : (!post.batchId && post.media[0] ? brandAbsoluteUrl(post.media[0]) : '');
+      if (!imageUrl) {
+        post.status = 'failed';
+        post.history.push({ at: nowIso(now), actor, action: 'instagram_image_not_public' });
+        continue;
+      }
+      const published = await publishInstagramImage({
+        imageUrl,
+        caption: post.caption,
+      });
+      liveIds = [published.mediaId];
+      for (const call of calls.filter((row) => row.platform === 'instagram')) call.live = true;
+    }
+    transition(post, live ? 'published' : 'published_simulated');
     const entry = {
       id: randomUUID(),
       postId: post.id,
       brandId: post.brandId,
-      mode: 'simulated',
-      live: false,
+      mode: live ? 'live' : 'simulated',
+      live,
       actor,
       at: nowIso(now),
       calls,
-      simulatedIds: calls.map((call, index) => `sim-${call.platform}-${index + 1}`),
+      simulatedIds: live ? liveIds : calls.map((call, index) => `sim-${call.platform}-${index + 1}`),
+      instagram: post.platforms.includes('instagram') ? INSTAGRAM_ACCOUNT.username : null,
     };
-    post.history.push({ at: entry.at, actor, action: 'published_simulated' });
+    post.history.push({ at: entry.at, actor, action: live ? 'published' : 'published_simulated' });
     state.publishLog.unshift(entry);
     results.push(entry);
   }
@@ -268,8 +283,8 @@ export function publishDue(state, now = new Date(), actor = 'system') {
 export function syncSimulatedBatches(state, now = new Date()) {
   for (const batch of state.batches || []) {
     const posts = batch.postIds.map((id) => state.posts.find((post) => post.id === id)).filter(Boolean);
-    if (posts.length && posts.every((post) => post.status === 'published_simulated')) {
-      batch.status = 'simulated';
+    if (posts.length && posts.every((post) => post.status === 'published_simulated' || post.status === 'published')) {
+      batch.status = posts.every((post) => post.status === 'published') ? 'published' : 'simulated';
       batch.updatedAt = nowIso(now);
     }
   }
@@ -278,7 +293,7 @@ export function syncSimulatedBatches(state, now = new Date()) {
 
 export function calendarItems(state) {
   return state.posts
-    .filter((post) => post.scheduledAt || post.status === 'published_simulated')
+    .filter((post) => post.scheduledAt || post.status === 'published_simulated' || post.status === 'published')
     .map((post) => ({
       id: post.id,
       caption: post.caption,

@@ -46,7 +46,34 @@ function button(label, payload) {
   return node;
 }
 
+function renderInstagram(state) {
+  const statusEl = document.getElementById('instagram-status');
+  const connectEl = document.getElementById('instagram-connect');
+  const banner = document.getElementById('studio-banner');
+  const instagram = state.instagram || {};
+  const params = new URLSearchParams(location.search);
+  if (params.get('instagram') === 'gekoppeld') showError('');
+  if (params.get('instagram') === 'mislukt') showError(params.get('reden') || 'Instagram koppelen is mislukt.');
+  if (!statusEl || !connectEl) return;
+  if (instagram.connected) {
+    statusEl.textContent = `Gekoppeld als @${instagram.username}. Live posten: ${instagram.livePublish ? 'aan' : 'uit'}.`;
+    connectEl.hidden = true;
+  } else if (instagram.oauthReady) {
+    statusEl.textContent = `Nog niet gekoppeld. Doelaccount: @${instagram.username || 'vierdaagselogeren'}.`;
+    connectEl.hidden = false;
+  } else {
+    statusEl.textContent = `Profiel @${instagram.username || 'vierdaagselogeren'} staat klaar. Zet INSTAGRAM_APP_ID en INSTAGRAM_APP_SECRET om te koppelen.`;
+    connectEl.hidden = true;
+  }
+  if (banner) {
+    banner.textContent = instagram.connected
+      ? `Instagram @${instagram.username} gekoppeld · live posten ${instagram.livePublish ? 'aan' : 'uit'}`
+      : 'Instagram @vierdaagselogeren · nog niet gekoppeld · live posten uit';
+  }
+}
+
 function render(state) {
+  renderInstagram(state);
   mediaEl.replaceChildren();
   for (const asset of state.assets) {
     const option = document.createElement('option');

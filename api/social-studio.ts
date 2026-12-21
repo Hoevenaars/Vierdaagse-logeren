@@ -25,6 +25,7 @@ import {
   syncSimulatedBatches,
 } from '../packages/social-engine/src/engine.mjs';
 import { inventoryWebsiteContent, syncContentLibrary } from '../packages/social-engine/src/content-library.mjs';
+import { publicInstagramStatus } from '../packages/social-engine/src/instagram.mjs';
 import { readState, updateState } from '../packages/social-engine/src/store.mjs';
 import { studioActor, studioAuthorized } from '../src/lib/social-studio-auth.mjs';
 
@@ -60,13 +61,15 @@ export default async function handler(req: any, res: any) {
   if (!actor) return res.status(401).json({ error: 'Studio is niet beschikbaar.' });
   try {
     if (req.method === 'GET') {
-      const state = updateState((current) => {
+      const state = await updateState((current) => {
         syncSimulatedBatches(current);
         return current;
       });
+      const instagram = publicInstagramStatus();
       return res.status(200).json({
         brandId: state.brandId,
-        livePublish: false,
+        livePublish: instagram.livePublish,
+        instagram,
         assets: officialStudioAssets(),
         ideas: state.ideas,
         posts: state.posts,
@@ -100,7 +103,7 @@ export default async function handler(req: any, res: any) {
         return res.status(400).json({ error: 'Bevestig eerst de fotorechten.' });
       }
       if (files.length > 25) return res.status(400).json({ error: 'Maximaal 25 foto’s per upload.' });
-      const imported = updateState((state) => files.map((file) => importImage(state, fields.batchId, {
+      const imported = await updateState((state) => files.map((file) => importImage(state, fields.batchId, {
         ...file,
         rightsConfirmed: true,
         tags: fields.tags ? fields.tags.split(',').map((tag) => tag.trim()).filter(Boolean) : [],
@@ -111,26 +114,26 @@ export default async function handler(req: any, res: any) {
     const body = typeof req.body === 'string' ? JSON.parse(req.body || '{}') : (req.body || {});
     const action = body.action;
     if (body.actor && body.actor !== actor) return res.status(403).json({ error: 'Actor komt niet overeen met de eigenaarssessie.' });
-    if (action === 'create_idea') return res.status(200).json(updateState((state) => createIdea(state, body, actor)));
-    if (action === 'create_draft') return res.status(200).json(updateState((state) => createDraft(state, body, actor)));
-    if (action === 'submit') return res.status(200).json(updateState((state) => submitForReview(state, body.id, actor)));
-    if (action === 'approve') return res.status(200).json(updateState((state) => approvePost(state, body.id, actor, body.comment)));
-    if (action === 'reject') return res.status(200).json(updateState((state) => rejectPost(state, body.id, actor, body.comment)));
-    if (action === 'schedule') return res.status(200).json(updateState((state) => schedulePost(state, body.id, body.scheduledAt, actor)));
-    if (action === 'publish_due') return res.status(200).json({ results: updateState((state) => publishDue(state, new Date(), actor)) });
-    if (action === 'create_batch') return res.status(200).json(updateState((state) => createBatch(state, body, actor)));
+    if (action === 'create_idea') return res.status(200).json(await updateState((state) => createIdea(state, body, actor)));
+    if (action === 'create_draft') return res.status(200).json(await updateState((state) => createDraft(state, body, actor)));
+    if (action === 'submit') return res.status(200).json(await updateState((state) => submitForReview(state, body.id, actor)));
+    if (action === 'approve') return res.status(200).json(await updateState((state) => approvePost(state, body.id, actor, body.comment)));
+    if (action === 'reject') return res.status(200).json(await updateState((state) => rejectPost(state, body.id, actor, body.comment)));
+    if (action === 'schedule') return res.status(200).json(await updateState((state) => schedulePost(state, body.id, body.scheduledAt, actor)));
+    if (action === 'publish_due') return res.status(200).json({ results: await updateState((state) => publishDue(state, new Date(), actor)) });
+    if (action === 'create_batch') return res.status(200).json(await updateState((state) => createBatch(state, body, actor)));
     if (action === 'import_texts') {
-      return res.status(200).json(updateState((state) => importTexts(state, body.batchId, parseTextImport(body.raw, body.format || 'paste'), actor)));
+      return res.status(200).json(await updateState((state) => importTexts(state, body.batchId, parseTextImport(body.raw, body.format || 'paste'), actor)));
     }
-    if (action === 'process_batch') return res.status(200).json(updateState((state) => processBatch(state, body.batchId, actor)));
-    if (action === 'approve_batch') return res.status(200).json(updateState((state) => approveBatchPosts(state, body.batchId, body.postIds, actor)));
-    if (action === 'schedule_batch') return res.status(200).json(updateState((state) => scheduleBatch(state, body.batchId, actor)));
-    if (action === 'update_batch_post') return res.status(200).json(updateState((state) => updateBatchPost(state, body.id, body, actor)));
-    if (action === 'reject_batch_post') return res.status(200).json(updateState((state) => rejectBatchPost(state, body.id, actor)));
-    if (action === 'regenerate_batch_post') return res.status(200).json(updateState((state) => regenerateBatchPost(state, body.id, actor)));
-    if (action === 'approve_batch_post') return res.status(200).json(updateState((state) => approveBatchPost(state, body.id, actor, Boolean(body.acknowledgeWarnings))));
-    if (action === 'sync_content') return res.status(200).json(updateState((state) => syncContentLibrary(state, inventoryWebsiteContent())));
-    if (action === 'refresh_from_source') return res.status(200).json(updateState((state) => refreshFromSource(state, body.id, actor)));
+    if (action === 'process_batch') return res.status(200).json(await updateState((state) => processBatch(state, body.batchId, actor)));
+    if (action === 'approve_batch') return res.status(200).json(await updateState((state) => approveBatchPosts(state, body.batchId, body.postIds, actor)));
+    if (action === 'schedule_batch') return res.status(200).json(await updateState((state) => scheduleBatch(state, body.batchId, actor)));
+    if (action === 'update_batch_post') return res.status(200).json(await updateState((state) => updateBatchPost(state, body.id, body, actor)));
+    if (action === 'reject_batch_post') return res.status(200).json(await updateState((state) => rejectBatchPost(state, body.id, actor)));
+    if (action === 'regenerate_batch_post') return res.status(200).json(await updateState((state) => regenerateBatchPost(state, body.id, actor)));
+    if (action === 'approve_batch_post') return res.status(200).json(await updateState((state) => approveBatchPost(state, body.id, actor, Boolean(body.acknowledgeWarnings))));
+    if (action === 'sync_content') return res.status(200).json(await updateState((state) => syncContentLibrary(state, inventoryWebsiteContent())));
+    if (action === 'refresh_from_source') return res.status(200).json(await updateState((state) => refreshFromSource(state, body.id, actor)));
     return res.status(400).json({ error: 'Onbekende actie.' });
   } catch (error) {
     return res.status(400).json({ error: error instanceof Error ? error.message : 'Studiofout' });

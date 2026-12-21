@@ -33,7 +33,7 @@ test('ideas and drafts stay on the official brand allowlist', () => {
   }), /Unofficial brand asset|AI must not generate/);
 });
 
-test('approval gate blocks schedule and simulated publish until the owner approves', () => {
+test('approval gate blocks schedule and simulated publish until the owner approves', async () => {
   const state = emptyState();
   const post = createDraft(state, {
     caption: 'Concept voor Instagram',
@@ -45,23 +45,24 @@ test('approval gate blocks schedule and simulated publish until the owner approv
   assert.throws(() => approvePost(state, post.id, 'cursor'), /Alleen de eigenaar/);
   approvePost(state, post.id, 'owner', 'Akkoord');
   schedulePost(state, post.id, new Date(Date.now() - 1000).toISOString(), 'owner');
-  const results = publishDue(state, new Date(), 'owner');
+  const results = await publishDue(state, new Date(), 'owner');
   assert.equal(results.length, 1);
   assert.equal(results[0].live, false);
   assert.equal(results[0].mode, 'simulated');
   assert.equal(state.posts[0].status, 'published_simulated');
   assert.ok(results[0].calls.every((call) => call.live === false));
-  assert.ok(results[0].calls.some((call) => call.url.includes('graph.facebook.com')));
+  assert.ok(results[0].calls.some((call) => call.url.includes('graph.instagram.com')));
+  assert.equal(results[0].instagram, 'vierdaagselogeren');
 });
 
-test('MCP can create a draft but cannot approve or publish', () => {
+test('MCP can create a draft but cannot approve or publish', async () => {
   const dir = mkdtempSync(join(tmpdir(), 'vl-social-'));
   process.env.SOCIAL_STORE_PATH = join(dir, 'store.json');
   writeState(emptyState());
-  const listed = handleMcp({ jsonrpc: '2.0', id: 1, method: 'tools/list' });
+  const listed = await handleMcp({ jsonrpc: '2.0', id: 1, method: 'tools/list' });
   assert.equal(listed.result.tools.some((tool) => tool.name === 'create_draft'), true);
   assert.equal(listed.result.tools.some((tool) => tool.name === 'approve_post'), false);
-  const created = handleMcp({
+  const created = await handleMcp({
     jsonrpc: '2.0',
     id: 2,
     method: 'tools/call',
@@ -75,7 +76,7 @@ test('MCP can create a draft but cannot approve or publish', () => {
     },
   });
   assert.match(created.result.content[0].text, /Cursor-concept/);
-  const denied = handleMcp({
+  const denied = await handleMcp({
     jsonrpc: '2.0',
     id: 3,
     method: 'tools/call',
