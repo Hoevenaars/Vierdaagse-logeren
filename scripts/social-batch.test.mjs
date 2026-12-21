@@ -81,6 +81,7 @@ test('batch import, matching, review, approval and simulated publish', () => {
     tags: [i % 2 ? 'wandelen' : 'camping'],
   }));
   importTexts(state, batch.id, texts);
+  for (const photo of state.media) recordRightsAudit(state, photo.id, fixtureRightsAudit(photo.hash), 'owner');
   const processed = processBatch(state, batch.id);
   assert.equal(processed.posts.length, 20);
   assert.ok(processed.posts.length <= 20);
@@ -102,9 +103,6 @@ test('batch import, matching, review, approval and simulated publish', () => {
   }
 
   assert.throws(() => approveBatchPosts(state, batch.id, processed.posts.map((post) => post.id), 'cursor'), /eigenaar/);
-  const blocked = approveBatchPosts(state, batch.id, processed.posts.map((post) => post.id), 'owner');
-  assert.equal(blocked.approved.length, 0);
-  for (const photo of state.media) recordRightsAudit(state, photo.id, fixtureRightsAudit(), 'owner');
   const approved = approveBatchPosts(state, batch.id, processed.posts.map((post) => post.id), 'owner');
   assert.equal(approved.approved.length, processed.posts.length);
   scheduleBatch(state, batch.id, 'owner');

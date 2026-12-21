@@ -1,4 +1,5 @@
 import { photoRelevance } from './content-quality.mjs';
+import { assessPhotoRights } from './rights.mjs';
 
 function tokens(value) {
   return String(value || '')
@@ -21,7 +22,7 @@ export function scoreMatch(photo, text, audience) {
 
 export function matchPhoto(photos, text, audience, usedIds) {
   const ranked = photos
-    .filter((photo) => photo.rightsStatus === 'owner_supplied' || photo.rightsStatus === 'cleared' || photo.rightsStatus === 'verified')
+    .filter((photo) => assessPhotoRights(photo).ok)
     .map((photo) => ({ photo, score: scoreMatch(photo, text, audience) }))
     .sort((a, b) => b.score - a.score || a.photo.id.localeCompare(b.photo.id));
   const unused = ranked.find((row) => !usedIds.has(row.photo.id));
@@ -30,7 +31,7 @@ export function matchPhoto(photos, text, audience, usedIds) {
 
 export function matchRelevantPhoto(photos, requiredTags, usedIds) {
   const ranked = photos
-    .filter((photo) => (photo.rightsStatus === 'owner_supplied' || photo.rightsStatus === 'cleared' || photo.rightsStatus === 'verified') && !usedIds.has(photo.id))
+    .filter((photo) => assessPhotoRights(photo).ok && !usedIds.has(photo.id) && photo.recognizableHotel !== true && photo.foreignRoomPresentedAsLocal !== true)
     .map((photo) => ({ photo, relevance: photoRelevance(photo, requiredTags) }))
     .filter((row) => row.relevance.ok)
     .sort((a, b) => b.relevance.score - a.relevance.score || (a.photo.tags || []).length - (b.photo.tags || []).length || (a.photo.useCount || 0) - (b.photo.useCount || 0) || a.photo.id.localeCompare(b.photo.id));

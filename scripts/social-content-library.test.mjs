@@ -81,6 +81,7 @@ test('website and combined batches keep sources, photos and simulated publish', 
       rightsConfirmed: true,
     });
   }
+  for (const photo of state.media) recordRightsAudit(state, photo.id, fixtureRightsAudit(photo.hash), 'owner');
   const processed = processBatch(state, batch.id);
   assert.equal(processed.posts.length, 10);
   assert.equal(new Set(processed.posts.map((post) => post.caption)).size, 10);
@@ -93,7 +94,6 @@ test('website and combined batches keep sources, photos and simulated publish', 
   }
 
   const warned = processed.posts.filter((post) => post.warnings.length);
-  for (const photo of state.media) recordRightsAudit(state, photo.id, fixtureRightsAudit(), 'owner');
   const bulk = approveBatchPosts(state, batch.id, processed.posts.map((post) => post.id), 'owner');
   assert.ok(warned.length >= 1);
   assert.ok(warned.every((post) => !bulk.approved.includes(post.id)));
@@ -146,6 +146,7 @@ test('combined mode stores both website and owner text', () => {
     });
   }
   importTexts(state, batch.id, [{ body: 'Owner note about a quiet night.', audience: 'walker' }]);
+  for (const photo of state.media) recordRightsAudit(state, photo.id, fixtureRightsAudit(photo.hash), 'owner');
   const processed = processBatch(state, batch.id);
   assert.ok(processed.posts.length >= 1);
   assert.ok(processed.posts[0].sources.some((source) => source.type === 'website'));

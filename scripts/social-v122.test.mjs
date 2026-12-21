@@ -91,11 +91,12 @@ test('upload limits, rights confirmation and approval bypass are enforced', () =
   });
   assert.equal(ok.media.rightsStatus, 'cleared');
   assert.equal(ok.media.rightsAudit.flag, 'rights_unverified');
+  const blocked = processBatch(state, batch.id);
+  assert.equal(blocked.posts[0].status, 'needs_media');
+  recordRightsAudit(state, ok.media.id, fixtureRightsAudit(ok.media.hash), 'owner');
   const again = processBatch(state, batch.id);
-  const post = again.posts[0];
+  const post = again.posts.find((row) => row.status === 'pending_review');
   assert.throws(() => approveBatchPost(state, post.id, 'cursor', true), /eigenaar/);
-  assert.throws(() => approveBatchPost(state, post.id, 'owner', true), /rechten|bewijs|vastgelegd/i);
-  recordRightsAudit(state, post.sourcePhotoId, fixtureRightsAudit(), 'owner');
   approveBatchPost(state, post.id, 'owner', true);
   const logCount = state.approvalLog.length;
   assert.throws(() => approveBatchPost(state, post.id, 'owner', true), /review/);
@@ -123,8 +124,8 @@ test('content edits invalidate approval and rerender headline changes', () => {
     tags: ['wandelen', 'vierdaagse', 'nijmegen', 'hotel', 'kamer', 'overnachten', 'accommodatie', 'camping', 'brug', 'stad'],
   });
   importTexts(state, batch.id, [{ body: 'Wandelaars zoeken een slaapplek rond Nijmegen.', audience: 'walker' }]);
+  for (const photo of state.media) recordRightsAudit(state, photo.id, fixtureRightsAudit(photo.hash), 'owner');
   const post = processBatch(state, batch.id).posts[0];
-  recordRightsAudit(state, post.sourcePhotoId, fixtureRightsAudit(), 'owner');
   approveBatchPost(state, post.id, 'owner', true);
   scheduleBatch(state, batch.id, 'owner');
   const before = post.renderHash;
@@ -153,6 +154,7 @@ test('a room photo is not used for a route or start-time topic', () => {
     rightsConfirmed: true,
     tags: ['kamer', 'interieur', 'hotel'],
   });
+  for (const photo of state.media) recordRightsAudit(state, photo.id, fixtureRightsAudit(photo.hash), 'owner');
   const processed = processBatch(state, batch.id);
   assert.ok(processed.posts.every((post) => post.status === 'needs_media' || !['search-nights', 'access-start', 'city-region'].includes(post.topicId) || post.photoFilename !== 'kamer.png'));
   assert.ok(processed.posts.some((post) => post.status === 'needs_media') || processed.posts.every((post) => post.topicId !== 'access-start'));
@@ -209,8 +211,8 @@ test('refreshFromSource updates hash and requires reapproval; stale publish is b
     rightsConfirmed: true,
     tags: ['wandelen', 'vierdaagse', 'nijmegen', 'hotel', 'kamer', 'overnachten', 'accommodatie', 'camping', 'brug', 'stad'],
   });
+  for (const photo of state.media) recordRightsAudit(state, photo.id, fixtureRightsAudit(photo.hash), 'owner');
   const post = processBatch(state, batch.id).posts[0];
-  recordRightsAudit(state, post.sourcePhotoId, fixtureRightsAudit(), 'owner');
   approveBatchPost(state, post.id, 'owner', true);
   const oldHash = post.websiteHash;
   state.contentLibrary = state.contentLibrary.map((item) => (
