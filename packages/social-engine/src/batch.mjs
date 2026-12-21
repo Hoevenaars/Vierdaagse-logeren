@@ -200,17 +200,16 @@ export function processBatch(state, batchId, actor = 'owner') {
   const walkerTarget = audiences.filter((item) => item === 'walker').length;
   const providerTarget = audiences.filter((item) => item === 'provider').length;
   const done = { walker: 0, provider: 0 };
-  for (let index = 0; reviewPosts.length < target && index < target * 6; index += 1) {
+  for (let index = 0; created.length < target && reviewPosts.length < target && index < target * 6; index += 1) {
     const planned = audiences[Math.min(reviewPosts.length, audiences.length - 1)] === 'provider' ? 'provider' : 'walker';
     const audience = planned === 'walker' && done.walker >= walkerTarget
       ? 'provider'
       : planned === 'provider' && done.provider >= providerTarget
         ? 'walker'
         : planned;
-    const topic = nextTopic(audience, topicCursor, usedTopics, usedCtas, created)
-      || nextTopic(audience === 'walker' ? 'provider' : 'walker', topicCursor, usedTopics, usedCtas, created);
+    const topic = nextTopic(audience, topicCursor, usedTopics, usedCtas, created);
     if (!topic) {
-      batch.missing.push('Geen vrij onderwerp meer.');
+      batch.missing.push(`Geen vrij onderwerp meer voor ${audience}.`);
       break;
     }
     const topicAudience = topic.audience;
@@ -224,21 +223,28 @@ export function processBatch(state, batchId, actor = 'owner') {
       || texts.find((row) => row.audience === topicAudience || row.audience === 'mixed')
       || null
     );
-    const fact = pickFact(source?.text || '', topic.keywords, topic.opening, usedFacts) || pickFact(ownerText?.body || '', topic.keywords, topic.opening);
-    if (!fact) {
+    const fact = topic.captionBody
+      ? ''
+      : (pickFact(source?.text || '', topic.keywords, topic.opening, usedFacts) || pickFact(ownerText?.body || '', topic.keywords, topic.opening));
+    if (!topic.captionBody && !fact) {
       usedTopics.set(topic.id, 2);
       batch.missing.push(`Geen bruikbare bronzin voor ${topic.id}.`);
       continue;
     }
+    if (mode !== 'owner' && !source) {
+      usedTopics.set(topic.id, 2);
+      batch.missing.push(`Geen websitebron voor ${topic.id}.`);
+      continue;
+    }
     if (ownerText) usedTexts.add(ownerText.id);
-    usedFacts.push(fact);
+    if (fact) usedFacts.push(fact);
     const headline = topic.headline;
     const recentHeadlines = state.posts.filter((post) => !['needs_media', 'failed', 'rejected'].includes(post.status));
     if (created.some((post) => nearlySame(post.headline, headline)) || recentHeadlines.some((post) => post.batchId !== batch.id && nearlySame(post.headline, headline))) {
       usedTopics.set(topic.id, 2);
       continue;
     }
-    const caption = `${topic.opening} ${fact} ${topic.captionCta}`.replace(/\s+/g, ' ').trim();
+    const caption = `${topic.captionBody || `${topic.opening} ${fact}`} ${topic.captionCta}`.replace(/\s+/g, ' ').trim();
     const sources = [
       ...(source ? [{
         type: 'website',
@@ -428,7 +434,7 @@ function pickFact(text, keywords, opening = '', usedFacts = []) {
     return true;
   });
   const matched = usable.find((sentence) => keywords.some((keyword) => sentence.toLowerCase().includes(keyword)));
-  return matched || usable[0] || '';
+  return matched || '';
 }
 
 function firstSentence(text) {

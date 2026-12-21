@@ -38,10 +38,23 @@ export function photoRelevance(photo, requiredTags = []) {
   return { ok: hits.length > 0, hits, score: hits.length };
 }
 
+const ARTIFICIAL = [
+  /vraagt om vervoer/i,
+  /geeft een eigen ritme/i,
+  /begin bij je nachten/i,
+  /wandelaars zoeken een plek bij jou/i,
+];
+
 export function assessContentQuality(post, context = {}) {
   const errors = [];
   const recent = context.recent || [];
   if (!post.headline || !post.caption) errors.push('Headline of caption ontbreekt.');
+  if (ARTIFICIAL.some((pattern) => pattern.test(`${post.headline || ''} ${post.caption || ''}`))) {
+    errors.push('Tekst klinkt niet natuurlijk.');
+  }
+  if (post.audience === 'provider' && /\b(\d+\s+(wandelaars|lopers|aanvragen)|bereik|resultaten|gegarandeerd)\b/i.test(post.caption || '')) {
+    errors.push('Aanbiederstekst bevat een onbewezen claim.');
+  }
   if (recent.some((item) => item.id !== post.id && nearlySame(item.headline, post.headline))) {
     errors.push('Headline lijkt te veel op een recente post.');
   }

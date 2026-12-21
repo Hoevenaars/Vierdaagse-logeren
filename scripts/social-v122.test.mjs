@@ -135,6 +135,29 @@ test('content edits invalidate approval and rerender headline changes', () => {
   assert.notEqual(edited.renderHash, before);
 });
 
+test('a room photo is not used for a route or start-time topic', () => {
+  const dir = setup();
+  const state = emptyState();
+  const batch = createBatch(state, {
+    title: 'Fotomatch',
+    periodStart: '2027-07-12',
+    periodEnd: '2027-07-30',
+    requestedCount: 1,
+    sourceMode: 'website',
+    language: 'nl',
+  });
+  importImage(state, batch.id, {
+    filename: 'kamer.png',
+    mime: 'image/png',
+    buffer: readFileSync(png(dir, 'kamer.png', 90)),
+    rightsConfirmed: true,
+    tags: ['kamer', 'interieur', 'hotel'],
+  });
+  const processed = processBatch(state, batch.id);
+  assert.ok(processed.posts.every((post) => post.status === 'needs_media' || !['search-nights', 'access-start', 'city-region'].includes(post.topicId) || post.photoFilename !== 'kamer.png'));
+  assert.ok(processed.posts.some((post) => post.status === 'needs_media') || processed.posts.every((post) => post.topicId !== 'access-start'));
+});
+
 test('fact checks cover English and German commercial claims', () => {
   assert.ok(findUnconfirmedClaims('This is the cheapest guaranteed stay.', 'A quiet room.').length);
   assert.ok(findUnconfirmedClaims('Das ist der günstigste Preis und ausgebucht.', 'Ein ruhiges Zimmer.').length);
