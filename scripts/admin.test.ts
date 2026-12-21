@@ -1,5 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
 import { ORIGIN, OWNER_ID, SESSION, FLOW, SESSION_SECONDS, issueSession, validSession, newFlow, verifyFlow } from '../src/lib/admin-auth.mjs';
 import login from '../api/auth.ts';
 import callback from '../api/callback.ts';
@@ -13,6 +14,14 @@ process.env.OAUTH_GITHUB_CLIENT_SECRET='fictional-local-test-client-secret';
 function req(method='GET',extra:any={}) {return {method,query:{},headers:{host:new URL(ORIGIN).host},...extra};}
 function res() {const h:Record<string,any>={};return {h,statusCode:200,body:undefined as any,setHeader(key:string,value:any){h[key.toLowerCase()]=value;},status(code:number){this.statusCode=code;return this;},json(body:any){this.body=body;return this;},send(body:any){this.body=body;return this;},end(){return this;},writeHead(code:number,headers:any){this.statusCode=code;for(const [k,v] of Object.entries(headers))this.setHeader(k,v);return this;}};}
 const authorized=(extra:any={})=>({host:new URL(ORIGIN).host,cookie:SESSION+'='+issueSession(),...extra});
+test('admin links to the social content machine',()=>{
+  const admin=readFileSync('public/admin/index.html','utf8');
+  const studio=readFileSync('public/studio/index.html','utf8');
+  assert.match(admin,/href="\/studio\/"/);
+  assert.match(admin,/Contentmachine/);
+  assert.match(studio,/href="\/admin\/"/);
+  assert.match(studio,/Campingconcepten/);
+});
 test('sessions are signed, expire and reject tampering',()=>{
   const now=1000000,t=issueSession(now),r=req('GET',{headers:{cookie:SESSION+'='+t}});
   assert.equal(validSession(r,now),true);

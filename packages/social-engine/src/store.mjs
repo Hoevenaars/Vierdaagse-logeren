@@ -1,9 +1,12 @@
 import { mkdirSync, readFileSync, renameSync, writeFileSync } from 'node:fs';
 import { dirname } from 'node:path';
+import { fileURLToPath } from 'node:url';
 import { emptyState } from './engine.mjs';
 
 export function storePath() {
-  return process.env.SOCIAL_STORE_PATH || new URL('../../../.data/social-studio.json', import.meta.url).pathname;
+  if (process.env.SOCIAL_STORE_PATH) return process.env.SOCIAL_STORE_PATH;
+  if (process.env.VERCEL) return '/tmp/vl-social-studio.json';
+  return fileURLToPath(new URL('../../../.data/social-studio.json', import.meta.url));
 }
 
 export function readState(path = storePath()) {

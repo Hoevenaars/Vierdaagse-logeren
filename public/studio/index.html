@@ -15,13 +15,23 @@
   <header>
     <div class="top">
       <img data-brand-logo src="/brand/logo-horizontal.svg" alt="Vierdaagse Logeren" width="168" height="54">
-      <p class="banner">Simulatie · geen live Instagram of Facebook · €0 extra hosting</p>
+      <div class="top-actions">
+        <a class="banner" href="/admin/">Terug naar beheer</a>
+        <p class="banner">Simulatie · geen live Instagram of Facebook · €0 extra hosting</p>
+      </div>
     </div>
   </header>
   <main>
     <h1>Social studio</h1>
     <p class="lead">VierdaagseLogeren.nl beheert content en merkbestanden. Deze studio keurt goed, plant in en publiceert alleen gesimuleerd.</p>
     <p id="notice" class="error" role="status" hidden></p>
+    <p id="login-hint" class="lead" hidden>Log eerst in via <a href="/admin/">beheer</a> en open daarna opnieuw de contentmachine.</p>
+
+    <section class="panel">
+      <h2>Campingconcepten</h2>
+      <p class="muted">Twintig campingposts voor wandelaars, aanbieders en tips. Alle beelden zijn illustratieve AI-sfeerbeelden. Publicatie blijft geblokkeerd tot jij per post akkoord geeft.</p>
+      <div id="camping-posts" class="review"></div>
+    </section>
 
     <section class="panel">
       <h2>Batches</h2>

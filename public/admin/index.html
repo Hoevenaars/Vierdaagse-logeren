@@ -16,7 +16,10 @@
 <body>
   <header><div class="top">
     <img data-brand-logo src="/brand/logo-horizontal.svg" alt="Vierdaagse Logeren" width="168" height="54">
-    <button id="logout" type="button" class="link-button" hidden>Uitloggen</button>
+    <div class="top-actions">
+      <a class="link-button" href="/studio/">Contentmachine</a>
+      <button id="logout" type="button" class="link-button" hidden>Uitloggen</button>
+    </div>
   </div></header>
   <main>
     <section id="login" class="login-panel" hidden>
@@ -33,6 +36,7 @@
     </section>
     <section id="workspace" hidden>
       <div class="heading"><h1>Aanmeldingen</h1><button id="refresh" class="link-button" type="button">Vernieuwen</button></div>
+      <p class="studio-entry"><a class="primary" href="/studio/">Open de contentmachine</a> Conceptposts, campingbeelden en goedkeuring staan in de social studio. Er wordt niets live geplaatst.</p>
       <div class="tabs" role="group" aria-label="Type aanmelding">
         <button id="walkers" class="tab" type="button" aria-pressed="true">Lopers <span id="walker-count">0</span></button>
         <button id="providers" class="tab" type="button" aria-pressed="false">Aanbieders <span id="provider-count">0</span></button>
