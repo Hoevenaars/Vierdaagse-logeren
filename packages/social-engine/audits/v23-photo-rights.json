@@ -1,0 +1,32 @@
+{
+  "batchId": "4c16a56d-0bc1-46af-8ede-1c200e7d61cc",
+  "auditedAt": "2026-12-20",
+  "published": false,
+  "counts": { "verified": 3, "review_required": 14, "blocked": 3 },
+  "posts": [
+    { "n": 1, "file": "extra-08.jpg", "status": "review_required", "license": "CC BY-SA 4.0", "identityMatch": true },
+    { "n": 2, "file": "stay-07.jpg", "status": "review_required", "license": "CC BY 4.0", "identityMatch": true },
+    { "n": 3, "file": "extra-01.jpg", "status": "review_required", "license": "CC BY-SA 4.0", "identityMatch": true },
+    { "n": 4, "file": "stay-05.jpg", "status": "verified", "license": "CC0", "identityMatch": true },
+    { "n": 5, "file": "provider-01.jpg", "status": "review_required", "license": "CC BY-SA 4.0", "identityMatch": true },
+    { "n": 6, "file": "extra-04.jpg", "status": "review_required", "license": "CC BY-SA 4.0", "identityMatch": true },
+    { "n": 7, "file": "walker-01.jpg", "status": "review_required", "license": "CC BY-SA 4.0", "identityMatch": true },
+    { "n": 8, "file": "extra-02.jpg", "status": "review_required", "license": "CC BY-SA 4.0", "identityMatch": true },
+    { "n": 9, "file": "walker-04.jpg", "status": "blocked", "flag": "rights_unverified", "identityMatch": false },
+    { "n": 10, "file": "stay-03.jpg", "status": "review_required", "license": "CC BY-SA 4.0", "identityMatch": true },
+    { "n": 11, "file": "extra-06.jpg", "status": "verified", "license": "CC0", "identityMatch": true },
+    { "n": 12, "file": "info-01.jpg", "status": "review_required", "license": "CC BY-SA 3.0 nl", "identityMatch": true },
+    { "n": 13, "file": "stay-04.jpg", "status": "review_required", "license": "CC BY-SA 4.0", "identityMatch": true },
+    { "n": 14, "file": "provider-02.jpg", "status": "blocked", "flag": "rights_unverified", "identityMatch": false },
+    { "n": 15, "file": "extra-03.jpg", "status": "review_required", "license": "CC BY-SA 4.0", "identityMatch": true },
+    { "n": 16, "file": "stay-02.jpg", "status": "review_required", "license": "CC BY-SA 4.0", "identityMatch": true },
+    { "n": 17, "file": "walker-03.jpg", "status": "blocked", "flag": "rights_unverified", "identityMatch": false },
+    { "n": 18, "file": "info-04.jpg", "status": "review_required", "license": "CC BY-SA 4.0", "identityMatch": true },
+    { "n": 19, "file": "provider-04.jpg", "status": "review_required", "license": "CC BY-SA 4.0", "identityMatch": true },
+    { "n": 20, "file": "stay-06.jpg", "status": "verified", "license": "CC0", "identityMatch": true }
+  ],
+  "website": [
+    { "file": "public/images/zevenheuvelenweg.webp", "status": "blocked", "flag": "rights_unverified" },
+    { "file": "public/images/4daagse-2027.webp", "status": "blocked", "flag": "rights_unverified" }
+  ]
+}

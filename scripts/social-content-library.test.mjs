@@ -10,8 +10,10 @@ import {
   importImage,
   importTexts,
   processBatch,
+  recordRightsAudit,
   scheduleBatch,
 } from '../packages/social-engine/src/batch.mjs';
+import { fixtureRightsAudit } from '../packages/social-engine/src/rights.mjs';
 import {
   assessWebsiteText,
   inventoryWebsiteContent,
@@ -91,6 +93,7 @@ test('website and combined batches keep sources, photos and simulated publish', 
   }
 
   const warned = processed.posts.filter((post) => post.warnings.length);
+  for (const photo of state.media) recordRightsAudit(state, photo.id, fixtureRightsAudit(), 'owner');
   const bulk = approveBatchPosts(state, batch.id, processed.posts.map((post) => post.id), 'owner');
   assert.ok(warned.length >= 1);
   assert.ok(warned.every((post) => !bulk.approved.includes(post.id)));
