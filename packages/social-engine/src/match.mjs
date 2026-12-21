@@ -37,6 +37,6 @@ export function matchRelevantPhoto(photos, requiredTags, usedIds, options = {}) 
     .filter((photo) => !usedIds.has(photo.id) || (options.allowReuse === true && (photo.useCount || 0) < 2))
     .map((photo) => ({ photo, relevance: photoRelevance(photo, requiredTags) }))
     .filter((row) => row.relevance.ok)
-    .sort((a, b) => b.relevance.score - a.relevance.score || (a.photo.tags || []).length - (b.photo.tags || []).length || (a.photo.useCount || 0) - (b.photo.useCount || 0) || a.photo.id.localeCompare(b.photo.id));
+    .sort((a, b) => Number(Boolean(a.photo.bankId)) - Number(Boolean(b.photo.bankId)) || b.relevance.score - a.relevance.score || (a.photo.tags || []).length - (b.photo.tags || []).length || (a.photo.useCount || 0) - (b.photo.useCount || 0) || a.photo.id.localeCompare(b.photo.id));
   return ranked[0] || null;
 }

@@ -28,7 +28,7 @@ import { inventoryWebsiteContent, syncContentLibrary } from '../packages/social-
 import { publicInstagramStatus } from '../packages/social-engine/src/instagram.mjs';
 import { campingReviewPosts } from '../packages/social-engine/src/camping-v27.mjs';
 import { loadImageBank } from '../packages/social-engine/src/image-bank.mjs';
-import { readState, updateState } from '../packages/social-engine/src/store.mjs';
+import { ensureStudioStore, readState, updateState } from '../packages/social-engine/src/store.mjs';
 import { studioActor, studioAuthorized } from '../src/lib/social-studio-auth.mjs';
 
 function noStore(res: any) {
@@ -62,6 +62,7 @@ export default async function handler(req: any, res: any) {
   const actor = studioActor(req);
   if (!actor) return res.status(401).json({ error: 'Studio is niet beschikbaar.' });
   try {
+    await ensureStudioStore();
     if (req.method === 'GET') {
       let state;
       try {

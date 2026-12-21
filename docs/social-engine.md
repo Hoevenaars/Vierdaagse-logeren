@@ -6,8 +6,8 @@ Deze motor is bewust klein. VierdaagseLogeren.nl blijft de bron voor content, go
 
 - Software: €0, eigen code in deze repo.
 - Hosting: dezelfde Vercel-site. Geen extra server.
-- Opslag nu: lokaal bestand `.data/social-studio.json`.
-- Later: dezelfde dedicated Supabase, zonder nieuw product.
+- Opslag lokaal: `.data/social-studio.json`.
+- Opslag op Vercel: `vierdaagse_social_studio` en `vierdaagse_social_media` op de bestaande Vierdaagse-database.
 - Live Meta-publicatie: uit tot `SOCIAL_LIVE_PUBLISH=1`.
 - Instagram-doelaccount: `@vierdaagselogeren`. Koppelen: zie `docs/instagram.md`.
 
@@ -33,7 +33,7 @@ Open `http://127.0.0.1:4177/studio/`.
 
 ## Batch Engine V1.2
 
-De eigenaar maakt een batch, uploadt JPEG/PNG/WebP en importeert teksten via plakken, TXT, CSV of JSON. Originelen blijven ongewijzigd op schijf, niet als base64 en niet in Git. Verwerking gebruikt een fallback zonder betaalde AI. Het officiële logo komt alleen uit de merkbibliotheek.
+De eigenaar maakt een batch, uploadt JPEG/PNG/WebP en importeert teksten via plakken, TXT, CSV of JSON. De geverifieerde beeldank gaat automatisch mee. Een aangeleverde foto met rechtenvinkje is bruikbaar. Originelen blijven ongewijzigd, niet in Git. Verwerking gebruikt een fallback zonder betaalde AI. Het officiële logo komt alleen uit de merkbibliotheek.
 
 Standaardplanning: 5 berichten per week, 3 voor wandelaars en 2 voor aanbieders, tijdzone Europe/Amsterdam. Ontbreekt materiaal, dan komen er minder posts en een lijst met wat ontbreekt.
 

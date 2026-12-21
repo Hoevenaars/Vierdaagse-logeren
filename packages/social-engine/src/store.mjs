@@ -2,6 +2,11 @@ import { mkdirSync, readFileSync, renameSync, writeFileSync } from 'node:fs';
 import { dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { emptyState } from './engine.mjs';
+import { hydrateRemoteStore, persistRemoteStore } from './remote-store.mjs';
+
+export async function ensureStudioStore() {
+  await hydrateRemoteStore();
+}
 
 export function storePath() {
   if (process.env.SOCIAL_STORE_PATH) return process.env.SOCIAL_STORE_PATH;
@@ -42,8 +47,10 @@ export function writeState(state, path = storePath()) {
 }
 
 export async function updateState(mutator, path = storePath()) {
+  await hydrateRemoteStore();
   const state = readState(path);
   const result = await mutator(state);
   writeState(state, path);
+  await persistRemoteStore(state);
   return result;
 }

@@ -62,6 +62,30 @@ export function assessPhotoRights(photo) {
   return { ok: true, status: 'verified', flag: null, reason: '' };
 }
 
+export function ownerSuppliedRightsAudit(fileHash, confirmedAt = new Date().toISOString().slice(0, 10)) {
+  return {
+    status: 'verified',
+    flag: null,
+    commercialUse: true,
+    modificationAllowed: true,
+    attributionRequired: false,
+    attributionSatisfied: true,
+    attributionText: '',
+    shareAlikeRequired: false,
+    shareAlikeSatisfied: true,
+    recognizablePeople: false,
+    portraitClearance: true,
+    fileIdentityConfirmed: true,
+    fileHash,
+    sourceUrl: 'owner-upload',
+    rightsHolder: 'Eigenaar Vierdaagse Logeren',
+    license: 'owner-supplied',
+    evidence: 'Eigenaar heeft bij aanlevering bevestigd dat deze foto gebruikt mag worden.',
+    verifiedAt: confirmedAt,
+    reason: '',
+  };
+}
+
 export function fixtureRightsAudit(fileHash = 'fixture') {
   return {
     status: 'verified',
