@@ -1,7 +1,7 @@
 /** Website content library. Reads repository files only. Never scrapes the live site. */
 
 import { createHash } from 'node:crypto';
-import { readdirSync, readFileSync, statSync } from 'node:fs';
+import { existsSync, readdirSync, readFileSync, statSync } from 'node:fs';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
@@ -90,36 +90,48 @@ function record({ id, file, url, lang, title, topic, body, mtime, socialEligible
   };
 }
 
+function readJsonFile(path) {
+  if (!existsSync(path)) return null;
+  return JSON.parse(readFileSync(path, 'utf8'));
+}
+
+function listJsonFiles(dir) {
+  if (!existsSync(dir)) return [];
+  return readdirSync(dir).filter((filename) => filename.endsWith('.json'));
+}
+
 export function inventoryWebsiteContent(root = ROOT) {
   const items = [];
   const authorityFile = join(root, 'src/data/authority.json');
-  const authority = JSON.parse(readFileSync(authorityFile, 'utf8'));
-  const authorityMtime = statSync(authorityFile).mtime.toISOString();
-  for (const [key, page] of Object.entries(authority.pages || {})) {
-    const path = AUTHORITY_PATHS[key] || `/${key}`;
-    for (const lang of LANGS) {
-      const localized = page[lang];
-      if (!localized?.body) continue;
-      items.push(record({
-        id: `website:authority:${key}:${lang}`,
-        file: 'src/data/authority.json',
-        url: localizedPath(path, lang),
-        lang,
-        title: localized.title || key,
-        topic: key,
-        body: localized.body,
-        mtime: authorityMtime,
-        socialEligible: true,
-      }));
+  const authority = readJsonFile(authorityFile);
+  if (authority) {
+    const authorityMtime = statSync(authorityFile).mtime.toISOString();
+    for (const [key, page] of Object.entries(authority.pages || {})) {
+      const path = AUTHORITY_PATHS[key] || `/${key}`;
+      for (const lang of LANGS) {
+        const localized = page[lang];
+        if (!localized?.body) continue;
+        items.push(record({
+          id: `website:authority:${key}:${lang}`,
+          file: 'src/data/authority.json',
+          url: localizedPath(path, lang),
+          lang,
+          title: localized.title || key,
+          topic: key,
+          body: localized.body,
+          mtime: authorityMtime,
+          socialEligible: true,
+        }));
+      }
     }
   }
 
-  for (const filename of readdirSync(join(root, 'src/data/pages'))) {
-    if (!filename.endsWith('.json')) continue;
+  for (const filename of listJsonFiles(join(root, 'src/data/pages'))) {
     const key = filename.replace(/\.json$/, '');
     const file = `src/data/pages/${filename}`;
     const full = join(root, file);
-    const json = JSON.parse(readFileSync(full, 'utf8'));
+    const json = readJsonFile(full);
+    if (!json) continue;
     const mtime = statSync(full).mtime.toISOString();
     const path = PAGE_PATHS[key] || `/${key}`;
     for (const lang of LANGS) {
@@ -140,11 +152,11 @@ export function inventoryWebsiteContent(root = ROOT) {
     }
   }
 
-  for (const filename of readdirSync(join(root, 'src/data/gebieden'))) {
-    if (!filename.endsWith('.json')) continue;
+  for (const filename of listJsonFiles(join(root, 'src/data/gebieden'))) {
     const file = `src/data/gebieden/${filename}`;
     const full = join(root, file);
-    const json = JSON.parse(readFileSync(full, 'utf8'));
+    const json = readJsonFile(full);
+    if (!json) continue;
     const mtime = statSync(full).mtime.toISOString();
     const slug = json.slug || filename.replace(/\.json$/, '');
     for (const lang of LANGS) {

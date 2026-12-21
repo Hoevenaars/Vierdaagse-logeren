@@ -78,6 +78,14 @@ export default async function handler(req: any, res: any) {
       } catch {
         campingPosts = [];
       }
+      let websiteLibrary = state.contentLibrary || [];
+      if (!websiteLibrary.length) {
+        try {
+          websiteLibrary = inventoryWebsiteContent();
+        } catch {
+          websiteLibrary = [];
+        }
+      }
       return res.status(200).json({
         brandId: state.brandId,
         livePublish: false,
@@ -92,7 +100,7 @@ export default async function handler(req: any, res: any) {
         approvalLog: state.approvalLog,
         costLog: state.costLog,
         campingPosts,
-        contentLibrary: (state.contentLibrary?.length ? state.contentLibrary : inventoryWebsiteContent()).map((item) => ({
+        contentLibrary: websiteLibrary.map((item) => ({
           sourceId: item.sourceId,
           url: item.url,
           file: item.file,

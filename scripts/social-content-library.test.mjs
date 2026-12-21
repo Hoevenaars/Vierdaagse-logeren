@@ -33,6 +33,10 @@ function photos(dir, count) {
   }
 }
 
+test('website inventory stays empty when repository files are missing', () => {
+  assert.deepEqual(inventoryWebsiteContent('/var/task'), []);
+});
+
 test('website inventory covers Dutch, English and German repository content', () => {
   const library = inventoryWebsiteContent();
   assert.ok(library.length > 30);
