@@ -15,6 +15,14 @@ export function readState(path = storePath()) {
       ideas: Array.isArray(parsed.ideas) ? parsed.ideas : [],
       posts: Array.isArray(parsed.posts) ? parsed.posts : [],
       publishLog: Array.isArray(parsed.publishLog) ? parsed.publishLog : [],
+      batches: Array.isArray(parsed.batches) ? parsed.batches : [],
+      media: Array.isArray(parsed.media) ? parsed.media : [],
+      texts: Array.isArray(parsed.texts) ? parsed.texts : [],
+      approvalLog: Array.isArray(parsed.approvalLog) ? parsed.approvalLog : [],
+      costLog: Array.isArray(parsed.costLog) ? parsed.costLog : [],
+      contentLibrary: Array.isArray(parsed.contentLibrary) ? parsed.contentLibrary : [],
+      sourceUsage: Array.isArray(parsed.sourceUsage) ? parsed.sourceUsage : [],
+      contentSyncedAt: parsed.contentSyncedAt || null,
     };
   } catch (error) {
     if (error && error.code === 'ENOENT') return emptyState();

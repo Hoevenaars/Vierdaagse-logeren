@@ -4,6 +4,7 @@
  */
 
 import { randomUUID } from 'node:crypto';
+import { assessPhotoRights } from './rights.mjs';
 import {
   BRAND_ASSETS,
   assertNoGeneratedLogo,
@@ -26,13 +27,13 @@ export const STATUSES = Object.freeze([
 ]);
 
 const TRANSITIONS = Object.freeze({
-  draft: new Set(['pending_review', 'rejected']),
-  pending_review: new Set(['approved', 'rejected', 'draft']),
+  draft: new Set(['pending_review', 'rejected', 'failed']),
+  pending_review: new Set(['approved', 'rejected', 'draft', 'failed']),
   approved: new Set(['scheduled', 'draft']),
   scheduled: new Set(['published_simulated', 'failed', 'approved']),
   published_simulated: new Set(),
   rejected: new Set(['draft']),
-  failed: new Set(['scheduled', 'draft']),
+  failed: new Set(['scheduled', 'draft', 'pending_review']),
 });
 
 export function emptyState() {
@@ -41,6 +42,14 @@ export function emptyState() {
     ideas: [],
     posts: [],
     publishLog: [],
+    batches: [],
+    media: [],
+    texts: [],
+    approvalLog: [],
+    costLog: [],
+    contentLibrary: [],
+    sourceUsage: [],
+    contentSyncedAt: null,
   };
 }
 
@@ -142,9 +151,17 @@ export function submitForReview(state, id, actor = 'owner') {
   return post;
 }
 
+function batchRightsOk(state, post) {
+  if (post.format === 'carousel' || post.format === 'graphic') return true;
+  if (!post.batchId && !post.sourcePhotoId) return true;
+  const photo = (state.media || []).find((row) => row.id === post.sourcePhotoId);
+  return assessPhotoRights(photo).ok;
+}
+
 export function approvePost(state, id, actor = 'owner', comment = '') {
   if (actor !== 'owner') throw new Error('Alleen de eigenaar mag goedkeuren.');
   const post = findPost(state, id);
+  if (!batchRightsOk(state, post)) throw new Error('Fotorechten zijn niet aantoonbaar vastgelegd.');
   transition(post, 'approved');
   post.history.push({ at: nowIso(), actor, action: 'approved', comment: String(comment || '').slice(0, 500) });
   return post;
@@ -164,6 +181,7 @@ export function schedulePost(state, id, scheduledAt, actor = 'owner') {
   if (post.status !== 'approved') {
     throw new Error('Eerst goedkeuren, daarna inplannen.');
   }
+  if (!batchRightsOk(state, post)) throw new Error('Fotorechten zijn niet aantoonbaar vastgelegd.');
   const when = new Date(scheduledAt);
   if (Number.isNaN(when.getTime())) throw new Error('Ongeldige plantijd.');
   transition(post, 'scheduled');
@@ -173,8 +191,8 @@ export function schedulePost(state, id, scheduledAt, actor = 'owner') {
 }
 
 export function buildSimulatedGraphCalls(post) {
-  const imagePath = post.media[0];
-  const imageUrl = brandAbsoluteUrl(imagePath);
+  const imagePath = post.renderUrl || post.media[0];
+  const imageUrl = post.renderUrl || brandAbsoluteUrl(imagePath);
   const calls = [];
   if (post.platforms.includes('facebook')) {
     calls.push({
@@ -211,6 +229,21 @@ export function publishDue(state, now = new Date(), actor = 'system') {
   const due = state.posts.filter((post) => post.status === 'scheduled' && post.scheduledAt && new Date(post.scheduledAt) <= now);
   const results = [];
   for (const post of due) {
+    if (state.publishLog.some((entry) => entry.postId === post.id)) {
+      post.status = 'failed';
+      post.history.push({ at: nowIso(now), actor, action: 'duplicate_publish_blocked' });
+      continue;
+    }
+    if (post.batchId && !post.renderPath) {
+      post.status = 'failed';
+      post.history.push({ at: nowIso(now), actor, action: 'missing_render' });
+      continue;
+    }
+    if (post.batchId && (post.approvedContentVersion !== post.contentVersion || post.staleSource || !batchRightsOk(state, post))) {
+      post.status = 'failed';
+      post.history.push({ at: nowIso(now), actor, action: 'invalid_approved_version' });
+      continue;
+    }
     const calls = buildSimulatedGraphCalls(post);
     transition(post, 'published_simulated');
     const entry = {
@@ -228,7 +261,19 @@ export function publishDue(state, now = new Date(), actor = 'system') {
     state.publishLog.unshift(entry);
     results.push(entry);
   }
+  syncSimulatedBatches(state, now);
   return results;
+}
+
+export function syncSimulatedBatches(state, now = new Date()) {
+  for (const batch of state.batches || []) {
+    const posts = batch.postIds.map((id) => state.posts.find((post) => post.id === id)).filter(Boolean);
+    if (posts.length && posts.every((post) => post.status === 'published_simulated')) {
+      batch.status = 'simulated';
+      batch.updatedAt = nowIso(now);
+    }
+  }
+  return state;
 }
 
 export function calendarItems(state) {
