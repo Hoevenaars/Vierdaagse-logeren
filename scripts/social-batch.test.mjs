@@ -11,9 +11,11 @@ import {
   importTexts,
   processBatch,
   regenerateBatchPost,
+  recordRightsAudit,
   scheduleBatch,
   updateBatchPost,
 } from '../packages/social-engine/src/batch.mjs';
+import { fixtureRightsAudit } from '../packages/social-engine/src/rights.mjs';
 import { emptyState, publishDue } from '../packages/social-engine/src/engine.mjs';
 import { handleMcp } from '../packages/social-engine/src/mcp.mjs';
 import { readState, writeState } from '../packages/social-engine/src/store.mjs';
@@ -57,7 +59,7 @@ test('batch import, matching, review, approval and simulated publish', () => {
       filename,
       mime: 'image/png',
       buffer: readFileSync(join(dir, filename)),
-      tags: [i % 2 ? 'wandelen' : 'camping'],
+      tags: ['wandelen', 'vierdaagse', 'wandelaars', 'nijmegen', 'stad', 'skyline', 'omgeving', 'brug', 'bereikbaarheid', 'camping', 'hotel', 'kamer', 'interieur', 'overnachten', 'accommodatie', 'gastvrijheid'],
       audience: i % 2 ? 'walker' : 'provider',
       rightsConfirmed: true,
     });
@@ -84,20 +86,25 @@ test('batch import, matching, review, approval and simulated publish', () => {
   assert.ok(processed.posts.length <= 20);
   assert.equal(new Set(processed.posts.map((post) => post.sourcePhotoId)).size, processed.posts.length);
   for (const post of processed.posts) {
-    if (post.audience === 'walker') assert.match(post.caption, /Wandelaars|Vergelijk campings/);
-    if (post.audience === 'provider') assert.match(post.caption, /Aanbieders|Bied je slaapplek/);
+    if (post.audience === 'walker') assert.match(post.caption, /VierdaagseLogeren\.nl/);
+    if (post.audience === 'provider') assert.match(post.caption, /VierdaagseLogeren\.nl/);
+    assert.ok(post.pillar);
+    assert.ok(post.contentGate?.ok);
   }
   for (const post of processed.posts) {
     assert.equal(post.status, 'pending_review');
     assert.ok(post.renderPath);
     assert.doesNotMatch(post.caption, /€\s?\d+/);
-    assert.equal(post.template.version, 'v2.0.0');
+    assert.equal(post.template.version, 'v2.2.0');
     assert.equal(post.visualGate.ok, true);
     const rendered = readFileSync(post.renderPath);
     assert.ok(rendered.length > 1000);
   }
 
   assert.throws(() => approveBatchPosts(state, batch.id, processed.posts.map((post) => post.id), 'cursor'), /eigenaar/);
+  const blocked = approveBatchPosts(state, batch.id, processed.posts.map((post) => post.id), 'owner');
+  assert.equal(blocked.approved.length, 0);
+  for (const photo of state.media) recordRightsAudit(state, photo.id, fixtureRightsAudit(), 'owner');
   const approved = approveBatchPosts(state, batch.id, processed.posts.map((post) => post.id), 'owner');
   assert.equal(approved.approved.length, processed.posts.length);
   scheduleBatch(state, batch.id, 'owner');
@@ -120,7 +127,7 @@ test('batch import, matching, review, approval and simulated publish', () => {
   second.postIds.push('extra-approved');
   scheduleBatch(state, second.id, 'owner');
   assert.notEqual(second.status, 'scheduled');
-  assert.match(second.missing.join(' '), /tijdslots/);
+  assert.match(second.missing.join(' '), /fotorechten/);
 
   const edited = updateBatchPost(state, scheduled[0].id, { caption: scheduled[0].caption + ' Aangepast.' }, 'owner');
   assert.equal(edited.status, 'pending_review');

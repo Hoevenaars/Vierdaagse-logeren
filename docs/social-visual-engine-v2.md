@@ -1,6 +1,7 @@
-# Social Visual Engine V2
+# Social Visual Engine V2.2
 
-Datum: 20 december 2026. Branch: `cursor/social-batch-engine-v121-56c9`, PR #20.
+Datum: 20 december 2026. Branch: `cursor/visual-engine-v2-previews-56c9`, PR #21.
+De eigenaar heeft de vier V2.2-previews visueel goedgekeurd. Cinematic en Editorial zijn daarmee de officiële Social Visual Templates V2.2.
 Geen merge, geen productiedeploy, geen Meta-koppeling, geen live publicatie, geen productie-cron.
 
 ## Waarom
@@ -19,9 +20,11 @@ De eerdere batchrenders gebruikten een 5×7-bitmaplettertype, vlakke kleurvlakke
 
 ## Templates
 
-- **Wandelaars:** grote sfeerfoto, donkergroene gradient, zandkleurig logoplaatje, oranje accent, korte CTA.
-- **Aanbieders:** accommodatie- of gastvrijheidsfoto, zandkleurig editorial paneel, oranje scheiding, aanmeld-CTA.
-- **Informatief:** landmark- of sfeerfoto, grote kop, korte toelichting. Facebook gebruikt een donkergroen tekstpaneel naast de foto.
+- **Cinematic (primair):** voor wandelaars en accommodatieaanbieders. Fotografie over het hele vlak, subtiele groene gradient, compacte headline, oranje CTA-knop.
+- **Editorial (secundair):** voor informatieve en educatieve posts. Fotografie met een zandkleurig tekstpaneel, dezelfde marges, headline en CTA-knop.
+- V2.2 vergroot headline, CTA en logo ten opzichte van V2.1, met de headline als dominante tekst.
+- De batch-engine plant eerst doelgroep, pijler en onderwerp. Daarna volgen bronzin, headline, caption, een relevante foto en het template. Cinematic hoort bij inspirerende en commerciële posts. Editorial hoort bij tips en uitleg. Een post zonder passende foto krijgt status `needs_media` en komt niet in review. Headlines, CTA’s en recente posts worden deterministisch op herhaling gecontroleerd.
+- Op de afbeelding staan alleen headline en CTA. Aanvullende informatie blijft in de caption.
 
 Per formaat is de compositie anders:
 
@@ -68,4 +71,12 @@ node scripts/social-visual-acceptance.mjs /tmp/vl-accept
 
 ## Tests
 
-`npm run test:social` dekt de drie formaten, NL/EN/DE-tekens, en de blokkade van goedkeuring na een mislukte visual gate.
+`npm run test:social` dekt de drie formaten, NL/EN/DE-tekens, templatekeuze, focuspunt en de blokkade van goedkeuring na een mislukte visual gate.
+
+Testbatch opnieuw maken:
+
+```sh
+node scripts/social-v22-batch.mjs /tmp/vl-batch-photos /tmp/vl-batch-v22
+```
+
+De testbatch blijft in review. Voorgestelde data zijn geen goedkeuring en geen publicatie.

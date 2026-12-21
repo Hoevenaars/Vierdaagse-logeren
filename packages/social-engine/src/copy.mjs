@@ -49,7 +49,7 @@ function tidy(text) {
   return value.charAt(0).toUpperCase() + value.slice(1);
 }
 
-export function optimizeCopy(source, audience = 'walker', platform = 'instagram', requiredTail = '') {
+export function optimizeCopy(source, audience = 'walker', platform = 'instagram', requiredTail = '', language = 'nl') {
   if (process.env.SOCIAL_AI_PROVIDER) {
     throw new Error('Een betaalde AI-provider mag niet stilzwijgend worden ingeschakeld.');
   }
@@ -87,11 +87,12 @@ export function optimizeCopy(source, audience = 'walker', platform = 'instagram'
       mode: 'fallback',
     };
   }
+  const lang = language === 'en' || language === 'de' ? language : 'nl';
   const cta = audience === 'provider'
-    ? 'Bied je slaapplek aan op VierdaagseLogeren.nl.'
-    : 'Vergelijk campings op VierdaagseLogeren.nl.';
+    ? (lang === 'en' ? 'List your stay on VierdaagseLogeren.nl.' : lang === 'de' ? 'Biete deinen Schlafplatz auf VierdaagseLogeren.nl an.' : 'Bied je slaapplek aan op VierdaagseLogeren.nl.')
+    : (lang === 'en' ? 'Compare stays on VierdaagseLogeren.nl.' : lang === 'de' ? 'Vergleiche Unterkünfte auf VierdaagseLogeren.nl.' : 'Vergelijk campings op VierdaagseLogeren.nl.');
   const hashtags = audience === 'provider'
-    ? ['#VierdaagseLogeren', '#slaapplekaanbieden']
+    ? ['#VierdaagseLogeren', lang === 'en' ? '#listyourstay' : lang === 'de' ? '#unterkunftanbieten' : '#slaapplekaanbieden']
     : ['#VierdaagseLogeren', '#Vierdaagse'];
   let body = kept.join(' ');
   const limit = platform === 'instagram' ? 180 : 400;

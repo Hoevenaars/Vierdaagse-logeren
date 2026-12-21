@@ -11,9 +11,11 @@ import {
   importTexts,
   processBatch,
   refreshFromSource,
+  recordRightsAudit,
   scheduleBatch,
   updateBatchPost,
 } from '../packages/social-engine/src/batch.mjs';
+import { fixtureRightsAudit } from '../packages/social-engine/src/rights.mjs';
 import { emptyState, publishDue } from '../packages/social-engine/src/engine.mjs';
 import { writeState } from '../packages/social-engine/src/store.mjs';
 import { writePng, renderImage, probeImage } from '../packages/social-engine/src/image.mjs';
@@ -73,6 +75,7 @@ test('upload limits, rights confirmation and approval bypass are enforced', () =
     filename: 'a.png',
     mime: 'image/png',
     buffer: readFileSync(path),
+    tags: ['wandelen', 'vierdaagse', 'nijmegen', 'hotel', 'kamer', 'overnachten', 'accommodatie', 'camping', 'brug', 'stad'],
   });
   assert.equal(imported.media.rightsConfirmed, false);
   importTexts(state, batch.id, [{ body: 'Wandelaars zoeken een slaapplek rond Nijmegen.', audience: 'walker' }]);
@@ -84,11 +87,15 @@ test('upload limits, rights confirmation and approval bypass are enforced', () =
     mime: 'image/png',
     buffer: readFileSync(png(dir, 'b.png', 120)),
     rightsConfirmed: true,
+    tags: ['wandelen', 'vierdaagse', 'nijmegen', 'hotel', 'kamer', 'overnachten', 'accommodatie', 'camping', 'brug', 'stad'],
   });
   assert.equal(ok.media.rightsStatus, 'cleared');
+  assert.equal(ok.media.rightsAudit.flag, 'rights_unverified');
   const again = processBatch(state, batch.id);
   const post = again.posts[0];
   assert.throws(() => approveBatchPost(state, post.id, 'cursor', true), /eigenaar/);
+  assert.throws(() => approveBatchPost(state, post.id, 'owner', true), /rechten|bewijs|vastgelegd/i);
+  recordRightsAudit(state, post.sourcePhotoId, fixtureRightsAudit(), 'owner');
   approveBatchPost(state, post.id, 'owner', true);
   const logCount = state.approvalLog.length;
   assert.throws(() => approveBatchPost(state, post.id, 'owner', true), /review/);
@@ -113,9 +120,11 @@ test('content edits invalidate approval and rerender headline changes', () => {
     mime: 'image/png',
     buffer: readFileSync(png(dir, 'a.png', 60)),
     rightsConfirmed: true,
+    tags: ['wandelen', 'vierdaagse', 'nijmegen', 'hotel', 'kamer', 'overnachten', 'accommodatie', 'camping', 'brug', 'stad'],
   });
   importTexts(state, batch.id, [{ body: 'Wandelaars zoeken een slaapplek rond Nijmegen.', audience: 'walker' }]);
   const post = processBatch(state, batch.id).posts[0];
+  recordRightsAudit(state, post.sourcePhotoId, fixtureRightsAudit(), 'owner');
   approveBatchPost(state, post.id, 'owner', true);
   scheduleBatch(state, batch.id, 'owner');
   const before = post.renderHash;
@@ -175,8 +184,10 @@ test('refreshFromSource updates hash and requires reapproval; stale publish is b
     mime: 'image/png',
     buffer: readFileSync(png(dir, 'a.png', 40)),
     rightsConfirmed: true,
+    tags: ['wandelen', 'vierdaagse', 'nijmegen', 'hotel', 'kamer', 'overnachten', 'accommodatie', 'camping', 'brug', 'stad'],
   });
   const post = processBatch(state, batch.id).posts[0];
+  recordRightsAudit(state, post.sourcePhotoId, fixtureRightsAudit(), 'owner');
   approveBatchPost(state, post.id, 'owner', true);
   const oldHash = post.websiteHash;
   state.contentLibrary = state.contentLibrary.map((item) => (

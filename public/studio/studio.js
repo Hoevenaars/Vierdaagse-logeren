@@ -145,7 +145,7 @@ function renderBatches(state) {
       item.append(
         pick,
         image,
-        el('strong', `${post.status} · ${post.audience}`),
+        el('strong', `${post.status} · ${post.audience} · ${post.variant || post.template?.variant || 'cinematic'}`),
         caption,
         el('p', `CTA: ${post.cta || ''}`),
         el('p', `${post.platforms.join(', ')} · ${post.scheduledAt || 'nog niet gepland'}`, 'muted'),
@@ -169,9 +169,43 @@ function renderBatches(state) {
       if (post.visualGate?.ok) item.append(el('p', `Visuele controle geslaagd · contrast ${post.visualGate.headlineContrast}`, 'muted'));
       if (post.staleSource) item.append(el('p', 'Bron gewijzigd: opnieuw controleren.', 'warn'));
       const actions = el('div', undefined, 'actions');
+      const focusX = document.createElement('input');
+      focusX.type = 'number';
+      focusX.min = '0';
+      focusX.max = '1';
+      focusX.step = '0.01';
+      focusX.value = String(post.focusX ?? 0.5);
+      const focusY = document.createElement('input');
+      focusY.type = 'number';
+      focusY.min = '0';
+      focusY.max = '1';
+      focusY.step = '0.01';
+      focusY.value = String(post.focusY ?? 0.48);
+      const variant = document.createElement('select');
+      for (const value of ['cinematic', 'editorial']) {
+        const option = document.createElement('option');
+        option.value = value;
+        option.textContent = value === 'cinematic' ? 'Cinematic' : 'Editorial';
+        if ((post.variant || post.template?.variant || 'cinematic') === value) option.selected = true;
+        variant.append(option);
+      }
+      const focusXLabel = el('label', 'Focus X');
+      focusXLabel.append(focusX);
+      const focusYLabel = el('label', 'Focus Y');
+      focusYLabel.append(focusY);
+      const variantLabel = el('label', 'Template');
+      variantLabel.append(variant);
+      item.append(focusXLabel, focusYLabel, variantLabel);
       const save = el('button', 'Aanpassen', 'primary');
       save.type = 'button';
-      save.addEventListener('click', () => act({ action: 'update_batch_post', id: post.id, caption: caption.value }));
+      save.addEventListener('click', () => act({
+        action: 'update_batch_post',
+        id: post.id,
+        caption: caption.value,
+        focusX: Number(focusX.value),
+        focusY: Number(focusY.value),
+        variant: variant.value,
+      }));
       const regen = el('button', 'Opnieuw genereren', 'primary');
       regen.type = 'button';
       regen.addEventListener('click', () => act({ action: 'regenerate_batch_post', id: post.id }));
