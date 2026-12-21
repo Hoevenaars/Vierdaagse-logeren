@@ -6,6 +6,7 @@ import test from 'node:test';
 import {
   approveBatchPost,
   approveBatchPosts,
+  reviewCarouselSlide,
   createBatch,
   importImage,
   importTexts,
@@ -88,7 +89,8 @@ test('website and combined batches keep sources, photos and simulated publish', 
   for (const post of processed.posts) {
     assert.ok(post.websiteUrl.startsWith('https://www.vierdaagselogeren.nl'));
     assert.ok(post.websiteHash);
-    assert.ok(post.sourcePhotoId);
+    if (post.format === 'photo') assert.ok(post.sourcePhotoId);
+    else assert.equal(post.sourcePhotoId, null);
     assert.doesNotMatch(post.caption, /€\s?\d+/);
     assert.ok(post.sources.some((source) => source.type === 'website' && source.url));
   }
@@ -98,6 +100,7 @@ test('website and combined batches keep sources, photos and simulated publish', 
   assert.ok(warned.length >= 1);
   assert.ok(warned.every((post) => !bulk.approved.includes(post.id)));
   const first = warned[0];
+  if (first.format === 'carousel') first.slides.forEach((_, index) => reviewCarouselSlide(state, first.id, index, 'owner'));
   approveBatchPost(state, first.id, 'owner', true);
   assert.equal(state.posts.find((post) => post.id === first.id).status, 'approved');
 
@@ -112,6 +115,7 @@ test('website and combined batches keep sources, photos and simulated publish', 
 
   const second = processed.posts.find((post) => post.id !== first.id);
   if (state.posts.find((post) => post.id === second.id).status === 'pending_review') {
+    if (second.format === 'carousel') second.slides.forEach((_, index) => reviewCarouselSlide(state, second.id, index, 'owner'));
     approveBatchPost(state, second.id, 'owner', true);
   }
   scheduleBatch(state, batch.id, 'owner');

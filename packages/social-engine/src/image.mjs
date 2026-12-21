@@ -96,6 +96,28 @@ export function probeImage(path) {
   return probeImageNode(path);
 }
 
+export function renderGraphicImage(payload) {
+  const result = spawnSync(process.execPath, [fileURLToPath(new URL('./render-graphic-cli.mjs', import.meta.url))], {
+    input: JSON.stringify(payload),
+    encoding: 'utf8',
+    timeout: 60000,
+    maxBuffer: 4 * 1024 * 1024,
+  });
+  let gate = null;
+  try {
+    gate = JSON.parse(result.stdout || 'null');
+  } catch {
+    gate = null;
+  }
+  if (!gate) throw new Error(result.stderr || 'Rendering mislukt.');
+  if (!gate.ok && payload.requireQuality !== false) {
+    const error = new Error(gate.errors?.join(' ') || 'Visuele kwaliteitscontrole mislukt.');
+    error.gate = gate;
+    throw error;
+  }
+  return gate;
+}
+
 export function renderImage(payload) {
   const result = spawnSync(process.execPath, [fileURLToPath(new URL('./render-cli.mjs', import.meta.url))], {
     input: JSON.stringify(payload),

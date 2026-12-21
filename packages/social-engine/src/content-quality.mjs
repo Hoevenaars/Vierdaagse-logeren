@@ -70,8 +70,15 @@ export function assessContentQuality(post, context = {}) {
     errors.push('Caption bevat een onbevestigde claim.');
   }
   if (post.status !== 'needs_media') {
-    if (post.rightsAudit?.status !== 'verified') errors.push('Fotorechten zijn niet verified.');
-    if (post.photoRelevance?.ok !== true) errors.push('Foto is niet relevant voor het onderwerp.');
+    if (post.format === 'carousel' || post.format === 'graphic') {
+      if (!post.sources?.some((source) => source.url || source.text)) errors.push('Bronverwijzing ontbreekt.');
+      if (post.format === 'carousel' && (!post.slides || post.slides.length < 3 || post.slides.length > 5)) {
+        errors.push('Een carrousel heeft drie tot vijf slides.');
+      }
+    } else {
+      if (post.rightsAudit?.status !== 'verified') errors.push('Fotorechten zijn niet verified.');
+      if (post.photoRelevance?.ok !== true) errors.push('Foto is niet relevant voor het onderwerp.');
+    }
     if (post.visualGate?.ok !== true) errors.push('Rendering is niet geslaagd.');
   }
   return { ok: errors.length === 0, errors };

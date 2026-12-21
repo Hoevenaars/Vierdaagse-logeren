@@ -152,6 +152,7 @@ export function submitForReview(state, id, actor = 'owner') {
 }
 
 function batchRightsOk(state, post) {
+  if (post.format === 'carousel' || post.format === 'graphic') return true;
   if (!post.batchId && !post.sourcePhotoId) return true;
   const photo = (state.media || []).find((row) => row.id === post.sourcePhotoId);
   return assessPhotoRights(photo).ok;

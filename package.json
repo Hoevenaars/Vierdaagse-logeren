@@ -18,7 +18,7 @@
     "postbuild": "npm run test:seo && npm run test:admin && npm run test:content && npm run test:growth && npm run test:brand && npm run test:social && node --test scripts/lead-attribution.test.mjs && tsx --test scripts/form-mail.test.ts",
     "test:admin": "tsx --test scripts/admin.test.ts",
     "test:brand": "node --test scripts/brand-assets.test.mjs",
-    "test:social": "node --test scripts/social-engine.test.mjs scripts/social-batch.test.mjs scripts/social-content-library.test.mjs scripts/social-v122.test.mjs scripts/social-visual-v2.test.mjs",
+    "test:social": "node --test scripts/social-engine.test.mjs scripts/social-batch.test.mjs scripts/social-content-library.test.mjs scripts/social-v122.test.mjs scripts/social-visual-v2.test.mjs scripts/social-image-bank.test.mjs scripts/social-camping-v27.test.mjs",
     "studio": "tsx scripts/social-studio-local.mjs"
   },
   "dependencies": {

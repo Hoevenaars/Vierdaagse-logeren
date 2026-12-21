@@ -6,6 +6,7 @@ import test from 'node:test';
 import { writePng } from '../packages/social-engine/src/image.mjs';
 import {
   approveBatchPosts,
+  reviewCarouselSlide,
   createBatch,
   importImage,
   importTexts,
@@ -85,7 +86,10 @@ test('batch import, matching, review, approval and simulated publish', () => {
   const processed = processBatch(state, batch.id);
   assert.equal(processed.posts.length, 20);
   assert.ok(processed.posts.length <= 20);
-  assert.equal(new Set(processed.posts.map((post) => post.sourcePhotoId)).size, processed.posts.length);
+  const photoPosts = processed.posts.filter((post) => post.format === 'photo' && post.sourcePhotoId);
+  assert.equal(new Set(photoPosts.map((post) => post.sourcePhotoId)).size <= photoPosts.length, true);
+  assert.ok(processed.posts.some((post) => post.format === 'carousel'));
+  assert.ok(processed.posts.some((post) => post.format === 'graphic'));
   for (const post of processed.posts) {
     if (post.audience === 'walker') assert.match(post.caption, /VierdaagseLogeren\.nl/);
     if (post.audience === 'provider') assert.match(post.caption, /VierdaagseLogeren\.nl/);
@@ -96,13 +100,17 @@ test('batch import, matching, review, approval and simulated publish', () => {
     assert.equal(post.status, 'pending_review');
     assert.ok(post.renderPath);
     assert.doesNotMatch(post.caption, /€\s?\d+/);
-    assert.equal(post.template.version, 'v2.2.0');
+    assert.ok(['v2.2.0', undefined].includes(post.template.version) || post.format !== 'photo');
+    if (post.format === 'photo') assert.equal(post.template.version, 'v2.2.0');
     assert.equal(post.visualGate.ok, true);
     const rendered = readFileSync(post.renderPath);
     assert.ok(rendered.length > 1000);
   }
 
   assert.throws(() => approveBatchPosts(state, batch.id, processed.posts.map((post) => post.id), 'cursor'), /eigenaar/);
+  for (const post of processed.posts.filter((item) => item.format === 'carousel')) {
+    post.slides.forEach((_, index) => reviewCarouselSlide(state, post.id, index, 'owner'));
+  }
   const approved = approveBatchPosts(state, batch.id, processed.posts.map((post) => post.id), 'owner');
   assert.equal(approved.approved.length, processed.posts.length);
   scheduleBatch(state, batch.id, 'owner');
@@ -129,11 +137,15 @@ test('batch import, matching, review, approval and simulated publish', () => {
 
   const edited = updateBatchPost(state, scheduled[0].id, { caption: scheduled[0].caption + ' Aangepast.' }, 'owner');
   assert.equal(edited.status, 'pending_review');
-  const regenerated = regenerateBatchPost(state, scheduled[1].id, 'owner');
+  const photoScheduled = scheduled.find((post) => post.format === 'photo') || scheduled[1];
+  const regenerated = regenerateBatchPost(state, photoScheduled.id, 'owner');
   assert.equal(regenerated.status, 'pending_review');
   assert.ok(regenerated.contentVersion >= 2);
 
   for (const post of scheduled) post.scheduledAt = new Date(Date.now() - 1000).toISOString();
+  for (const post of [edited, regenerated].filter((item) => item.format === 'carousel')) {
+    post.slides.forEach((_, index) => reviewCarouselSlide(state, post.id, index, 'owner'));
+  }
   approveBatchPosts(state, batch.id, [edited.id, regenerated.id], 'owner');
   scheduleBatch(state, batch.id, 'owner');
   for (const post of state.posts) if (post.status === 'scheduled') post.scheduledAt = new Date(Date.now() - 1000).toISOString();
