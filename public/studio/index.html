@@ -51,9 +51,9 @@
         <label>Aanbieders per week <input name="providerShare" type="number" min="0" max="7" value="2"></label>
         <label>Bron
           <select name="sourceMode">
-            <option value="combined" selected>Websitecontent combineren met mijn aangeleverde content</option>
+            <option value="website" selected>Alleen bestaande websitecontent</option>
+            <option value="combined">Websitecontent combineren met mijn aangeleverde content</option>
             <option value="owner">Alleen mijn aangeleverde content</option>
-            <option value="website">Alleen bestaande websitecontent</option>
           </select>
         </label>
         <label>Taal
@@ -64,7 +64,16 @@
       <form id="upload-form">
         <label>Batch <select name="batchId" id="batch-select"></select></label>
         <label>Foto’s <input name="photos" type="file" accept="image/jpeg,image/png,image/webp" multiple></label>
+        <label>Tags, komma’s ertussen <input name="tags" maxlength="240" placeholder="camping, tent, nijmegen"></label>
+        <label>Doelgroep
+          <select name="audience">
+            <option value="general">Algemeen</option>
+            <option value="walker">Wandelaars</option>
+            <option value="provider">Aanbieders</option>
+          </select>
+        </label>
         <label><input name="rightsConfirmed" type="checkbox" value="1" required> Ik bevestig dat ik deze foto’s mag gebruiken</label>
+        <p class="muted">De beeldank gaat automatisch mee. Eigen foto’s zijn optioneel.</p>
         <button class="primary" type="submit">Foto’s uploaden</button>
       </form>
       <form id="text-form">
@@ -78,6 +87,7 @@
         <button class="primary" type="submit">Teksten importeren</button>
       </form>
       <div class="actions">
+        <button id="quick-batch" class="primary" type="button">Weekbatch van website en beeldank</button>
         <button id="process-batch" class="primary" type="button">Batch verwerken</button>
         <button id="select-all" class="primary" type="button">Alles selecteren</button>
         <button id="approve-selected" class="primary" type="button">Geselecteerde berichten goedkeuren</button>

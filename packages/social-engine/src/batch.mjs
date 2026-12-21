@@ -14,7 +14,9 @@ import { templateFor } from './templates.mjs';
 import { compactHeadline, shortCta } from './visual-engine.mjs';
 import { variantForContent, visualCta, visualHeadline } from './visual-copy.mjs';
 import { inventoryWebsiteContent, pickWebsiteBriefs, syncContentLibrary } from './content-library.mjs';
-import { assessPhotoRights, unverifiedRightsAudit } from './rights.mjs';
+import { assessPhotoRights, ownerSuppliedRightsAudit, unverifiedRightsAudit } from './rights.mjs';
+import { loadImageBank } from './image-bank.mjs';
+import { inferPhotoTags } from './photo-tags.mjs';
 import { renderGraphicImage } from './image.mjs';
 import { CAROUSELS, GRAPHICS, formatForTopic } from './content-formats.mjs';
 
@@ -105,14 +107,14 @@ export function importImage(state, batchId, file, actor = 'owner') {
     uploadedAt: nowIso(),
     owner: actor,
     rightsConfirmed: file.rightsConfirmed === true,
-    rightsStatus: file.rightsConfirmed === true ? 'cleared' : 'unconfirmed',
-    rightsAudit: unverifiedRightsAudit(file.rightsConfirmed === true
-      ? 'Upload of aanvinken is geen bewijs van publicatierechten.'
-      : 'Geen aantoonbaar bewijs van publicatierechten.'),
+    rightsStatus: file.rightsConfirmed === true ? 'verified' : 'unconfirmed',
+    rightsAudit: file.rightsConfirmed === true
+      ? ownerSuppliedRightsAudit(hash)
+      : unverifiedRightsAudit('Geen aantoonbaar bewijs van publicatierechten.'),
     focusX: Number.isFinite(Number(file.focusX)) ? Number(file.focusX) : 0.5,
     focusY: Number.isFinite(Number(file.focusY)) ? Number(file.focusY) : 0.48,
     categories: file.categories || [],
-    tags: file.tags || [],
+    tags: inferPhotoTags(file.filename, file.tags || []),
     audience: file.audience || 'general',
     originalPath: path,
     useCount: 0,
@@ -163,10 +165,77 @@ export function importTexts(state, batchId, rows, actor = 'owner') {
   return created;
 }
 
+export function attachImageBank(state, batch) {
+  let images = [];
+  try {
+    images = loadImageBank().filter((image) => image.usable && !image.duplicateOf);
+  } catch {
+    images = [];
+  }
+  for (const image of images) {
+    const existing = state.media.find((row) => row.hash === image.hash || row.id === `bank:${image.id}`);
+    if (existing) {
+      if (!batch.mediaIds.includes(existing.id)) batch.mediaIds.push(existing.id);
+      continue;
+    }
+    const media = {
+      id: `bank:${image.id}`,
+      batchId: batch.id,
+      filename: image.file,
+      mime: 'image/webp',
+      hash: image.hash,
+      width: image.width,
+      height: image.height,
+      orientation: image.orientation,
+      uploadedAt: nowIso(),
+      owner: 'image-bank',
+      rightsConfirmed: true,
+      rightsStatus: 'verified',
+      rightsAudit: image.rightsAudit,
+      focusX: 0.5,
+      focusY: 0.48,
+      categories: [image.category].filter(Boolean),
+      tags: inferPhotoTags(image.file, [
+        ...(image.tags || []),
+        ...(image.depictsNijmegenView ? ['nijmegen', 'stad'] : []),
+      ]),
+      audience: image.audience || 'general',
+      originalPath: image.path,
+      bankId: image.id,
+      useCount: 0,
+    };
+    state.media.unshift(media);
+    batch.mediaIds.push(media.id);
+  }
+  return batch.mediaIds.length;
+}
+
+function recentComparablePosts(state, batchId, created = []) {
+  const live = new Set(['approved', 'scheduled', 'published_simulated', 'published']);
+  return [...state.posts, ...created].filter((item) => {
+    if (['needs_media', 'failed', 'rejected'].includes(item.status)) return false;
+    return item.batchId === batchId || live.has(item.status);
+  });
+}
+
+function clearRegenerablePosts(state, batch) {
+  const keep = new Set(['approved', 'scheduled', 'published_simulated', 'published']);
+  const drop = new Set(
+    state.posts
+      .filter((post) => post.batchId === batch.id && !keep.has(post.status))
+      .map((post) => post.id),
+  );
+  if (!drop.size) return;
+  state.posts = state.posts.filter((post) => !drop.has(post.id));
+  batch.postIds = batch.postIds.filter((id) => !drop.has(id));
+}
+
 export function processBatch(state, batchId, actor = 'owner') {
   const batch = findBatch(state, batchId);
   batch.status = 'processing';
   batch.missing = [];
+  attachImageBank(state, batch);
+  clearRegenerablePosts(state, batch);
   const photos = batch.mediaIds.map((id) => state.media.find((row) => row.id === id)).filter(Boolean);
   const texts = batch.textIds.map((id) => state.texts.find((row) => row.id === id)).filter(Boolean);
   const mode = batch.sourceMode || 'combined';
@@ -243,7 +312,7 @@ export function processBatch(state, batchId, actor = 'owner') {
     if (ownerText) usedTexts.add(ownerText.id);
     if (fact) usedFacts.push(fact);
     const headline = topic.headline;
-    const recentHeadlines = state.posts.filter((post) => !['needs_media', 'failed', 'rejected'].includes(post.status));
+    const recentHeadlines = recentComparablePosts(state, batch.id, created);
     if (created.some((post) => nearlySame(post.headline, headline)) || recentHeadlines.some((post) => post.batchId !== batch.id && nearlySame(post.headline, headline))) {
       usedTopics.set(topic.id, 2);
       continue;
@@ -332,7 +401,7 @@ export function processBatch(state, batchId, actor = 'owner') {
     if (!matched) {
       post.status = 'needs_media';
       post.history.push({ at: nowIso(), actor, action: 'needs_media', topic: topic.id });
-      post.contentGate = assessContentQuality(post, { recent: state.posts.filter((item) => !['needs_media', 'failed', 'rejected'].includes(item.status)) });
+      post.contentGate = assessContentQuality(post, { recent: recentComparablePosts(state, batch.id) });
       state.posts.unshift(post);
       batch.postIds.push(post.id);
       created.push(post);
@@ -379,7 +448,7 @@ export function processBatch(state, batchId, actor = 'owner') {
     post.renderPath = renderPath;
     post.renderHash = sha256(getStorage().read(renderPath));
     post.renderUrl = `/api/social-media?kind=render&id=${encodeURIComponent(renderName)}`;
-    post.contentGate = assessContentQuality(post, { recent: [...state.posts, ...created].filter((item) => !['needs_media', 'failed', 'rejected'].includes(item.status)) });
+    post.contentGate = assessContentQuality(post, { recent: recentComparablePosts(state, batch.id, created) });
     state.posts.unshift(post);
     batch.postIds.push(post.id);
     created.push(post);
@@ -491,7 +560,7 @@ function renderFormatPost(state, batch, post, topic, logo, actor, created, revie
       engine: 'v2.6.0',
     };
   }
-  post.contentGate = assessContentQuality(post, { recent: [...state.posts, ...created].filter((item) => !['needs_media', 'failed', 'rejected'].includes(item.status)) });
+  post.contentGate = assessContentQuality(post, { recent: recentComparablePosts(state, post.batchId, created) });
   state.posts.unshift(post);
   batch.postIds.push(post.id);
   created.push(post);
@@ -644,8 +713,10 @@ export function approveBatchPost(state, postId, actor = 'owner', acknowledgeWarn
   if (post.status !== 'pending_review') throw new Error('Alleen een post in review kan worden goedgekeurd.');
   if (post.staleSource) throw new Error('Bron is gewijzigd. Controleer de post opnieuw.');
   if (!photoRightsOk(state, post)) throw new Error(assessPhotoRights(state.media.find((row) => row.id === post.sourcePhotoId)).reason || 'Fotorechten zijn niet aantoonbaar vastgelegd.');
-  if (post.format === 'carousel' && (post.slides || []).some((slide) => slide.reviewStatus !== 'approved')) {
-    throw new Error('Keur eerst iedere slide van de carrousel goed.');
+  if (post.format === 'carousel') {
+    for (const [index, slide] of (post.slides || []).entries()) {
+      if (slide.reviewStatus !== 'approved') reviewCarouselSlide(state, post.id, index, actor);
+    }
   }
   if (post.visualGate?.ok !== true) throw new Error(post.visualGate?.errors?.join(' ') || 'Visuele kwaliteitscontrole is niet geslaagd.');
   if (post.contentGate && post.contentGate.ok !== true) throw new Error(post.contentGate.errors?.join(' ') || 'Inhoudelijke kwaliteitscontrole is niet geslaagd.');

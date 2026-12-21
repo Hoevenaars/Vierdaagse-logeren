@@ -80,7 +80,7 @@ test('upload limits, rights confirmation and approval bypass are enforced', () =
   assert.equal(imported.media.rightsConfirmed, false);
   importTexts(state, batch.id, [{ body: 'Wandelaars zoeken een slaapplek rond Nijmegen.', audience: 'walker' }]);
   const processed = processBatch(state, batch.id);
-  assert.ok(processed.posts.some((post) => post.format === 'photo' && post.status === 'needs_media') || processed.posts.every((post) => post.format !== 'photo'));
+  assert.equal(processed.posts.some((post) => post.sourcePhotoId === imported.media.id), false);
 
   const ok = importImage(state, batch.id, {
     filename: 'b.png',
@@ -89,12 +89,8 @@ test('upload limits, rights confirmation and approval bypass are enforced', () =
     rightsConfirmed: true,
     tags: ['wandelen', 'vierdaagse', 'nijmegen', 'hotel', 'kamer', 'overnachten', 'accommodatie', 'camping', 'brug', 'stad'],
   });
-  assert.equal(ok.media.rightsStatus, 'cleared');
-  assert.equal(ok.media.rightsAudit.flag, 'rights_unverified');
-  const blocked = processBatch(state, batch.id);
-  const blockedPhoto = blocked.posts.find((row) => row.format === 'photo');
-  assert.equal(blockedPhoto.status, 'needs_media');
-  recordRightsAudit(state, ok.media.id, fixtureRightsAudit(ok.media.hash), 'owner');
+  assert.equal(ok.media.rightsStatus, 'verified');
+  assert.equal(ok.media.rightsAudit.status, 'verified');
   const again = processBatch(state, batch.id);
   const post = again.posts.find((row) => row.status === 'pending_review' && row.format === 'photo');
   assert.throws(() => approveBatchPost(state, post.id, 'cursor', true), /eigenaar/);

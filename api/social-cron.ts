@@ -1,5 +1,5 @@
 import { publishDue } from '../packages/social-engine/src/engine.mjs';
-import { updateState } from '../packages/social-engine/src/store.mjs';
+import { ensureStudioStore, updateState } from '../packages/social-engine/src/store.mjs';
 import { cronAuthorized } from '../src/lib/social-studio-auth.mjs';
 
 export default async function handler(req: any, res: any) {
@@ -8,6 +8,7 @@ export default async function handler(req: any, res: any) {
   if (!cronAuthorized(req)) return res.status(401).json({ error: 'Cron is niet beschikbaar.' });
   if (req.method !== 'GET' && req.method !== 'POST') return res.status(405).end();
   try {
+    await ensureStudioStore();
     const results = await updateState((state) => publishDue(state, new Date(), 'cron'));
     const live = process.env.SOCIAL_LIVE_PUBLISH === '1';
     return res.status(200).json({ mode: live ? 'live' : 'simulated', live, results });

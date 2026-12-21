@@ -1,7 +1,7 @@
 import { readFileSync } from 'node:fs';
 import { basename, join } from 'node:path';
 import { IMAGE_BANK, IMAGE_BANK_DIR } from '../packages/social-engine/src/image-bank.mjs';
-import { readState } from '../packages/social-engine/src/store.mjs';
+import { ensureStudioStore, readState } from '../packages/social-engine/src/store.mjs';
 import { mediaRoot } from '../packages/social-engine/src/storage.mjs';
 import { studioAuthorized } from '../src/lib/social-studio-auth.mjs';
 
@@ -10,6 +10,7 @@ export default async function handler(req: any, res: any) {
   res.setHeader('X-Robots-Tag', 'noindex, nofollow');
   if (!studioAuthorized(req)) return res.status(401).json({ error: 'Media is niet beschikbaar.' });
   if (req.method !== 'GET') return res.status(405).end();
+  await ensureStudioStore();
   const kind = String(req.query?.kind || '');
   const id = basename(String(req.query?.id || ''));
   if (!id || id.includes('..')) return res.status(400).json({ error: 'Ongeldig bestand.' });

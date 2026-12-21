@@ -17,6 +17,8 @@ main,.panel,form,label,fieldset{max-width:100%}
 .rows{display:grid;gap:10px;margin-top:14px}
 .card{border:1px solid var(--line);border-radius:10px;padding:12px}
 .card img,.review img{max-width:280px;height:auto;display:block;margin:8px 0;background:#fff}
+.slides{display:flex;gap:8px;overflow-x:auto;margin:8px 0}
+.review .slides img,.card .slides img{max-width:120px;width:120px;margin:0}
 .review{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(240px,100%),1fr));gap:12px;margin-top:14px}
 .review .card,.card textarea,.card img,.review img{max-width:100%}
 .card textarea{width:100%}

@@ -197,8 +197,19 @@ function renderBatches(state) {
       pick.className = 'post-pick';
       pick.value = post.id;
       const image = document.createElement('img');
-      image.src = post.renderUrl;
+      if (post.renderUrl) image.src = post.renderUrl;
+      else image.hidden = true;
       image.alt = 'Gerenderde post';
+      if (post.format === 'carousel' && post.slides?.length) {
+        const slides = el('div', undefined, 'slides');
+        for (const slide of post.slides) {
+          const slideImage = document.createElement('img');
+          slideImage.src = slide.renderUrl;
+          slideImage.alt = slide.headline || 'Carrouselslide';
+          slides.append(slideImage);
+        }
+        item.append(slides);
+      }
       const caption = document.createElement('textarea');
       caption.rows = 4;
       caption.value = post.caption;
@@ -226,7 +237,8 @@ function renderBatches(state) {
       }
       if (post.warnings?.length) item.append(el('p', post.warnings.join(' '), 'warn'));
       if (post.visualGate && post.visualGate.ok !== true) item.append(el('p', (post.visualGate.errors || ['Visuele controle mislukt.']).join(' '), 'warn'));
-      if (post.visualGate?.ok) item.append(el('p', `Visuele controle geslaagd · contrast ${post.visualGate.headlineContrast}`, 'muted'));
+      if (post.contentGate && post.contentGate.ok === false) item.append(el('p', (post.contentGate.errors || ['Inhoudelijke controle mislukt.']).join(' '), 'warn'));
+      if (post.visualGate?.ok) item.append(el('p', post.visualGate.headlineContrast != null ? `Visuele controle geslaagd · contrast ${post.visualGate.headlineContrast}` : 'Visuele controle geslaagd', 'muted'));
       if (post.staleSource) item.append(el('p', 'Bron gewijzigd: opnieuw controleren.', 'warn'));
       const actions = el('div', undefined, 'actions');
       const focusX = document.createElement('input');
@@ -271,7 +283,7 @@ function renderBatches(state) {
       regen.addEventListener('click', () => act({ action: 'regenerate_batch_post', id: post.id }));
       const approve = el('button', 'Goedkeuren', 'primary');
       approve.type = 'button';
-      approve.disabled = post.visualGate?.ok !== true;
+      approve.disabled = post.status !== 'pending_review' || post.visualGate?.ok !== true || post.contentGate?.ok === false;
       approve.addEventListener('click', () => act({ action: 'approve_batch_post', id: post.id, acknowledgeWarnings: Boolean(post.warnings?.length) }));
       const refresh = el('button', 'Bron vernieuwen', 'primary');
       refresh.type = 'button';
@@ -286,8 +298,18 @@ function renderBatches(state) {
   }
 }
 
+function fillDefaultPeriod() {
+  const form = document.getElementById('batch-form');
+  if (!form || form.periodStart.value) return;
+  const start = new Date();
+  const end = new Date(start.getTime() + 6 * 24 * 60 * 60 * 1000);
+  form.periodStart.value = start.toISOString().slice(0, 10);
+  form.periodEnd.value = end.toISOString().slice(0, 10);
+}
+
 async function load() {
   showError('');
+  fillDefaultPeriod();
   const state = await api('GET');
   render(state);
   renderBatches(state);
@@ -394,6 +416,28 @@ document.getElementById('text-form').addEventListener('submit', async (event) =>
 document.getElementById('batch-select').addEventListener('change', async (event) => {
   event.target.dataset.active = event.target.value;
   await load();
+});
+document.getElementById('quick-batch').addEventListener('click', async () => {
+  const start = new Date();
+  const end = new Date(start.getTime() + 6 * 24 * 60 * 60 * 1000);
+  const iso = (value) => value.toISOString().slice(0, 10);
+  try {
+    const batch = await api('POST', {
+      action: 'create_batch',
+      title: 'Weekbatch',
+      periodStart: iso(start),
+      periodEnd: iso(end),
+      requestedCount: 5,
+      walkerShare: 3,
+      providerShare: 2,
+      sourceMode: 'website',
+      language: 'nl',
+    });
+    await api('POST', { action: 'process_batch', batchId: batch.id });
+    await load();
+  } catch (error) {
+    showError(error.message);
+  }
 });
 document.getElementById('process-batch').addEventListener('click', () => act({ action: 'process_batch', batchId: document.getElementById('batch-select').value }));
 document.getElementById('select-all').addEventListener('click', () => {

@@ -21,6 +21,8 @@ test('admin links to the social content machine',()=>{
   assert.match(admin,/Contentmachine/);
   assert.match(studio,/href="\/admin\/"/);
   assert.match(studio,/Campingconcepten/);
+  assert.match(studio,/Weekbatch van website en beeldank/);
+  assert.match(studio,/name="tags"/);
 });
 test('sessions are signed, expire and reject tampering',()=>{
   const now=1000000,t=issueSession(now),r=req('GET',{headers:{cookie:SESSION+'='+t}});
