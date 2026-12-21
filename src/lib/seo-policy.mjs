@@ -29,7 +29,7 @@ export function isCampingCityPath(pathname) {
 
 export function isIndexablePath(pathname) {
   const page = stripLocale(pathname);
-  if (/^\/(?:admin|api)(?:\/|$)/.test(page)) return false;
+  if (/^\/(?:admin|api|studio)(?:\/|$)/.test(page)) return false;
   if (/^\/(?:404(?:\.html)?|camping|vergelijk|verblijf-zoeken)$/.test(page)) return false;
   if (/^\/campings\/.+/.test(page)) return isCampingCityPath(pathname);
   return true;

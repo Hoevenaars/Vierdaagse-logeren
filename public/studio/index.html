@@ -1,0 +1,115 @@
+<!doctype html>
+<html lang="nl">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex,nofollow">
+  <meta name="referrer" content="no-referrer">
+  <title>Social studio | Vierdaagse Logeren</title>
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="/studio/studio.css">
+  <script type="module" src="/admin/brand.js"></script>
+  <script src="/studio/studio.js" defer></script>
+</head>
+<body>
+  <header>
+    <div class="top">
+      <img data-brand-logo src="/brand/logo-horizontal.svg" alt="Vierdaagse Logeren" width="168" height="54">
+      <p class="banner">Simulatie · geen live Instagram of Facebook · €0 extra hosting</p>
+    </div>
+  </header>
+  <main>
+    <h1>Social studio</h1>
+    <p class="lead">VierdaagseLogeren.nl beheert content en merkbestanden. Deze studio keurt goed, plant in en publiceert alleen gesimuleerd.</p>
+    <p id="notice" class="error" role="status" hidden></p>
+
+    <section class="panel">
+      <h2>Batches</h2>
+      <form id="batch-form">
+        <label>Titel <input name="title" required maxlength="160" value="Weekbatch"></label>
+        <label>Periode van <input name="periodStart" type="date" required></label>
+        <label>Periode tot <input name="periodEnd" type="date" required></label>
+        <label>Aantal berichten <input name="requestedCount" type="number" min="1" max="20" value="20"></label>
+        <label>Wandelaars per week <input name="walkerShare" type="number" min="0" max="7" value="3"></label>
+        <label>Aanbieders per week <input name="providerShare" type="number" min="0" max="7" value="2"></label>
+        <label>Bron
+          <select name="sourceMode">
+            <option value="combined" selected>Websitecontent combineren met mijn aangeleverde content</option>
+            <option value="owner">Alleen mijn aangeleverde content</option>
+            <option value="website">Alleen bestaande websitecontent</option>
+          </select>
+        </label>
+        <label>Taal
+          <select name="language"><option value="nl">Nederlands</option><option value="en">English</option><option value="de">Deutsch</option></select>
+        </label>
+        <button class="primary" type="submit">Batch aanmaken</button>
+      </form>
+      <form id="upload-form">
+        <label>Batch <select name="batchId" id="batch-select"></select></label>
+        <label>Foto’s <input name="photos" type="file" accept="image/jpeg,image/png,image/webp" multiple></label>
+        <label><input name="rightsConfirmed" type="checkbox" value="1" required> Ik bevestig dat ik deze foto’s mag gebruiken</label>
+        <button class="primary" type="submit">Foto’s uploaden</button>
+      </form>
+      <form id="text-form">
+        <label>Teksten plakken, of CSV/JSON/TXT
+          <textarea name="raw" rows="5" placeholder="Eén tekst per alinea"></textarea>
+        </label>
+        <label>Formaat
+          <select name="format"><option value="paste">Plakken / TXT</option><option value="csv">CSV</option><option value="json">JSON</option></select>
+        </label>
+        <input name="textFile" type="file" accept=".txt,.csv,.json,text/plain,text/csv,application/json">
+        <button class="primary" type="submit">Teksten importeren</button>
+      </form>
+      <div class="actions">
+        <button id="process-batch" class="primary" type="button">Batch verwerken</button>
+        <button id="select-all" class="primary" type="button">Alles selecteren</button>
+        <button id="approve-selected" class="primary" type="button">Geselecteerde berichten goedkeuren</button>
+        <button id="approve-batch" class="primary" type="button">Complete batch goedkeuren</button>
+        <button id="schedule-batch" class="primary" type="button">Goedgekeurde batch inplannen</button>
+        <button id="sync-content" class="primary" type="button">Websitebronnen synchroniseren</button>
+      </div>
+      <p id="library-status" class="muted"></p>
+      <div id="batches" class="rows"></div>
+      <div id="review" class="review"></div>
+    </section>
+
+    <section class="panel">
+      <h2>1. Concept</h2>
+      <form id="idea-form">
+        <label>Titel <input name="title" required maxlength="160" placeholder="Vierdaagse-week: slaapplek bij Nijmegen"></label>
+        <label>Notitie <textarea name="notes" maxlength="2000" rows="2"></textarea></label>
+        <button class="primary" type="submit">Concept opslaan</button>
+      </form>
+      <div id="ideas" class="rows"></div>
+    </section>
+
+    <section class="panel">
+      <h2>2. Conceptpost</h2>
+      <form id="draft-form">
+        <label>Tekst <textarea name="caption" required maxlength="2200" rows="3" placeholder="Vierdaagse Logeren: slaapplekken rond Nijmegen."></textarea></label>
+        <fieldset>
+          <legend>Kanalen</legend>
+          <label><input type="checkbox" name="facebook" checked> Facebook</label>
+          <label><input type="checkbox" name="instagram" checked> Instagram</label>
+        </fieldset>
+        <label>Officieel merkbeeld
+          <select name="media" id="media"></select>
+        </label>
+        <button class="primary" type="submit">Conceptpost maken</button>
+      </form>
+    </section>
+
+    <section class="panel">
+      <h2>3. Goedkeuring en planning</h2>
+      <div id="posts" class="rows"></div>
+    </section>
+
+    <section class="panel">
+      <h2>4. Kalender en simulatie</h2>
+      <button id="publish-due" class="primary" type="button">Publiceer vervallen posts gesimuleerd</button>
+      <div id="calendar" class="rows"></div>
+      <div id="log" class="rows"></div>
+    </section>
+  </main>
+</body>
+</html>

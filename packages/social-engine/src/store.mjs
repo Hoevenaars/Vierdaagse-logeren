@@ -1,0 +1,46 @@
+import { mkdirSync, readFileSync, renameSync, writeFileSync } from 'node:fs';
+import { dirname } from 'node:path';
+import { emptyState } from './engine.mjs';
+
+export function storePath() {
+  return process.env.SOCIAL_STORE_PATH || new URL('../../../.data/social-studio.json', import.meta.url).pathname;
+}
+
+export function readState(path = storePath()) {
+  try {
+    const parsed = JSON.parse(readFileSync(path, 'utf8'));
+    return {
+      ...emptyState(),
+      ...parsed,
+      ideas: Array.isArray(parsed.ideas) ? parsed.ideas : [],
+      posts: Array.isArray(parsed.posts) ? parsed.posts : [],
+      publishLog: Array.isArray(parsed.publishLog) ? parsed.publishLog : [],
+      batches: Array.isArray(parsed.batches) ? parsed.batches : [],
+      media: Array.isArray(parsed.media) ? parsed.media : [],
+      texts: Array.isArray(parsed.texts) ? parsed.texts : [],
+      approvalLog: Array.isArray(parsed.approvalLog) ? parsed.approvalLog : [],
+      costLog: Array.isArray(parsed.costLog) ? parsed.costLog : [],
+      contentLibrary: Array.isArray(parsed.contentLibrary) ? parsed.contentLibrary : [],
+      sourceUsage: Array.isArray(parsed.sourceUsage) ? parsed.sourceUsage : [],
+      contentSyncedAt: parsed.contentSyncedAt || null,
+    };
+  } catch (error) {
+    if (error && error.code === 'ENOENT') return emptyState();
+    throw error;
+  }
+}
+
+export function writeState(state, path = storePath()) {
+  mkdirSync(dirname(path), { recursive: true });
+  const temp = `${path}.${process.pid}.tmp`;
+  writeFileSync(temp, JSON.stringify(state, null, 2));
+  renameSync(temp, path);
+  return state;
+}
+
+export function updateState(mutator, path = storePath()) {
+  const state = readState(path);
+  const result = mutator(state);
+  writeState(state, path);
+  return result;
+}

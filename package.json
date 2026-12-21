@@ -17,16 +17,20 @@
     "test:seo": "node scripts/seo-audit.mjs",
     "test:urls": "tsx --test scripts/url-canonical.test.mjs",
     "test:growth": "tsx --test scripts/provider-growth.test.mjs",
-    "postbuild": "npm run test:seo && npm run test:urls && npm run test:admin && npm run test:content && npm run test:growth && npm run test:brand && node --test scripts/lead-attribution.test.mjs && tsx --test scripts/form-mail.test.ts",
+    "postbuild": "npm run test:seo && npm run test:urls && npm run test:admin && npm run test:content && npm run test:growth && npm run test:brand && npm run test:social && node --test scripts/lead-attribution.test.mjs && tsx --test scripts/form-mail.test.ts",
     "test:admin": "tsx --test scripts/admin.test.ts",
-    "test:brand": "node --test scripts/brand-assets.test.mjs"
+    "test:brand": "node --test scripts/brand-assets.test.mjs",
+    "test:social": "node --test scripts/social-engine.test.mjs scripts/social-batch.test.mjs scripts/social-content-library.test.mjs scripts/social-v122.test.mjs scripts/social-visual-v2.test.mjs scripts/social-image-bank.test.mjs scripts/social-camping-v27.test.mjs",
+    "studio": "tsx scripts/social-studio-local.mjs"
   },
   "dependencies": {
     "@astrojs/sitemap": "^3.7.3",
     "@fontsource/fredoka": "^5.1.1",
     "@fontsource/inter": "^5.1.1",
     "astro": "^7.1.3",
+    "jpeg-js": "^0.4.4",
     "marked": "^15.0.0",
+    "sharp": "^0.35.6",
     "zod": "^4.6.2"
   },
   "devDependencies": {

@@ -1,0 +1,138 @@
+import {
+  approveBatchPost,
+  approveBatchPosts,
+  createBatch,
+  importImage,
+  importTexts,
+  parseTextImport,
+  processBatch,
+  regenerateBatchPost,
+  refreshFromSource,
+  rejectBatchPost,
+  scheduleBatch,
+  updateBatchPost,
+} from '../packages/social-engine/src/batch.mjs';
+import {
+  approvePost,
+  calendarItems,
+  createDraft,
+  createIdea,
+  officialStudioAssets,
+  publishDue,
+  rejectPost,
+  schedulePost,
+  submitForReview,
+  syncSimulatedBatches,
+} from '../packages/social-engine/src/engine.mjs';
+import { inventoryWebsiteContent, syncContentLibrary } from '../packages/social-engine/src/content-library.mjs';
+import { readState, updateState } from '../packages/social-engine/src/store.mjs';
+import { studioActor, studioAuthorized } from '../src/lib/social-studio-auth.mjs';
+
+function noStore(res: any) {
+  res.setHeader('Cache-Control', 'private, no-store, max-age=0');
+  res.setHeader('X-Robots-Tag', 'noindex, nofollow');
+}
+
+function parseMultipart(buffer: Buffer, contentType: string) {
+  const match = /boundary=(?:"([^"]+)"|([^;]+))/i.exec(contentType);
+  if (!match) throw new Error('Upload mist een boundary.');
+  const boundary = match[1] || match[2];
+  const parts = buffer.toString('binary').split(`--${boundary}`);
+  const fields: Record<string, string> = {};
+  const files: Array<{ filename: string; mime: string; buffer: Buffer }> = [];
+  for (const part of parts) {
+    if (!part.includes('Content-Disposition')) continue;
+    const [rawHead, ...rest] = part.split('\r\n\r\n');
+    const body = rest.join('\r\n\r\n').replace(/\r\n$/, '');
+    const name = /name="([^"]+)"/.exec(rawHead)?.[1];
+    const filename = /filename="([^"]+)"/.exec(rawHead)?.[1];
+    const mime = /Content-Type:\s*([^\r\n]+)/i.exec(rawHead)?.[1] || 'application/octet-stream';
+    if (!name) continue;
+    if (filename) files.push({ filename, mime, buffer: Buffer.from(body, 'binary') });
+    else fields[name] = Buffer.from(body, 'binary').toString('utf8');
+  }
+  return { fields, files };
+}
+
+export default async function handler(req: any, res: any) {
+  noStore(res);
+  const actor = studioActor(req);
+  if (!actor) return res.status(401).json({ error: 'Studio is niet beschikbaar.' });
+  try {
+    if (req.method === 'GET') {
+      const state = updateState((current) => {
+        syncSimulatedBatches(current);
+        return current;
+      });
+      return res.status(200).json({
+        brandId: state.brandId,
+        livePublish: false,
+        assets: officialStudioAssets(),
+        ideas: state.ideas,
+        posts: state.posts,
+        calendar: calendarItems(state),
+        publishLog: state.publishLog,
+        batches: state.batches,
+        media: state.media.map(({ originalPath, ...row }) => row),
+        texts: state.texts,
+        approvalLog: state.approvalLog,
+        costLog: state.costLog,
+        contentLibrary: (state.contentLibrary?.length ? state.contentLibrary : inventoryWebsiteContent()).map((item) => ({
+          sourceId: item.sourceId,
+          url: item.url,
+          file: item.file,
+          language: item.language,
+          title: item.title,
+          topic: item.topic,
+          contentHash: item.contentHash,
+          verificationStatus: item.verificationStatus,
+        })),
+        sourceUsage: state.sourceUsage || [],
+        contentSyncedAt: state.contentSyncedAt || null,
+      });
+    }
+    if (req.method !== 'POST') return res.status(405).end();
+    const contentType = String(req.headers['content-type'] || '');
+    if (contentType.includes('multipart/form-data')) {
+      const raw = Buffer.isBuffer(req.body) ? req.body : Buffer.from(req.rawBody || []);
+      const { fields, files } = parseMultipart(raw, contentType);
+      if (fields.rightsConfirmed !== '1' && fields.rightsConfirmed !== 'true') {
+        return res.status(400).json({ error: 'Bevestig eerst de fotorechten.' });
+      }
+      if (files.length > 25) return res.status(400).json({ error: 'Maximaal 25 foto’s per upload.' });
+      const imported = updateState((state) => files.map((file) => importImage(state, fields.batchId, {
+        ...file,
+        rightsConfirmed: true,
+        tags: fields.tags ? fields.tags.split(',').map((tag) => tag.trim()).filter(Boolean) : [],
+        audience: fields.audience || 'general',
+      }, actor)));
+      return res.status(200).json({ imported });
+    }
+    const body = typeof req.body === 'string' ? JSON.parse(req.body || '{}') : (req.body || {});
+    const action = body.action;
+    if (body.actor && body.actor !== actor) return res.status(403).json({ error: 'Actor komt niet overeen met de eigenaarssessie.' });
+    if (action === 'create_idea') return res.status(200).json(updateState((state) => createIdea(state, body, actor)));
+    if (action === 'create_draft') return res.status(200).json(updateState((state) => createDraft(state, body, actor)));
+    if (action === 'submit') return res.status(200).json(updateState((state) => submitForReview(state, body.id, actor)));
+    if (action === 'approve') return res.status(200).json(updateState((state) => approvePost(state, body.id, actor, body.comment)));
+    if (action === 'reject') return res.status(200).json(updateState((state) => rejectPost(state, body.id, actor, body.comment)));
+    if (action === 'schedule') return res.status(200).json(updateState((state) => schedulePost(state, body.id, body.scheduledAt, actor)));
+    if (action === 'publish_due') return res.status(200).json({ results: updateState((state) => publishDue(state, new Date(), actor)) });
+    if (action === 'create_batch') return res.status(200).json(updateState((state) => createBatch(state, body, actor)));
+    if (action === 'import_texts') {
+      return res.status(200).json(updateState((state) => importTexts(state, body.batchId, parseTextImport(body.raw, body.format || 'paste'), actor)));
+    }
+    if (action === 'process_batch') return res.status(200).json(updateState((state) => processBatch(state, body.batchId, actor)));
+    if (action === 'approve_batch') return res.status(200).json(updateState((state) => approveBatchPosts(state, body.batchId, body.postIds, actor)));
+    if (action === 'schedule_batch') return res.status(200).json(updateState((state) => scheduleBatch(state, body.batchId, actor)));
+    if (action === 'update_batch_post') return res.status(200).json(updateState((state) => updateBatchPost(state, body.id, body, actor)));
+    if (action === 'reject_batch_post') return res.status(200).json(updateState((state) => rejectBatchPost(state, body.id, actor)));
+    if (action === 'regenerate_batch_post') return res.status(200).json(updateState((state) => regenerateBatchPost(state, body.id, actor)));
+    if (action === 'approve_batch_post') return res.status(200).json(updateState((state) => approveBatchPost(state, body.id, actor, Boolean(body.acknowledgeWarnings))));
+    if (action === 'sync_content') return res.status(200).json(updateState((state) => syncContentLibrary(state, inventoryWebsiteContent())));
+    if (action === 'refresh_from_source') return res.status(200).json(updateState((state) => refreshFromSource(state, body.id, actor)));
+    return res.status(400).json({ error: 'Onbekende actie.' });
+  } catch (error) {
+    return res.status(400).json({ error: error instanceof Error ? error.message : 'Studiofout' });
+  }
+}
