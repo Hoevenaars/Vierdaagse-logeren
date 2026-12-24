@@ -19,6 +19,7 @@ import { inventoryWebsiteContent, pickWebsiteBriefs, syncContentLibrary } from '
 import { assessPhotoRights, ownerSuppliedRightsAudit, unverifiedRightsAudit } from './rights.mjs';
 import { loadImageBank } from './image-bank.mjs';
 import { inferPhotoTags } from './photo-tags.mjs';
+import { combinePrivateBankPhotos, privateBankObjectName } from './private-bank.mjs';
 import { renderGraphicImage } from './image.mjs';
 import { CAROUSELS, GRAPHICS, formatForTopic } from './content-formats.mjs';
 
@@ -235,12 +236,31 @@ function clearRegenerablePosts(state, batch) {
 }
 
 export function processBatch(state, batchId, actor = 'owner') {
+  const operation = processBatchFlow(state, batchId, actor);
+  let step = operation.next();
+  while (!step.done) step = operation.next();
+  return step.value;
+}
+
+/** Hydrate only the selected private photo before each synchronous render. */
+export async function processBatchWithPrivateBank(state, batchId, actor, loadPhoto) {
+  const operation = processBatchFlow(state, batchId, actor);
+  let step = operation.next();
+  while (!step.done) {
+    await loadPhoto(step.value);
+    step = operation.next();
+  }
+  return step.value;
+}
+
+function* processBatchFlow(state, batchId, actor) {
   const batch = findBatch(state, batchId);
   batch.status = 'processing';
   batch.missing = [];
   attachImageBank(state, batch);
   clearRegenerablePosts(state, batch);
-  const photos = batch.mediaIds.map((id) => state.media.find((row) => row.id === id)).filter(Boolean);
+  const batchPhotos = batch.mediaIds.map((id) => state.media.find((row) => row.id === id)).filter(Boolean);
+  const photos = combinePrivateBankPhotos(batchPhotos, state.media);
   const texts = batch.textIds.map((id) => state.texts.find((row) => row.id === id)).filter(Boolean);
   const mode = batch.sourceMode || 'combined';
   if (!photos.length) batch.missing.push('Geen foto’s aangeleverd.');
@@ -327,7 +347,7 @@ export function processBatch(state, batchId, actor = 'owner') {
     const format = formatForTopic(topic.id);
     const previousPhotoId = [...created].reverse().find((item) => item.format === 'photo' && item.sourcePhotoId)?.sourcePhotoId || null;
     const matchedPreview = format === 'photo'
-      ? matchRelevantPhoto(photos, topic.photoTags, used, { allowReuse: false, previousPhotoId })
+      ? matchRelevantPhoto(combinePrivateBankPhotos(batchPhotos, state.media, topicAudience), topic.photoTags, used, { allowReuse: false, previousPhotoId })
       : null;
     const credit = matchedPreview?.photo?.rightsAudit?.attributionRequired ? ` ${matchedPreview.photo.rightsAudit.attributionText}` : '';
     const sourceUrl = source?.url || '';
@@ -419,6 +439,8 @@ export function processBatch(state, batchId, actor = 'owner') {
     }
 
     const photo = matched.photo;
+    if (privateBankObjectName(photo)) yield photo;
+    if (!batch.mediaIds.includes(photo.id)) batch.mediaIds.push(photo.id);
     used.add(photo.id);
     photo.useCount += 1;
     const renderName = `${batch.id}-${created.length + 1}.png`;
