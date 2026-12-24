@@ -4,6 +4,7 @@ import { existsSync, mkdirSync, readdirSync, readFileSync, writeFileSync } from 
 import { basename, dirname, extname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { mediaRoot } from './storage.mjs';
+import { isPrivateBankObjectName, privateBankObjectName, verifyPrivateBankBytes } from './private-bank.mjs';
 
 function currentStorePath() {
   if (process.env.SOCIAL_STORE_PATH) return process.env.SOCIAL_STORE_PATH;
@@ -64,6 +65,8 @@ function localMediaFiles() {
     const dir = join(root, kind);
     if (!existsSync(dir)) continue;
     for (const name of readdirSync(dir)) {
+      // Private bank objects are immutable and already stored; never re-upsert cached originals.
+      if (kind === 'originals' && isPrivateBankObjectName(name)) continue;
       files.push({
         id: `${kind}/${name}`,
         kind,
@@ -95,7 +98,7 @@ export async function hydrateRemoteStore({stateOnly=false}={}) {
   }
   if (stateOnly) return true;
   const media = await rest('vierdaagse_social_media', {
-    query: '?select=id,kind,name,mime,payload&or=(id.like.originals/*,id.like.renders/*)',
+    query: '?select=id,kind,name,mime,payload&or=(id.like.originals/*,id.like.renders/*)&id=not.like.originals/bank-*',
   });
   if (!Array.isArray(media)) return true;
   for (const row of media) {
@@ -105,6 +108,31 @@ export async function hydrateRemoteStore({stateOnly=false}={}) {
     const path = join(dir, basename(row.name));
     writeFileSync(path, Buffer.from(row.payload, 'base64'));
   }
+  return true;
+}
+
+/** Validate and fetch one immutable private bank object; no full bank hydration. */
+export async function hydratePrivateBankPhoto(photo, {
+  request = rest, root = mediaRoot(), enabled = remoteStoreEnabled()
+} = {}) {
+  const name = privateBankObjectName(photo);
+  if (!name) return false;
+  const target = join(root, 'originals', name);
+  if (photo.originalPath !== target) throw new Error('Ongeldig pad voor privébeeld.');
+  if (existsSync(target)) {
+    try { verifyPrivateBankBytes(photo, readFileSync(target)); return true; } catch { /* re-fetch corrupt cache */ }
+  }
+  if (!enabled) throw new Error('Privébeeld ontbreekt in lokale opslag.');
+  const id = 'originals/' + name;
+  const query = '?' + new URLSearchParams({ id:'eq.'+id, select:'id,name,mime,payload' });
+  const rows = await request('vierdaagse_social_media', { query });
+  const row = rows?.[0];
+  if (!row || row.id !== id || row.name !== name || row.mime !== 'image/webp' || typeof row.payload !== 'string') {
+    throw new Error('Duurzaam privébeeld ontbreekt.');
+  }
+  const bytes = verifyPrivateBankBytes(photo, Buffer.from(row.payload, 'base64'));
+  mkdirSync(dirname(target), { recursive:true });
+  writeFileSync(target, bytes);
   return true;
 }
 
