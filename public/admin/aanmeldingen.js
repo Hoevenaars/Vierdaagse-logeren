@@ -61,7 +61,7 @@ async function load(){
     for(;;){
       const res=await fetch('/api/admin-leads?offset='+next,{credentials:'same-origin',cache:'no-store'});
       if(current!==generation)return;
-      if(res.status===401){const reason=new URLSearchParams(location.search).get('login');showLogin(reason==='denied'?'Dit GitHub-account heeft geen toegang.':reason==='failed'?'Inloggen is niet gelukt. Probeer het opnieuw.':'');if(reason)history.replaceState(null,'','/admin/');return;}
+      if(res.status===401){const reason=new URLSearchParams(location.search).get('login');showLogin(reason==='denied'?'Dit GitHub-account heeft geen toegang.':reason==='failed'?'Inloggen is niet gelukt. Probeer het opnieuw.':reason==='locked'?'Te veel mislukte inlogpogingen. Probeer het over een uur opnieuw.':'');if(reason)history.replaceState(null,'','/admin/');return;}
       if(!res.ok)throw Error('Aanmeldingen konden niet worden opgehaald.');
       const data=await res.json();if(!Array.isArray(data.rows))throw Error('Ongeldig antwoord.');
       for(const row of data.rows)received.set(row.id,row);
