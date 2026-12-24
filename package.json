@@ -20,7 +20,7 @@
     "postbuild": "npm run test:seo && npm run test:urls && npm run test:admin && npm run test:content && npm run test:growth && npm run test:brand && npm run test:social && node --test scripts/lead-attribution.test.mjs && tsx --test scripts/form-mail.test.ts && node scripts/social-unified-check.mjs --preview-build",
     "test:admin": "tsx --test scripts/admin.test.ts",
     "test:brand": "node --test scripts/brand-assets.test.mjs",
-    "test:social": "node --test scripts/social-engine.test.mjs scripts/social-batch.test.mjs scripts/social-content-library.test.mjs scripts/social-v122.test.mjs scripts/social-visual-v2.test.mjs scripts/social-image-bank.test.mjs scripts/social-camping-v27.test.mjs scripts/social-instagram.test.mjs scripts/social-machine-ready.test.mjs scripts/social-unified.test.mjs scripts/social-unified-publisher.test.mjs scripts/social-machine-settings.test.mjs",
+    "test:social": "node --test scripts/social-engine.test.mjs scripts/social-batch.test.mjs scripts/social-content-library.test.mjs scripts/social-v122.test.mjs scripts/social-visual-v2.test.mjs scripts/social-image-bank.test.mjs scripts/social-camping-v27.test.mjs scripts/social-instagram.test.mjs scripts/social-machine-ready.test.mjs scripts/social-unified.test.mjs scripts/social-unified-publisher.test.mjs scripts/social-machine-settings.test.mjs scripts/social-private-bank.test.mjs",
     "studio": "tsx scripts/social-studio-local.mjs",
     "test:instagram-unified": "node --test scripts/social-unified.test.mjs",
     "check:instagram-unified": "node scripts/social-unified-check.mjs",
