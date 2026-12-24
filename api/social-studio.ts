@@ -25,6 +25,7 @@ import {
   syncSimulatedBatches,
 } from '../packages/social-engine/src/engine.mjs';
 import { inventoryWebsiteContent, syncContentLibrary } from '../packages/social-engine/src/content-library.mjs';
+import { unifiedConfigured, validateUnifiedInstagram } from '../packages/social-engine/src/instagram-unified.mjs';
 import { publicInstagramStatus } from '../packages/social-engine/src/instagram.mjs';
 import { campingReviewPosts } from '../packages/social-engine/src/camping-v27.mjs';
 import { loadImageBank } from '../packages/social-engine/src/image-bank.mjs';
@@ -74,7 +75,7 @@ export default async function handler(req: any, res: any) {
         state = readState();
         syncSimulatedBatches(state);
       }
-      const instagram = publicInstagramStatus();
+      const instagram = unifiedConfigured() ? await validateUnifiedInstagram() : publicInstagramStatus();
       let campingPosts = [];
       try {
         campingPosts = campingReviewPosts(loadImageBank());

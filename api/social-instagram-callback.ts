@@ -1,3 +1,4 @@
+import { unifiedConfigured } from '../packages/social-engine/src/instagram-unified.mjs';
 import {
   exchangeInstagramCode,
   instagramRedirectUri,
@@ -20,6 +21,7 @@ export default async function handler(req: any, res: any) {
   noStore(res);
   if (!studioAuthorized(req)) return res.status(401).json({ error: 'Studio is niet beschikbaar.' });
   if (req.method !== 'GET') return res.status(405).end();
+  if (unifiedConfigured()) return res.status(409).json({ error: 'Unified Login gebruikt de vooraf geautoriseerde Meta-koppeling.' });
   const query = req.query || {};
   if (query.error) {
     res.statusCode = 302;

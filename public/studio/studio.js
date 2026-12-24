@@ -65,6 +65,16 @@ function renderInstagram(state) {
   if (params.get('instagram') === 'gekoppeld') showError('');
   if (params.get('instagram') === 'mislukt') showError(params.get('reden') || 'Instagram koppelen is mislukt.');
   if (!statusEl || !connectEl) return;
+  if (instagram.provider === 'unified_login') {
+    statusEl.textContent = instagram.connected
+      ? 'Meta Unified Login: @vierdaagselogeren geverifieerd. Live publiceren staat uit.'
+      : 'Meta Unified Login: ' + (instagram.error || 'Koppeling niet geverifieerd.');
+    connectEl.hidden = true;
+    if (banner) banner.textContent = instagram.connected
+      ? 'Instagram @vierdaagselogeren geverifieerd · live posten uit'
+      : 'Instagram · Meta-koppeling niet geverifieerd · live posten uit';
+    return;
+  }
   if (instagram.connected) {
     statusEl.textContent = `Gekoppeld als @${instagram.username}. Live posten: ${instagram.livePublish ? 'aan' : 'uit'}.`;
     connectEl.hidden = true;

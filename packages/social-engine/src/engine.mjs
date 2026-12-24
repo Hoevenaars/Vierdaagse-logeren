@@ -4,6 +4,7 @@
  */
 
 import { randomUUID } from 'node:crypto';
+import { unifiedConfigured } from './instagram-unified.mjs';
 import { assessPhotoRights } from './rights.mjs';
 import { buildInstagramPublishCalls, instagramCredentials, publishInstagramImage } from './instagram.mjs';
 import { INSTAGRAM_ACCOUNT } from '../../../src/lib/social-accounts.mjs';
@@ -215,6 +216,9 @@ export function buildSimulatedGraphCalls(post) {
 
 export async function publishDue(state, now = new Date(), actor = 'system') {
   const live = process.env.SOCIAL_LIVE_PUBLISH === '1';
+  if (live && unifiedConfigured()) {
+    throw new Error('Unified Login-publicatie is nog niet vrijgegeven.');
+  }
   if (live && !instagramCredentials()) {
     throw new Error('Live publicatie vraagt eerst een gekoppeld Instagram-account @vierdaagselogeren.');
   }
