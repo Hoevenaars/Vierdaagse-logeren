@@ -7,7 +7,8 @@ import { approvePost, BRAND_ID, schedulePost, submitForReview } from './engine.m
 import { optimizeCopy } from './copy.mjs';
 import { probeImage, renderImage } from './image.mjs';
 import { matchRelevantPhoto } from './match.mjs';
-import { topicsFor } from './content-pillars.mjs';
+import { topicsFor, TOPICS } from './content-pillars.mjs';
+import { socialCaption } from './social-editorial.mjs';
 import { assessContentQuality, nearlySame, similarity } from './content-quality.mjs';
 import { assessWebsiteText } from './content-library.mjs';
 import { audiencePlan, planSlots } from './planner.mjs';
@@ -19,7 +20,7 @@ import { inventoryWebsiteContent, pickWebsiteBriefs, syncContentLibrary } from '
 import { assessPhotoRights, ownerSuppliedRightsAudit, unverifiedRightsAudit } from './rights.mjs';
 import { loadImageBank } from './image-bank.mjs';
 import { inferPhotoTags } from './photo-tags.mjs';
-import { combinePrivateBankPhotos, privateBankObjectName } from './private-bank.mjs';
+import { aiBankCandidate, combinePrivateBankPhotos, privateBankObjectName } from './private-bank.mjs';
 import { renderGraphicImage } from './image.mjs';
 import { CAROUSELS, GRAPHICS, formatForTopic } from './content-formats.mjs';
 
@@ -346,13 +347,12 @@ function* processBatchFlow(state, batchId, actor) {
     }
     const format = formatForTopic(topic.id);
     const previousPhotoId = [...created].reverse().find((item) => item.format === 'photo' && item.sourcePhotoId)?.sourcePhotoId || null;
-    const matchedPreview = format === 'photo'
-      ? matchRelevantPhoto(combinePrivateBankPhotos(batchPhotos, state.media, topicAudience), topic.photoTags, used, { allowReuse: false, previousPhotoId })
+    const eligiblePhotos=combinePrivateBankPhotos(batchPhotos, state.media, topicAudience);
+    // Carousel covers only use verified owned AI illustrations; retain a clean graphic fallback.
+    const matchedPreview = format === 'photo' || format === 'carousel'
+      ? matchRelevantPhoto(format === 'carousel' ? eligiblePhotos.filter(aiBankCandidate) : eligiblePhotos, topic.photoTags, used, { allowReuse: false, previousPhotoId })
       : null;
-    const credit = matchedPreview?.photo?.rightsAudit?.attributionRequired ? ` ${matchedPreview.photo.rightsAudit.attributionText}` : '';
-    const sourceUrl = source?.url || '';
-    const disclosure = matchedPreview?.photo?.sourceProvenance?.origin === 'AI-generated' ? ' Sfeerimpressie; geen specifieke accommodatie.' : '';
-    const caption = `${topic.captionBody || `${topic.opening} ${fact}`} ${topic.captionCta}${sourceUrl ? ` Bron: ${sourceUrl}` : ''}${credit}${disclosure}`.replace(/\s+/g, ' ').trim();
+    const caption = socialCaption(topic, matchedPreview?.photo, `${topic.opening} ${fact}`);
     const sources = [
       ...(source ? [{
         type: 'website',
@@ -422,7 +422,21 @@ function* processBatchFlow(state, batchId, actor) {
     };
 
     if (format === 'carousel' || format === 'graphic') {
-      const rendered = renderFormatPost(state, batch, post, topic, logo, actor, created, reviewPosts, done, usedTopics, usedCtas);
+      const coverPhoto = format === 'carousel' ? matched?.photo : null;
+      if (coverPhoto) {
+        if (privateBankObjectName(coverPhoto)) yield coverPhoto;
+        if (!batch.mediaIds.includes(coverPhoto.id)) batch.mediaIds.push(coverPhoto.id);
+        used.add(coverPhoto.id);
+        coverPhoto.useCount += 1;
+        post.sourcePhotoId=coverPhoto.id;
+        post.media=[coverPhoto.id];
+        post.photoFilename=coverPhoto.filename;
+        post.rightsStatus=coverPhoto.rightsStatus;
+        post.rightsConfirmed=coverPhoto.rightsConfirmed===true;
+        post.rightsAudit=coverPhoto.rightsAudit;
+        post.photoRelevance=matched.relevance;
+      }
+      const rendered = renderFormatPost(state, batch, post, topic, logo, actor, created, reviewPosts, done, usedTopics, usedCtas, coverPhoto);
       if (rendered) continue;
     }
 
@@ -516,16 +530,18 @@ function* processBatchFlow(state, batchId, actor) {
   return { batch, posts: created };
 }
 
-function renderFormatPost(state, batch, post, topic, logo, actor, created, reviewPosts, done, usedTopics, usedCtas) {
-  const slides = post.format === 'carousel' ? CAROUSELS[topic.id] : null;
+function renderFormatAssets(post, topic, logo, renderPrefix, coverPhoto=null, existingCopy=false) {
+  const slides = post.format === 'carousel' ? (existingCopy && post.slides?.length ? post.slides.map((s,i)=>({...s, headline:i===0?post.headline:s.headline, source:s.sourceUrl})) : CAROUSELS[topic.id]) : null;
   const graphic = post.format === 'graphic' ? GRAPHICS[topic.id] : null;
   if (post.format === 'carousel' && (!slides || slides.length < 3 || slides.length > 5)) return false;
   if (post.format === 'graphic' && !graphic) return false;
-  post.rightsStatus = 'not_required';
-  post.rightsConfirmed = true;
-  post.photoRelevance = { ok: true, hits: [], score: 0, note: 'Geen foto nodig voor dit formaat.' };
+  if (!coverPhoto) {
+    post.rightsStatus = 'not_required';
+    post.rightsConfirmed = true;
+    post.photoRelevance = { ok: true, hits: [], score: 0, note: 'Geen foto nodig voor dit formaat.' };
+  }
   if (post.format === 'graphic') {
-    const renderName = `${batch.id}-${created.length + 1}.png`;
+    const renderName = `${renderPrefix}.png`;
     const renderPath = getStorage().writeRender(renderName, Buffer.from(''));
     try {
       post.visualGate = renderGraphicImage({
@@ -533,23 +549,23 @@ function renderFormatPost(state, batch, post, topic, logo, actor, created, revie
         out: renderPath,
         width: post.template.width,
         height: post.template.height,
-        headline: graphic.headline,
+        headline: existingCopy?post.headline:graphic.headline,
         items: graphic.items,
         kicker: graphic.kicker,
         cta: topic.cta,
-        sourceLabel: graphic.sourceLabel,
+        sourceLabel: '',
         format: 'graphic',
       });
     } catch (error) {
       post.visualGate = error.gate || { ok: false, errors: [error instanceof Error ? error.message : 'Rendering mislukt.'] };
     }
-    post.headline = graphic.headline;
+    post.headline = existingCopy?post.headline:graphic.headline;
     post.renderPath = renderPath;
     post.renderHash = sha256(getStorage().read(renderPath));
     post.renderUrl = `/api/social-media?kind=render&id=${encodeURIComponent(renderName)}`;
   } else {
     post.slides = slides.map((slide, index) => {
-      const renderName = `${batch.id}-${created.length + 1}-slide-${index + 1}.png`;
+      const renderName = `${renderPrefix}-slide-${index + 1}.png`;
       const renderPath = getStorage().writeRender(renderName, Buffer.from(''));
       let visualGate;
       try {
@@ -561,10 +577,12 @@ function renderFormatPost(state, batch, post, topic, logo, actor, created, revie
           headline: slide.headline,
           body: slide.body,
           items: [],
-          kicker: `Carrousel ${index + 1}/${slides.length}`,
           cta: topic.cta,
-          sourceLabel: `Bron: ${slide.source}`,
+          sourceLabel: '',
           format: 'carousel',
+          slideIndex:index,
+          slideCount:slides.length,
+          photo:index===0 && coverPhoto ? coverPhoto.originalPath : undefined,
         });
       } catch (error) {
         visualGate = error.gate || { ok: false, errors: [error instanceof Error ? error.message : 'Rendering mislukt.'] };
@@ -574,6 +592,7 @@ function renderFormatPost(state, batch, post, topic, logo, actor, created, revie
         headline: slide.headline,
         body: slide.body,
         sourceUrl: slide.source,
+        ...(index===0 && coverPhoto ? {sourcePhotoId:coverPhoto.id,media:[coverPhoto.id]} : {}),
         renderPath,
         renderUrl: `/api/social-media?kind=render&id=${encodeURIComponent(renderName)}`,
         visualGate,
@@ -587,9 +606,14 @@ function renderFormatPost(state, batch, post, topic, logo, actor, created, revie
     post.visualGate = {
       ok: post.slides.every((slide) => slide.visualGate?.ok === true),
       errors: post.slides.flatMap((slide) => slide.visualGate?.errors || []),
-      engine: 'v2.6.0',
+      engine: 'v3.0.0',
     };
   }
+  return true;
+}
+
+function renderFormatPost(state, batch, post, topic, logo, actor, created, reviewPosts, done, usedTopics, usedCtas, coverPhoto=null) {
+  if(!renderFormatAssets(post,topic,logo,`${batch.id}-${created.length + 1}`,coverPhoto)) return false;
   post.contentGate = assessContentQuality(post, { recent: recentComparablePosts(state, post.batchId, created) });
   state.posts.unshift(post);
   batch.postIds.push(post.id);
@@ -676,7 +700,7 @@ function sourceRef(brief) {
 }
 
 function photoRightsOk(state, post) {
-  if (post.format === 'carousel' || post.format === 'graphic') return true;
+  if ((post.format === 'carousel' || post.format === 'graphic') && !post.sourcePhotoId) return true;
   const photo = state.media.find((row) => row.id === post.sourcePhotoId);
   return assessPhotoRights(photo).ok;
 }
@@ -835,6 +859,13 @@ function invalidateApproval(post, actor, action) {
 
 function rerenderPost(state, post) {
   const photo = state.media.find((row) => row.id === post.sourcePhotoId);
+  if(post.format==='carousel'||post.format==='graphic'){
+    const topic={id:post.topicId,cta:post.visualCta,audience:post.audience};
+    const logo=fileURLToPath(new URL('../../../public/brand/logo-horizontal.png',import.meta.url));
+    if(post.sourcePhotoId && (!photo || !assessPhotoRights(photo).ok)) throw new Error('Fotorechten niet geverifieerd.');
+    if(!renderFormatAssets(post,topic,logo,`${post.batchId}-edit-${randomUUID()}`,photo||null,true)) throw new Error('Carrousel of graphic ontbreekt.');
+    return;
+  }
   if (!photo) throw new Error('Foto ontbreekt.');
   const logo = fileURLToPath(new URL('../../../public/brand/logo-horizontal.png', import.meta.url));
   loadContentMachineLogo('horizontalPng');
@@ -890,19 +921,58 @@ export function updateBatchPost(state, postId, patch, actor = 'owner') {
   return post;
 }
 
+/** Explicit owner regeneration: older text-only carousels can get an owned AI cover. */
+export async function regenerateBatchPostWithPrivateBank(state,postId,actor,loadPhoto) {
+  const post=state.posts.find(row=>row.id===postId);
+  if(!post?.batchId)throw new Error('Batchpost niet gevonden.');
+  if(actor!=='owner'||post.instagramPublication||['published','simulated'].includes(post.status))throw new Error('Deze post kan niet opnieuw worden gegenereerd.');
+  let photo=state.media.find(row=>row.id===post.sourcePhotoId);
+  if(post.format==='carousel'&&!photo){
+    const topic=TOPICS.find(t=>t.id===post.topicId);
+    if(topic){
+      const used=new Set(state.posts.filter(p=>p.id!==post.id&&p.status!=='rejected').map(p=>p.sourcePhotoId).filter(Boolean));
+      const candidate=matchRelevantPhoto(combinePrivateBankPhotos([],state.media,post.audience).filter(aiBankCandidate),topic.photoTags,used,{allowReuse:false});
+      if(candidate){
+        photo=candidate.photo;
+        if(privateBankObjectName(photo))await loadPhoto(photo);
+        post.sourcePhotoId=photo.id;post.media=[photo.id];post.photoFilename=photo.filename;
+        post.rightsStatus=photo.rightsStatus;post.rightsConfirmed=photo.rightsConfirmed===true;post.rightsAudit=photo.rightsAudit;
+        post.photoRelevance=candidate.relevance;photo.useCount+=1;
+        const batch=findBatch(state,post.batchId);
+        if(!batch.mediaIds.includes(photo.id))batch.mediaIds.push(photo.id);
+        return regenerateBatchPost(state,postId,actor);
+      }
+    }
+  }
+  if(privateBankObjectName(photo))await loadPhoto(photo);
+  return regenerateBatchPost(state,postId,actor);
+}
+
 export function regenerateBatchPost(state, postId, actor = 'owner') {
   const post = state.posts.find((row) => row.id === postId);
   if (!post?.batchId) throw new Error('Batchpost niet gevonden.');
   const text = state.texts.find((row) => row.id === post.sourceTextId);
   const photo = state.media.find((row) => row.id === post.sourcePhotoId);
-  if (post.format === 'carousel' || post.format === 'graphic') {
-    const topic = { id: post.topicId, cta: post.visualCta, audience: post.audience };
-    const logo = fileURLToPath(new URL('../../../public/brand/logo-horizontal.png', import.meta.url));
-    renderFormatPost(state, { id: post.batchId }, post, topic, logo, actor, [], [], { walker: 0, provider: 0 }, new Map(), new Map());
-    state.posts = state.posts.filter((row, index, rows) => rows.findIndex((item) => item.id === row.id) === index);
-    invalidateApproval(post, actor, 'regenerated');
+  const editorialTopic=TOPICS.find(t=>t.id===post.topicId);
+  if (editorialTopic) {
+    post.caption=socialCaption(editorialTopic, photo);
+    post.headline=editorialTopic.headline;
+    post.cta=editorialTopic.captionCta;
+    post.visualCta=editorialTopic.cta;
+    post.support='';
+    if (post.format==='carousel'||post.format==='graphic') {
+      if(post.sourcePhotoId && (!photo||!assessPhotoRights(photo).ok)) throw new Error('Fotorechten niet geverifieerd.');
+      const logo=fileURLToPath(new URL('../../../public/brand/logo-horizontal.png',import.meta.url));
+      if(!renderFormatAssets(post,editorialTopic,logo,`${post.batchId}-regen-${randomUUID()}`,photo||null)) throw new Error('Carrousel of graphic ontbreekt.');
+    } else {
+      if(!photo)throw new Error('Bronmateriaal ontbreekt.');
+      rerenderPost(state,post);
+    }
+    post.contentGate=assessContentQuality(post,{recent:recentComparablePosts(state,post.batchId)});
+    invalidateApproval(post,actor,'regenerated');
     return post;
   }
+  if (post.format === 'carousel' || post.format === 'graphic') throw new Error('Onderwerp ontbreekt; kies een nieuwe conceptpost.');
   if (!photo) throw new Error('Bronmateriaal ontbreekt.');
   const body = post.sourceText || text?.body;
   if (!body) throw new Error('Bronmateriaal ontbreekt.');
@@ -952,6 +1022,14 @@ export function refreshFromSource(state, postId, actor = 'owner') {
     topic: post.sources?.find((source) => source.topic)?.topic || '',
     language: post.language || 'nl',
   });
+  const editorialTopic=TOPICS.find(t=>t.id===post.topicId);
+  if(editorialTopic){
+    const photo=state.media.find(row=>row.id===post.sourcePhotoId);
+    post.caption=socialCaption(editorialTopic,photo);
+    post.headline=editorialTopic.headline;
+    post.cta=editorialTopic.captionCta;
+    post.visualCta=editorialTopic.cta;
+  }
   post.sourceText = copy.sourceText;
   post.websiteHash = source.contentHash;
   post.warnings = copy.warnings;
@@ -974,3 +1052,4 @@ export function rejectBatchPost(state, postId, actor = 'owner') {
 }
 
 export { BATCH_STATUSES };
+

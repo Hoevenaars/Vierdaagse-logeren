@@ -2,6 +2,8 @@
  *  A photo never chooses the topic. Each topic names its pillar, goal, sources and photo tags.
  */
 
+import { withEditorialCopy } from './social-editorial.mjs';
+
 export const WALKER_PILLARS = Object.freeze([
   'stay-search',
   'stay-types',
@@ -70,7 +72,7 @@ export const TOPICS = Object.freeze([
   {"id": "group-planning", "audience": "walker", "pillar": "preparation", "goal": "inform", "variant": "editorial", "sources": ["group"], "keywords": [], "photoTags": [], "headline": "Met je wandelgroep op pad", "opening": "Spreek binnen de groep af wie reserveert, wanneer iedereen aankomt, hoe je maaltijden regelt en hoe deelnemers zelfstandig naar de start kunnen reizen.", "captionBody": "Spreek binnen de groep af wie reserveert, wanneer iedereen aankomt, hoe je maaltijden regelt en hoe deelnemers zelfstandig naar de start kunnen reizen.", "cta": "Plan samen vooruit", "captionCta": "Lees de praktische gids op VierdaagseLogeren.nl."},
   {"id": "international-trip", "audience": "walker", "pillar": "access", "goal": "inform", "variant": "editorial", "sources": ["gids-internationale-lopers"], "keywords": [], "photoTags": [], "headline": "Reis je van ver naar Nijmegen?", "opening": "Plan deelname, reis en verblijf samen. Controleer je aansluitingen en het laatste stuk naar je exacte accommodatie. Controleer de actuele vertrektijden voor jouw starttijd.", "captionBody": "Plan deelname, reis en verblijf samen. Controleer je aansluitingen en het laatste stuk naar je exacte accommodatie. Controleer de actuele vertrektijden voor jouw starttijd.", "cta": "Bereid je reis voor", "captionCta": "Lees de praktische gids op VierdaagseLogeren.nl."},
   {"id": "provider-clear-arrival", "audience": "provider", "pillar": "provider-practical", "goal": "inform", "variant": "editorial", "sources": ["host"], "keywords": [], "photoTags": [], "headline": "Voorkom onduidelijkheid bij aankomst", "opening": "Vermeld bij je aanbod welke nachten beschikbaar zijn, hoe gasten binnenkomen en welke voorzieningen zij daadwerkelijk kunnen gebruiken. Spreek ook betaling en aankomsttijd vooraf af.", "captionBody": "Vermeld bij je aanbod welke nachten beschikbaar zijn, hoe gasten binnenkomen en welke voorzieningen zij daadwerkelijk kunnen gebruiken. Spreek ook betaling en aankomsttijd vooraf af.", "cta": "Maak je aanbod praktisch", "captionCta": "Lees de praktische gids op VierdaagseLogeren.nl."},
-]);
+].map(withEditorialCopy));
 
 export function topicsFor(audience) {
   return TOPICS.filter((topic) => topic.audience === audience);
@@ -79,4 +81,5 @@ export function topicsFor(audience) {
 export function topicById(id) {
   return TOPICS.find((topic) => topic.id === id) || null;
 }
+
 
