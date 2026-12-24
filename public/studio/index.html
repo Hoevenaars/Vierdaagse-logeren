@@ -18,64 +18,29 @@
       <img data-brand-logo src="/brand/logo-horizontal.svg" alt="Vierdaagse Logeren" width="168" height="54">
       <div class="top-actions">
         <a class="banner" href="/admin/">Terug naar beheer</a>
-        <p class="banner" id="studio-banner">Instagram @vierdaagselogeren · live posten nog uit · €0 extra hosting</p>
+        <p class="banner" id="studio-banner">Instagram · publicatie wordt geladen</p>
       </div>
     </div>
   </header>
   <main>
-    <h1>Content Studio</h1>
-    <p class="lead">Beheer je content, planning, goedkeuring en Instagram-publicaties vanuit één omgeving.</p>
-    <p id="notice" class="error" role="status" hidden></p>
-    <p id="login-hint" class="lead" hidden>Log eerst in via <a href="/admin/">beheer</a> en open daarna opnieuw de contentmachine.</p>
-
-    <nav class="studio-nav" aria-label="Studio"><a href="#machine">Machine</a><a href="#batches-section">Content</a><a href="#calendar-section">Kalender</a><a href="#instagram-section">Account</a></nav>
-    <section id="machine" class="panel machine-panel">
-      <div class="machine-head"><div><h2>Contentmachine</h2><p id="machine-status" class="muted" role="status">Instellingen laden…</p></div><button id="machine-pause" class="danger" type="button" disabled>Alles pauzeren</button></div>
-      <div id="machine-counts" class="machine-stats"></div>
-      <div class="machine-modes" role="group" aria-label="Publicatiemodus">
-        <button id="machine-manual" type="button" class="secondary" disabled>Handmatig</button>
-        <button id="machine-auto" type="button" class="secondary" disabled>Automatisch</button>
-      </div>
-      <p class="muted">Handmatig: jij kiest één goedgekeurde ingeplande post. Automatisch: pas na een geslaagde testpublicatie. Pauzeren blokkeert nieuwe Meta-calls; een reeds verzonden publicatie kan niet worden ingetrokken.</p>
-      <form id="machine-form">
-        <fieldset id="machine-controls" disabled><legend>Planning en contentstrategie</legend>
-          <div class="machine-fields">
-            <label>Berichten per week<input name="postsPerWeek" type="number" min="1" max="7" required></label>
-            <label>Gewenste publicatietijd (NL)<select name="time" required></select></label>
-            <label>Contentvoorraad (dagen)<input name="horizonDays" type="number" min="7" max="90" required></label>
-            <label>Wandelaars (%)<input name="walkerPercent" type="number" min="0" max="100" required></label>
-            <label>Bron<select name="sourceMode"><option value="website">Website</option><option value="combined">Website + eigen teksten</option><option value="owner">Eigen teksten</option></select></label>
-            <label>Taal<select name="language"><option value="nl">Nederlands</option><option value="en">English</option><option value="de">Deutsch</option></select></label>
-          </div>
-          <p class="muted" id="machine-provider"></p>
-          <fieldset><legend>Publicatiedagen (evenveel als berichten per week)</legend><div class="machine-days">
-             <label><input name="days" type="checkbox" value="1"> Ma</label><label><input name="days" type="checkbox" value="2"> Di</label><label><input name="days" type="checkbox" value="3"> Wo</label><label><input name="days" type="checkbox" value="4"> Do</label><label><input name="days" type="checkbox" value="5"> Vr</label><label><input name="days" type="checkbox" value="6"> Za</label><label><input name="days" type="checkbox" value="0"> Zo</label>
-          </div></fieldset>
-          <div class="machine-fields"><label>Foto's (%)<input name="photo" type="number" min="0" max="100" required></label><label>Carrousels (%)<input name="carousel" type="number" min="0" max="100" required></label><label>Graphics (%)<input name="graphic" type="number" min="0" max="100" required></label></div>
-          <p class="muted">Mix is een streefverdeling; bronkwaliteit, beschikbare beelden en rechten gaan voor. Nieuwe batches gebruiken deze voorkeuren. Bestaande planning wordt niet automatisch herschreven.</p>
-          <button type="submit" class="primary">Instellingen opslaan</button>
-        </fieldset>
-      </form>
-      <div class="machine-safety"><strong>Altijd verplicht</strong><span>Handmatige goedkeuring per post</span><span>Fotorechtencontrole</span><span>Dubbele-publicatiebeveiliging</span></div>
-      <div id="machine-manual-panel" hidden><h3>Eén post publiceren</h3><label>Goedgekeurde, vervallen post<select id="machine-post"></select></label><p id="machine-post-caption" class="muted"></p><button id="machine-publish" class="danger" type="button" disabled>Publiceer geselecteerde post op Instagram</button></div>
-      <h3>Publicatiestatus</h3><div id="machine-recent" class="rows"></div>
-      <p id="machine-message" role="status" class="muted"></p>
-    </section>
-    <section class="panel">
-      <h2>Campingconcepten</h2>
-      <p class="muted">Twintig campingposts voor wandelaars, aanbieders en tips. Alle beelden zijn illustratieve AI-sfeerbeelden. Publicatie blijft geblokkeerd tot jij per post akkoord geeft.</p>
-      <div id="camping-posts" class="review"></div>
-    </section>
-
-    <section class="panel" id="instagram-section">
-      <h2>Instagram</h2>
-      <p id="instagram-status" class="muted">Account @vierdaagselogeren wordt geladen.</p>
-      <p><a id="instagram-connect" class="primary" href="/api/social-instagram-auth">Koppel Instagram</a></p>
-      <p class="muted">Koppelen gebruikt Meta Login. Het account moet professioneel zijn. Unified Login valideert het toegewezen account; live publiceren blijft geblokkeerd tot de publicatieketen afzonderlijk is vrijgegeven.</p>
-    </section>
-
-    <section class="panel" id="batches-section">
-      <h2>Batches</h2>
+    <div class="title-row"><div><h1>Content Studio</h1><p class="lead">@vierdaagselogeren</p></div><button id="quick-batch" class="primary" type="button">+ Nieuwe contentbatch</button></div>
+    <p id="notice" class="error" role="alert" hidden></p>
+    <p id="login-hint" class="lead" hidden>Log eerst in via <a href="/admin/">beheer</a> en open daarna de contentmachine.</p>
+    <nav class="studio-nav" aria-label="Studio"><button type="button" data-tab="content" aria-current="page">Berichten</button><button type="button" data-tab="planning">Planning</button><button type="button" data-tab="settings">Instellingen</button></nav>
+    <div id="page-content" data-page="content">
+      <section id="batches-section" class="panel review-panel">
+        <div class="review-heading"><div><h2>Berichten beoordelen</h2><p id="review-count" class="muted" aria-live="polite">Berichten laden…</p></div><label class="batch-label">Contentbatch <select name="batchId" id="batch-select" form="upload-form"></select></label></div>
+        <div class="review-toolbar"><button id="review-pending" class="secondary" type="button" aria-pressed="true">Te beoordelen</button><button id="review-all" class="secondary" type="button" aria-pressed="false">Alle berichten</button></div>
+        <p id="review-feedback" role="status" hidden></p>
+        <div id="review" class="review focused-review"></div>
+        <div id="review-navigation" class="review-navigation"></div>
+        <div class="review-footer"><span id="review-summary" class="muted"></span><button id="schedule-batch" class="secondary" type="button">Goedgekeurde berichten inplannen</button></div>
+        <details class="advanced"><summary>Batch beheren / eigen materiaal toevoegen</summary>
+          <div class="actions"><button id="process-batch" class="secondary" type="button">Batch verwerken</button><button id="sync-content" class="secondary" type="button">Websitebronnen synchroniseren</button></div>
+          <p id="library-status" class="muted"></p><div id="batches" class="rows"></div>
+          <div id="bulk-posts" class="rows"></div>
+          <div class="actions"><button id="select-all" class="secondary" type="button">Alles selecteren</button><button id="approve-selected" class="secondary" type="button">Geselecteerde berichten goedkeuren</button><button id="approve-batch" class="secondary" type="button">Complete batch goedkeuren</button></div>
+          <p class="muted">Berichten met waarschuwingen moeten afzonderlijk worden beoordeeld.</p>
       <form id="batch-form">
         <label>Titel <input name="title" required maxlength="160" value="Weekbatch"></label>
         <label>Periode van <input name="periodStart" type="date" required></label>
@@ -96,7 +61,6 @@
         <button class="primary" type="submit">Batch aanmaken</button>
       </form>
       <form id="upload-form">
-        <label>Batch <select name="batchId" id="batch-select"></select></label>
         <label>Foto’s <input name="photos" type="file" accept="image/jpeg,image/png,image/webp" multiple></label>
         <label>Tags, komma’s ertussen <input name="tags" maxlength="240" placeholder="camping, tent, nijmegen"></label>
         <label>Doelgroep
@@ -107,7 +71,7 @@
           </select>
         </label>
         <label><input name="rightsConfirmed" type="checkbox" value="1" required> Ik bevestig dat ik deze foto’s mag gebruiken</label>
-        <p class="muted">De beeldank gaat automatisch mee. Eigen foto’s zijn optioneel.</p>
+        <p class="muted">De beeldbank gaat automatisch mee. Eigen foto’s zijn optioneel.</p>
         <button class="primary" type="submit">Foto’s uploaden</button>
       </form>
       <form id="text-form">
@@ -120,20 +84,9 @@
         <input name="textFile" type="file" accept=".txt,.csv,.json,text/plain,text/csv,application/json">
         <button class="primary" type="submit">Teksten importeren</button>
       </form>
-      <div class="actions">
-        <button id="quick-batch" class="primary" type="button">Voorraadbatch volgens machine-instellingen</button>
-        <button id="process-batch" class="primary" type="button">Batch verwerken</button>
-        <button id="select-all" class="primary" type="button">Alles selecteren</button>
-        <button id="approve-selected" class="primary" type="button">Geselecteerde berichten goedkeuren</button>
-        <button id="approve-batch" class="primary" type="button">Complete batch goedkeuren</button>
-        <button id="schedule-batch" class="primary" type="button">Goedgekeurde batch inplannen</button>
-        <button id="sync-content" class="primary" type="button">Websitebronnen synchroniseren</button>
-      </div>
-      <p id="library-status" class="muted"></p>
-      <div id="batches" class="rows"></div>
-      <div id="review" class="review"></div>
-    </section>
-
+        </details>
+      </section>
+      <details class="panel advanced"><summary>Overige concepten en campingvoorbeelden</summary>
     <section class="panel">
       <h2>1. Concept</h2>
       <form id="idea-form">
@@ -165,12 +118,64 @@
       <div id="posts" class="rows"></div>
     </section>
 
-    <section class="panel" id="calendar-section">
-      <h2>4. Kalender en simulatie</h2>
-      <button id="publish-due" class="primary" type="button">Publiceer vervallen posts gesimuleerd</button>
-      <div id="calendar" class="rows"></div>
-      <div id="log" class="rows"></div>
+    <section class="panel">
+      <h2>Campingconcepten</h2>
+      <p class="muted">Twintig campingposts voor wandelaars, aanbieders en tips. Alle beelden zijn illustratieve AI-sfeerbeelden. Publicatie blijft geblokkeerd tot jij per post akkoord geeft.</p>
+      <div id="camping-posts" class="review"></div>
     </section>
+
+      </details>
+    </div>
+    <div data-page="planning" id="page-planning" hidden>
+    <section class="panel" id="calendar-section">
+      <h2>Planning</h2>
+      <div id="calendar" class="rows"></div>
+      <details class="advanced"><summary>Simulatie en logboek</summary><button id="publish-due" class="secondary" type="button">Simuleer vervallen berichten</button><div id="log" class="rows"></div></details>
+    </section>
+    </div>
+    <div data-page="settings" id="page-settings" hidden>
+    <section id="machine" class="panel machine-panel">
+      <div class="machine-head"><div><h2>Publicatie</h2><p id="machine-status" class="muted" role="status">Instellingen laden…</p></div><button id="machine-pause" class="danger" type="button" disabled>Alles pauzeren</button></div>
+      <div id="machine-counts" class="machine-stats"></div>
+      <div class="machine-modes" role="group" aria-label="Publicatiemodus">
+        <button id="machine-manual" type="button" class="secondary" disabled>Handmatig</button>
+        <button id="machine-auto" type="button" class="secondary" disabled>Automatisch</button>
+      </div>
+      <p id="machine-message" role="status" class="muted"></p>
+      <p class="muted">Handmatig: jij kiest één goedgekeurde ingeplande post. Automatisch: pas na een geslaagde testpublicatie. Na activering moet je eerder goedgekeurde berichten opnieuw beoordelen en inplannen. Pauzeren blokkeert nieuwe Meta-calls; een reeds verzonden publicatie kan niet worden ingetrokken.</p>
+      <details class="advanced"><summary>Planning en contentstrategie aanpassen</summary>
+      <form id="machine-form">
+        <fieldset id="machine-controls" disabled><legend>Planning en contentstrategie</legend>
+          <div class="machine-fields">
+            <label>Berichten per week<input name="postsPerWeek" type="number" min="1" max="7" required></label>
+            <label>Gewenste publicatietijd (NL)<select name="time" required></select></label>
+            <label>Contentvoorraad (dagen)<input name="horizonDays" type="number" min="7" max="90" required></label>
+            <label>Wandelaars (%)<input name="walkerPercent" type="number" min="0" max="100" required></label>
+            <label>Bron<select name="sourceMode"><option value="website">Website</option><option value="combined">Website + eigen teksten</option><option value="owner">Eigen teksten</option></select></label>
+            <label>Taal<select name="language"><option value="nl">Nederlands</option><option value="en">English</option><option value="de">Deutsch</option></select></label>
+          </div>
+          <p class="muted" id="machine-provider"></p>
+          <fieldset><legend>Publicatiedagen (evenveel als berichten per week)</legend><div class="machine-days">
+             <label><input name="days" type="checkbox" value="1"> Ma</label><label><input name="days" type="checkbox" value="2"> Di</label><label><input name="days" type="checkbox" value="3"> Wo</label><label><input name="days" type="checkbox" value="4"> Do</label><label><input name="days" type="checkbox" value="5"> Vr</label><label><input name="days" type="checkbox" value="6"> Za</label><label><input name="days" type="checkbox" value="0"> Zo</label>
+          </div></fieldset>
+          <div class="machine-fields"><label>Foto's (%)<input name="photo" type="number" min="0" max="100" required></label><label>Carrousels (%)<input name="carousel" type="number" min="0" max="100" required></label><label>Graphics (%)<input name="graphic" type="number" min="0" max="100" required></label></div>
+          <p class="muted">Mix is een streefverdeling; bronkwaliteit, beschikbare beelden en rechten gaan voor. Nieuwe batches gebruiken deze voorkeuren. Bestaande planning wordt niet automatisch herschreven.</p>
+          <button type="submit" class="primary">Instellingen opslaan</button>
+        </fieldset>
+      </form>
+      </details>
+      <div class="machine-safety"><strong>Altijd verplicht</strong><span>Handmatige goedkeuring per post</span><span>Fotorechtencontrole</span><span>Dubbele-publicatiebeveiliging</span></div>
+      <div id="machine-manual-panel" hidden><h3>Eén post publiceren</h3><label>Goedgekeurde, vervallen post<select id="machine-post"></select></label><p id="machine-post-caption" class="muted"></p><button id="machine-publish" class="danger" type="button" disabled>Publiceer geselecteerde post op Instagram</button></div>
+      <details class="advanced"><summary>Publicatiehistorie</summary><div id="machine-recent" class="rows"></div></details>
+    </section>
+    <section class="panel" id="instagram-section">
+      <h2>Instagram</h2>
+      <p id="instagram-status" class="muted">Account @vierdaagselogeren wordt geladen.</p>
+      <p><a id="instagram-connect" class="primary" href="/api/social-instagram-auth">Koppel Instagram</a></p>
+      <p class="muted">Koppelen gebruikt Meta Login. Het account moet professioneel zijn. Unified Login valideert het toegewezen account; live publiceren blijft geblokkeerd tot de publicatieketen afzonderlijk is vrijgegeven.</p>
+    </section>
+
+    </div>
   </main>
 </body>
 </html>

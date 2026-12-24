@@ -21,7 +21,14 @@ test('admin links to the social content machine',()=>{
   assert.match(admin,/Contentmachine/);
   assert.match(studio,/href="\/admin\/"/);
   assert.match(studio,/Campingconcepten/);
-  assert.match(studio,/Voorraadbatch volgens machine-instellingen/);
+  assert.match(studio,/Nieuwe contentbatch/);
+  assert.match(studio,/data-tab="content"/);
+  assert.match(studio,/data-tab="planning"/);
+  assert.match(studio,/data-tab="settings"/);
+  assert.match(studio,/id="review-feedback"/);
+  assert.match(studio,/id="review-pending"/);
+  assert.match(studio,/id="review-all"/);
+  assert.ok(studio.indexOf('id="review"') < studio.indexOf('id="machine-form"'));
   assert.match(studio,/id="machine-form"/);
   assert.match(studio,/id="machine-pause"/);
   assert.match(studio,/id="machine-manual"/);

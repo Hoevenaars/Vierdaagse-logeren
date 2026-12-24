@@ -5,8 +5,8 @@ import { emptyState } from './engine.mjs';
 import { withRemoteStudioLock } from './publish-db.mjs';
 import { hydrateRemoteStore, persistRemoteStore } from './remote-store.mjs';
 
-export async function ensureStudioStore() {
-  await hydrateRemoteStore();
+export async function ensureStudioStore(options = {}) {
+  await hydrateRemoteStore(options);
 }
 
 export function storePath() {
@@ -47,13 +47,13 @@ export function writeState(state, path = storePath()) {
   return state;
 }
 
-export async function updateState(mutator, path = storePath(), {stateOnly=false}={}) {
+export async function updateState(mutator, path = storePath(), {stateOnly=false, persistStateOnly=stateOnly}={}) {
   return withRemoteStudioLock(async () => {
     await hydrateRemoteStore({stateOnly});
     const state = readState(path);
     const result = await mutator(state);
     writeState(state, path);
-    await persistRemoteStore(state,{stateOnly});
+    await persistRemoteStore(state,{stateOnly:persistStateOnly});
     return result;
   });
 }
