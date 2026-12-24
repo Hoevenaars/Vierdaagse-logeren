@@ -36,50 +36,235 @@ export const TOPIC_FORMAT = Object.freeze({
   'provider-clear-arrival': 'carousel',
 });
 
+// Human-written wording; source is stored for internal verification, not printed.
 export const CAROUSELS = Object.freeze({
-  'search-nights': [
-    { headline: 'Kies eerst je nachten', body: 'Kies eerst welke nachten je nodig hebt.', source: 'https://www.vierdaagselogeren.nl/gids/wanneer-boeken' },
-    { headline: 'Aanmelden telt mee', body: 'Burgerdeelnemers melden zich op 18 of 19 juli bij de Wedren.', source: 'https://www.vierdaagselogeren.nl/faq' },
-    { headline: 'Een extra nacht', body: 'Wie op de aanmelddag al komt, heeft die nacht ook een slaapplek nodig.', source: 'https://www.vierdaagselogeren.nl/gids/wanneer-boeken' },
-    { headline: 'Daarna pas zoeken', body: 'Begin met zoeken zodra je nachten, bedden en voorzieningen kent.', source: 'https://www.vierdaagselogeren.nl/gids/wanneer-boeken' },
+  "search-nights": [
+    {
+      "headline": "Welke nacht telt mee?",
+      "body": "Je Vierdaagse begint vaak vóór de eerste stap.",
+      "source": "https://www.vierdaagselogeren.nl/gids/wanneer-boeken"
+    },
+    {
+      "headline": "Denk aan je aanmelding",
+      "body": "Kom je al eerder naar Nijmegen? Tel die nacht mee.",
+      "source": "https://www.vierdaagselogeren.nl/faq"
+    },
+    {
+      "headline": "Geniet ook van de finish",
+      "body": "Bedenk of je meteen vertrekt of nog een nacht blijft.",
+      "source": "https://www.vierdaagselogeren.nl/gids/wanneer-boeken"
+    },
+    {
+      "headline": "Jouw week, jouw ritme",
+      "body": "Zet al je nachten op een rij en begin met zoeken.",
+      "source": "https://www.vierdaagselogeren.nl/gids/wanneer-boeken"
+    }
   ],
-  'choose-type': [
-    { headline: 'Eerst het type verblijf', body: 'Kies eerst camping, hotel, B&B of een kamer bij een particulier.', source: 'https://www.vierdaagselogeren.nl/' },
-    { headline: 'Camping', body: 'Een camping past bij een eigen tent, caravan of camper.', source: 'https://www.vierdaagselogeren.nl/camping' },
-    { headline: 'Hotel of B&B', body: 'Een hotel of B&B past als je een eigen bed en douche wilt.', source: 'https://www.vierdaagselogeren.nl/hotels-bb' },
-    { headline: 'Daarna de ligging', body: 'Kies daarna de ligging. Centrum en een omliggend dorp vragen een andere planning.', source: 'https://www.vierdaagselogeren.nl/' },
+  "choose-type": [
+    {
+      "headline": "Wat is jouw ideale slaapplek?",
+      "body": "Iedere loper laadt op zijn eigen manier op.",
+      "source": "https://www.vierdaagselogeren.nl/"
+    },
+    {
+      "headline": "Team camping",
+      "body": "Buitenlucht en je eigen tent, caravan of camper.",
+      "source": "https://www.vierdaagselogeren.nl/camping"
+    },
+    {
+      "headline": "Team bed & douche",
+      "body": "Kies een hotel, B&B of kamer als je geen kampeerspullen mee wilt.",
+      "source": "https://www.vierdaagselogeren.nl/hotels-bb"
+    },
+    {
+      "headline": "En de locatie?",
+      "body": "Kijk welke reis naar de start bij jouw planning past.",
+      "source": "https://www.vierdaagselogeren.nl/"
+    }
   ],
-  'access-start': [
-    { headline: 'Reken de route mee', body: 'Reken de route van je slaapplek naar de start mee.', source: 'https://www.vierdaagselogeren.nl/hotels-bb' },
-    { headline: 'Dicht bij de Wedren', body: 'Een kamer dicht bij de Wedren kan vervoer schelen.', source: 'https://www.vierdaagselogeren.nl/hotels-bb' },
-    { headline: 'Kijk ook naar de ingang', body: 'Kijk ook naar geluid in de straat en de bereikbaarheid van de ingang.', source: 'https://www.vierdaagselogeren.nl/hotels-bb' },
+  "access-start": [
+    {
+      "headline": "Je wekker gaat vroeg genoeg",
+      "body": "Denk bij je slaapplek ook aan de route naar de start.",
+      "source": "https://www.vierdaagselogeren.nl/hotels-bb"
+    },
+    {
+      "headline": "Hoe kom je er?",
+      "body": "Reken je hele reis mee: wandelen, fietsen of vervoer.",
+      "source": "https://www.vierdaagselogeren.nl/hotels-bb"
+    },
+    {
+      "headline": "Kan je vroeg de deur uit?",
+      "body": "Check ook hoe je zelfstandig vertrekt vanuit het verblijf.",
+      "source": "https://www.vierdaagselogeren.nl/hotels-bb"
+    }
   ],
-  'provider-signup': [
-    { headline: 'Wat aanmelden inhoudt', body: 'Aanmelden houdt in dat je je accommodatie doorgeeft.', source: 'https://www.vierdaagselogeren.nl/over-ons' },
-    { headline: 'Aanmelden is gratis', body: 'Aanmelden is gratis. Wij ontvangen geen boekingscommissie.', source: 'https://www.vierdaagselogeren.nl/over-ons' },
-    { headline: 'Eerst controle', body: 'Wij controleren elke aanmelding voordat die zichtbaar wordt.', source: 'https://www.vierdaagselogeren.nl/particuliere-verhuur' },
-    { headline: 'Voor wie', body: 'Het platform is bedoeld voor lopers en accommodatieaanbieders in Nijmegen en omgeving.', source: 'https://www.vierdaagselogeren.nl/over-ons' },
+  "provider-signup": [
+    {
+      "headline": "Heb jij plek voor een loper?",
+      "body": "Een vrije kamer of kampeerplek kan veel betekenen.",
+      "source": "https://www.vierdaagselogeren.nl/over-ons"
+    },
+    {
+      "headline": "Vertel wat je aanbiedt",
+      "body": "Een kamer, een huis of een plek voor een tent.",
+      "source": "https://www.vierdaagselogeren.nl/over-ons"
+    },
+    {
+      "headline": "Aanmelden is gratis",
+      "body": "We bekijken je informatie voordat je aanbod zichtbaar wordt.",
+      "source": "https://www.vierdaagselogeren.nl/particuliere-verhuur"
+    },
+    {
+      "headline": "Laat jouw plek zien",
+      "body": "Meld jouw accommodatie aan en help lopers op weg.",
+      "source": "https://www.vierdaagselogeren.nl/over-ons"
+    }
   ],
-  'provider-review': [
-    { headline: 'Na je aanmelding', body: 'Na aanmelding beoordelen wij het aanbod.', source: 'https://www.vierdaagselogeren.nl/over-ons' },
-    { headline: 'Welke aanvraag past', body: 'Daarna kijken we welke aanvragen bij het aanbod passen.', source: 'https://www.vierdaagselogeren.nl/over-ons' },
-    { headline: 'Welke gegevens', body: 'Nodig zijn naam, plaats, type verblijf en capaciteit.', source: 'https://www.vierdaagselogeren.nl/privacy' },
+  "provider-review": [
+    {
+      "headline": "Van aanbod naar een match",
+      "body": "Zo helpen we lopers en aanbieders elkaar te vinden.",
+      "source": "https://www.vierdaagselogeren.nl/over-ons"
+    },
+    {
+      "headline": "Laat zien wat je hebt",
+      "body": "Vermeld ligging, type verblijf en capaciteit.",
+      "source": "https://www.vierdaagselogeren.nl/over-ons"
+    },
+    {
+      "headline": "We kijken met je mee",
+      "body": "We beoordelen je aanbod en of aanvragen erbij passen.",
+      "source": "https://www.vierdaagselogeren.nl/privacy"
+    }
   ],
-  'provider-types': [
-    { headline: 'Camping', body: 'Een camping vraagt informatie over plek, sanitair en wat je kunt meenemen.', source: 'https://www.vierdaagselogeren.nl/camping' },
-    { headline: 'Hotel of B&B', body: 'Een hotel of B&B vraagt informatie over bedden, douche en ontbijt.', source: 'https://www.vierdaagselogeren.nl/hotels-bb' },
-    { headline: 'Particulier', body: 'Particuliere verhuur vraagt duidelijke afspraken over de kamer en de voorzieningen.', source: 'https://www.vierdaagselogeren.nl/particuliere-verhuur' },
-    { headline: 'Noem het type', body: 'Noem daarom welk type verblijf je aanbiedt.', source: 'https://www.vierdaagselogeren.nl/over-ons' },
+  "provider-types": [
+    {
+      "headline": "Ruimte voor een loper?",
+      "body": "Elk type verblijf heeft iets eigens.",
+      "source": "https://www.vierdaagselogeren.nl/camping"
+    },
+    {
+      "headline": "Kampeerplek",
+      "body": "Vertel welk kampeermiddel past en welk sanitair er is.",
+      "source": "https://www.vierdaagselogeren.nl/hotels-bb"
+    },
+    {
+      "headline": "Hotel of B&B",
+      "body": "Beschrijf je kamers, douches en ontbijtmogelijkheden.",
+      "source": "https://www.vierdaagselogeren.nl/particuliere-verhuur"
+    },
+    {
+      "headline": "Een kamer thuis",
+      "body": "Maak duidelijke afspraken over toegang en voorzieningen.",
+      "source": "https://www.vierdaagselogeren.nl/over-ons"
+    }
   ],
-  'provider-needs': [
-    { headline: 'Lopers geven wensen door', body: 'Lopers geven hun wensen door, zoals nachten en het soort verblijf.', source: 'https://www.vierdaagselogeren.nl/faq' },
-    { headline: 'De start moet haalbaar zijn', body: 'Een slaapplek moet de route naar de start haalbaar houden.', source: 'https://www.vierdaagselogeren.nl/faq' },
-    { headline: 'Een duidelijke omschrijving', body: 'Een duidelijke omschrijving helpt om te zien of jouw plek daarbij past.', source: 'https://www.vierdaagselogeren.nl/particuliere-verhuur' },
+  "provider-needs": [
+    {
+      "headline": "Wat zoekt een wandelgast?",
+      "body": "Na kilometers lopen wil je weten waar je aan toe bent.",
+      "source": "https://www.vierdaagselogeren.nl/faq"
+    },
+    {
+      "headline": "Een passende slaapplek",
+      "body": "Noem welk soort verblijf en welke nachten je aanbiedt.",
+      "source": "https://www.vierdaagselogeren.nl/faq"
+    },
+    {
+      "headline": "Een fijne start",
+      "body": "Beschrijf hoe je gast vroeg kan vertrekken en wat er geregeld is.",
+      "source": "https://www.vierdaagselogeren.nl/particuliere-verhuur"
+    }
   ],
-  "camping-checklist": [{"headline": "Vijf campingvragen", "body": "Check deze zaken voor je boekt.", "source": "https://www.vierdaagselogeren.nl/camping"}, {"headline": "Jouw kampeermiddel", "body": "Vraag of je tent, caravan of camper past.", "source": "https://www.vierdaagselogeren.nl/camping"}, {"headline": "Stroom en sanitair", "body": "Controleer wat beschikbaar of inbegrepen is.", "source": "https://www.vierdaagselogeren.nl/camping"}, {"headline": "Rust en toegang", "body": "Vraag naar stiltetijden en toegang na de finish.", "source": "https://www.vierdaagselogeren.nl/camping"}],
-  "group-planning": [{"headline": "Met je wandelgroep op pad", "body": "Stem verblijf en vertrektijden vooraf af.", "source": "https://www.vierdaagselogeren.nl/groepsverblijf"}, {"headline": "Eén contactpersoon", "body": "Spreek af wie reserveert en afspraken bevestigt.", "source": "https://www.vierdaagselogeren.nl/groepsverblijf"}, {"headline": "Verschillende starttijden", "body": "Maak het mogelijk zelfstandig te vertrekken.", "source": "https://www.vierdaagselogeren.nl/groepsverblijf"}, {"headline": "Na de laatste dag", "body": "Vraag of bagage kan blijven staan.", "source": "https://www.vierdaagselogeren.nl/groepsverblijf"}],
-  "international-trip": [{"headline": "Reis je van ver?", "body": "Plan deelname, reis en verblijf samen.", "source": "https://www.vierdaagselogeren.nl/gids/internationale-lopers"}, {"headline": "Check de aansluiting", "body": "Controleer je internationale en regionale treinreis.", "source": "https://www.vierdaagselogeren.nl/gids/internationale-lopers"}, {"headline": "Het laatste stuk", "body": "Plan de route naar het exacte verblijf.", "source": "https://www.vierdaagselogeren.nl/gids/internationale-lopers"}, {"headline": "Vier vroege ochtenden", "body": "Controleer later ook de evenementdienstregeling.", "source": "https://www.vierdaagselogeren.nl/gids/internationale-lopers"}],
-  "provider-clear-arrival": [{"headline": "Een duidelijke aankomst", "body": "Maak afspraken vóór de gast arriveert.", "source": "https://www.vierdaagselogeren.nl/gastgezin"}, {"headline": "Toegang", "body": "Leg uit hoe iemand vroeg of laat binnenkomt.", "source": "https://www.vierdaagselogeren.nl/gastgezin"}, {"headline": "Voorzieningen", "body": "Noem wat gedeeld en wat privé is.", "source": "https://www.vierdaagselogeren.nl/gastgezin"}, {"headline": "Afspraken", "body": "Bevestig nachten en betaling vooraf.", "source": "https://www.vierdaagselogeren.nl/gastgezin"}],
+  "camping-checklist": [
+    {
+      "headline": "Klaar om te kamperen?",
+      "body": "Vijf dingen om vóór je Vierdaagse te checken.",
+      "source": "https://www.vierdaagselogeren.nl/camping"
+    },
+    {
+      "headline": "1. Past je tent of camper?",
+      "body": "2. Vraag waar je kunt douchen.",
+      "source": "https://www.vierdaagselogeren.nl/camping"
+    },
+    {
+      "headline": "3. Heb je stroom nodig?",
+      "body": "4. Kun je er ’s nachts rustig slapen?",
+      "source": "https://www.vierdaagselogeren.nl/camping"
+    },
+    {
+      "headline": "5. Hoe kom je op de plek?",
+      "body": "Check de toegang na de finish. Bewaar deze vijf vragen.",
+      "source": "https://www.vierdaagselogeren.nl/camping"
+    }
+  ],
+  "group-planning": [
+    {
+      "headline": "Samen lopen. Samen slapen.",
+      "body": "Zo hou je het gezellig én overzichtelijk.",
+      "source": "https://www.vierdaagselogeren.nl/groepsverblijf"
+    },
+    {
+      "headline": "Wijs één regelaar aan",
+      "body": "Spreek af wie reserveert en wie de afspraken deelt.",
+      "source": "https://www.vierdaagselogeren.nl/groepsverblijf"
+    },
+    {
+      "headline": "Iedereen z’n eigen tempo",
+      "body": "Zorg dat lopers zelfstandig naar de start kunnen.",
+      "source": "https://www.vierdaagselogeren.nl/groepsverblijf"
+    },
+    {
+      "headline": "Nog spullen na de finish?",
+      "body": "Check vooraf of je bagage op de laatste dag kan blijven staan.",
+      "source": "https://www.vierdaagselogeren.nl/groepsverblijf"
+    }
+  ],
+  "international-trip": [
+    {
+      "headline": "Van ver naar Nijmegen?",
+      "body": "Maak van vertrek tot start één plan.",
+      "source": "https://www.vierdaagselogeren.nl/gids/internationale-lopers"
+    },
+    {
+      "headline": "Check je reis",
+      "body": "Plan de internationale én regionale aansluiting.",
+      "source": "https://www.vierdaagselogeren.nl/gids/internationale-lopers"
+    },
+    {
+      "headline": "Het laatste stukje",
+      "body": "Kijk hoe je vanaf je station bij jouw accommodatie komt.",
+      "source": "https://www.vierdaagselogeren.nl/gids/internationale-lopers"
+    },
+    {
+      "headline": "Vier vroege ochtenden",
+      "body": "Controleer voor vertrek de actuele dienstregeling naar je start.",
+      "source": "https://www.vierdaagselogeren.nl/gids/internationale-lopers"
+    }
+  ],
+  "provider-clear-arrival": [
+    {
+      "headline": "Een warm welkom begint vooraf",
+      "body": "Zo weet je wandelgast waar hij aan toe is.",
+      "source": "https://www.vierdaagselogeren.nl/gastgezin"
+    },
+    {
+      "headline": "Sleutel geregeld?",
+      "body": "Leg uit hoe iemand vroeg of laat binnenkomt.",
+      "source": "https://www.vierdaagselogeren.nl/gastgezin"
+    },
+    {
+      "headline": "Wat hoort erbij?",
+      "body": "Noem welke voorzieningen privé of gedeeld zijn.",
+      "source": "https://www.vierdaagselogeren.nl/gastgezin"
+    },
+    {
+      "headline": "Maak het duidelijk",
+      "body": "Spreek de nachten, aankomst en betaling vooraf af.",
+      "source": "https://www.vierdaagselogeren.nl/gastgezin"
+    }
+  ]
 });
 
 export const GRAPHICS = Object.freeze({
@@ -142,3 +327,4 @@ export const GRAPHICS = Object.freeze({
 export function formatForTopic(topicId) {
   return TOPIC_FORMAT[topicId] || 'photo';
 }
+

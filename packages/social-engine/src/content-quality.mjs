@@ -49,6 +49,8 @@ export function assessContentQuality(post, context = {}) {
   const errors = [];
   const recent = context.recent || [];
   if (!post.headline || !post.caption) errors.push('Headline of caption ontbreekt.');
+  const publicCopy=String(post.caption||'').replace(post.rightsAudit?.attributionRequired ? post.rightsAudit.attributionText||'\0' : '\0','');
+  if(/\bBron:\s*https?:\/\//i.test(publicCopy)) errors.push('Interne websitebron hoort niet in de publieke caption.');
   if (ARTIFICIAL.some((pattern) => pattern.test(`${post.headline || ''} ${post.caption || ''}`))) {
     errors.push('Tekst klinkt niet natuurlijk.');
   }
@@ -71,7 +73,11 @@ export function assessContentQuality(post, context = {}) {
   }
   if (post.status !== 'needs_media') {
     if (post.format === 'carousel' || post.format === 'graphic') {
-      if (!post.sources?.some((source) => source.url || source.text)) errors.push('Bronverwijzing ontbreekt.');
+      if (!post.sources?.some((source) => source.url || source.text)) errors.push('Interne bronverificatie ontbreekt.');
+      if(post.sourcePhotoId){
+        if(post.rightsAudit?.status !== 'verified') errors.push('Fotorechten van de cover zijn niet verified.');
+        if(post.photoRelevance?.ok !== true) errors.push('Coverfoto is niet relevant voor het onderwerp.');
+      }
       if (post.format === 'carousel' && (!post.slides || post.slides.length < 3 || post.slides.length > 5)) {
         errors.push('Een carrousel heeft drie tot vijf slides.');
       }
@@ -83,3 +89,4 @@ export function assessContentQuality(post, context = {}) {
   }
   return { ok: errors.length === 0, errors };
 }
+

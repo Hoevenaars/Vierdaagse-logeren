@@ -11,7 +11,7 @@ import {
   importTexts,
   parseTextImport,
   processBatchWithPrivateBank,
-  regenerateBatchPost,
+  regenerateBatchPostWithPrivateBank,
   refreshFromSource,
   rejectBatchPost,
   scheduleBatch,
@@ -167,7 +167,7 @@ export default async function handler(req: any, res: any) {
     if (action === 'schedule_batch') { const config=await settings(); return res.status(200).json(await updateState((state) => scheduleBatch(state, body.batchId, actor,config), undefined, {stateOnly:true})); }
     if (action === 'update_batch_post') return res.status(200).json(await updateState(async (state) => { await hydratePostPhoto(state, body.id, body.sourcePhotoId); return updateBatchPost(state, body.id, body, actor); }));
     if (action === 'reject_batch_post') return res.status(200).json(await updateState((state) => rejectBatchPost(state, body.id, actor), undefined, {stateOnly:true}));
-    if (action === 'regenerate_batch_post') return res.status(200).json(await updateState(async (state) => { await hydratePostPhoto(state, body.id); return regenerateBatchPost(state, body.id, actor); }));
+    if (action === 'regenerate_batch_post') return res.status(200).json(await updateState((state) => regenerateBatchPostWithPrivateBank(state, body.id, actor, hydratePrivateBankPhoto)));
     if (action === 'approve_batch_post') {
       const remote = remoteStoreEnabled();
       return res.status(200).json(await updateState(async (state) => {
@@ -209,3 +209,4 @@ export default async function handler(req: any, res: any) {
     return res.status(400).json({ error: error instanceof Error ? error.message : 'Studiofout' });
   }
 }
+
