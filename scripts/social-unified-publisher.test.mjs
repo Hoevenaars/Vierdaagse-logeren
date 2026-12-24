@@ -88,6 +88,14 @@ test('old simulation and not-due posts are not published',async()=>{
   const {post,state}=fixture();post.status='published_simulated';const {opts,events}=options(memoryDb());assert.deepEqual(await runUnifiedDue(state,opts),[]);
   post.status='scheduled';post.scheduledAt='2030-01-01';assert.deepEqual(await runUnifiedDue(state,opts),[]);assert.equal(events.length,0);
 });
+test('manual publish may send a future scheduled post when explicitly allowed',async()=>{
+  const {state,post}=fixture(),db=memoryDb(),{opts,events}=options(db);
+  post.scheduledAt='2030-01-01T10:00:00Z';post.history=[{actor:'owner',action:'scheduled',scheduledAt:post.scheduledAt}];
+  recordPublicationSnapshot(state,post,'owner',()=>bytes);
+  assert.deepEqual(await runUnifiedDue(state,opts),[]);assert.equal(events.length,0);
+  opts.allowFuture=true;opts.allowPost=p=>p.id===post.id;
+  const r=await runUnifiedDue(state,opts);assert.equal(r[0].status,'published');assert.equal(post.status,'published');
+});
 test('wrong linked account fails before Graph client',async()=>{
   const {opts}=options(memoryDb(),{accountCheck:async()=>({connected:true,userId:'456'}),graphFactory:()=>assert.fail('network')});
   await assert.rejects(runUnifiedDue(fixture().state,opts),/doelaccount/);

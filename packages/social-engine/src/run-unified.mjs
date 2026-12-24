@@ -20,7 +20,7 @@ export async function runScheduledInstagram({trigger='automatic',postId=null}={}
       if(latest.mode!==trigger||latest.owner!==settings.owner)throw Error('Machine gepauzeerd of instellingen gewijzigd.');
     };
     const env={...process.env,SOCIAL_PUBLICATION_NOT_BEFORE:new Date(Math.max(Date.parse(process.env.SOCIAL_PUBLICATION_NOT_BEFORE),Date.parse(settings.activatedAt))).toISOString()};
-    const published=await runUnifiedDue(state,{db,currentSources,env,now,policyCheck,allowPost:post=>machineEligible(post,settings,now,trigger,postId)});
+    const published=await runUnifiedDue(state,{db,currentSources,env,now,policyCheck,allowFuture:trigger==='manual',allowPost:post=>machineEligible(post,settings,now,trigger,postId)});
     syncSimulatedBatches(state);
     return published;
   },undefined,{stateOnly:true});

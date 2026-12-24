@@ -111,7 +111,7 @@ function markPublished(state,post,job) {
 
 // Called under the same cross-instance DB lock as review/edit/scheduling.
 // One immutable job ID per post, including after edits/retries.
-export async function runUnifiedDue(state,{db,env=process.env,now=new Date(),fetchImpl=fetch,encode=toJpeg,sleep=ms=>new Promise(r=>setTimeout(r,ms)),currentSources,accountCheck=validateUnifiedInstagram,graphFactory=createGraphClient,allowPost=()=>true,policyCheck=async()=>{}}={}) {
+export async function runUnifiedDue(state,{db,env=process.env,now=new Date(),fetchImpl=fetch,encode=toJpeg,sleep=ms=>new Promise(r=>setTimeout(r,ms)),currentSources,accountCheck=validateUnifiedInstagram,graphFactory=createGraphClient,allowPost=()=>true,policyCheck=async()=>{},allowFuture=false}={}) {
   const deadline=Date.now()+70000;
   const checkBudget=()=>{if(Date.now()>deadline) fail('Publicatietijdslimiet bereikt.');};
   requireLive(env); await policyCheck();
@@ -119,7 +119,7 @@ export async function runUnifiedDue(state,{db,env=process.env,now=new Date(),fet
   const verified=await accountCheck({env,fetchImpl});
   if (!verified.connected || verified.userId!==env.SOCIAL_UNIFIED_ACCOUNT_ID) fail('Instagram-doelaccount niet geverifieerd.');
   const graph=graphFactory(env.META_UNIFIED_ACCESS_TOKEN,fetchImpl);
-  const due=state.posts.filter(p=>p.status==='scheduled' && p.platforms?.includes('instagram') && Date.parse(p.scheduledAt)<=now.getTime() && allowPost(p)).sort((a,b)=>a.scheduledAt.localeCompare(b.scheduledAt));
+  const due=state.posts.filter(p=>p.status==='scheduled' && p.platforms?.includes('instagram') && Number.isFinite(Date.parse(p.scheduledAt)) && (allowFuture || Date.parse(p.scheduledAt)<=now.getTime()) && allowPost(p)).sort((a,b)=>a.scheduledAt.localeCompare(b.scheduledAt));
   const results=[];
   // Bound work per invocation; the scheduler picks the next due job.
   for (const post of due) {

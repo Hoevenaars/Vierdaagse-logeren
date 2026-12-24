@@ -288,7 +288,10 @@ function renderBatches(state) {
     actions.append(approve,hint,reject);
   }
   if(post.status==='approved'&&!post.instagramPublication){
-    const schedule=el('button','Goedgekeurde batch inplannen','primary');schedule.type='button';schedule.onclick=()=>document.getElementById('schedule-batch').click();actions.append(schedule);
+    if(post.platforms.length===1&&post.platforms[0]==='instagram'){
+      const planNow=el('button','Plan nu in voor handmatige publicatie','primary');planNow.type='button';planNow.onclick=()=>{if(confirm('Dit bericht nu inplannen? Daarna kun je het bij Instellingen publiceren.'))act({action:'schedule',id:post.id,scheduledAt:new Date().toISOString()},planNow);};actions.append(planNow);
+    }
+    const schedule=el('button','Goedgekeurde batch inplannen','secondary');schedule.type='button';schedule.onclick=()=>document.getElementById('schedule-batch').click();actions.append(schedule);
   }
   if(['approved','scheduled'].includes(post.status)&&!post.instagramPublication){
     const back=el('button','Opnieuw beoordelen','secondary');back.type='button';back.onclick=()=>{if(confirm('Goedkeuring en eventuele planning van dit bericht intrekken?'))act({action:'return_to_review',id:post.id},back);};actions.append(back);
@@ -303,9 +306,6 @@ function renderBatches(state) {
   if(!post.instagramPublication&&!['published','simulated'].includes(post.status)){
     const controls=el('div',undefined,'actions'),save=el('button','Wijzigingen opslaan','secondary');save.type='button';save.onclick=()=>act({action:'update_batch_post',id:post.id,caption:caption.value,focusX:Number(focusX.value),focusY:Number(focusY.value),variant:variant.value},save);
     controls.append(save,button('Opnieuw genereren',{action:'regenerate_batch_post',id:post.id}),button('Bron vernieuwen',{action:'refresh_from_source',id:post.id}));
-    if(post.status==='approved'&&post.platforms.length===1&&post.platforms[0]==='instagram'){
-      const planNow=el('button','Plan nu in voor handmatige publicatie','secondary');planNow.type='button';planNow.onclick=()=>{if(confirm('Dit bericht nu inplannen? Als automatische publicatie actief is kan het worden geplaatst.'))act({action:'schedule',id:post.id,scheduledAt:new Date().toISOString()},planNow);};controls.append(planNow);
-    }
     advanced.append(controls);
   }
   advanced.append(el('p','Beeld: '+(post.photoFilename||post.sourcePhotoId||'—'),'muted'));

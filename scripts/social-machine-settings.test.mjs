@@ -39,8 +39,10 @@ test('manual explicit target, new approval and schedule; no cross-channel or una
  const p={id:'a',batchId:'b',platforms:['instagram'],status:'scheduled',scheduledAt:'2026-12-24T11:15:00Z',instagramApproval:{at:'2026-12-24T11:10:00Z'}};
  const now=new Date('2026-12-24T12:00:00Z');
  assert.equal(machineEligible(p,manual,now,'manual','a'),true);
- for(const q of [{...p,id:'other'},{...p,platforms:['instagram','facebook']},{...p,status:'approved'},{...p,instagramApproval:{at:'2026-12-24T10:00:00Z'}},{...p,scheduledAt:'2026-12-25T10:00:00Z'}])assert.equal(machineEligible(q,manual,now,'manual','a'),false);
+ assert.equal(machineEligible({...p,scheduledAt:'2026-12-25T10:00:00Z'},manual,now,'manual','a'),true);
+ for(const q of [{...p,id:'other'},{...p,platforms:['instagram','facebook']},{...p,status:'approved'},{...p,instagramApproval:{at:'2026-12-24T10:00:00Z'}},{...p,scheduledAt:'2026-12-24T10:00:00Z'}])assert.equal(machineEligible(q,manual,now,'manual','a'),false);
  assert.equal(machineEligible(p,initial,now,'manual','a'),false);
+ assert.equal(machineEligible({...p,scheduledAt:'2026-12-25T10:00:00Z'},automatic,now,'automatic'),false);
  assert.equal(machineEligible(p,automatic,new Date('2026-12-25T12:00:00Z'),'automatic'),false);
 });
 test('automatic has daily/weekly guard and selected time',()=>{
