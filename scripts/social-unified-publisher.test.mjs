@@ -148,3 +148,20 @@ test('target selection never creates another post',async()=>{
  opts.allowPost=p=>p.id!==post.id;
  assert.deepEqual(await runUnifiedDue(state,opts),[]);assert.equal(events.length,0);
 });
+
+test('individual review records verified durable renders only after explicit warning approval; empty bulk selection is a no-op',async()=>{
+  const {approveBatchPost,approveBatchPosts}=await import('../packages/social-engine/src/batch.mjs');
+  for(const format of ['photo','carousel']){
+    const {state,post}=fixture(format);
+    post.status='pending_review';post.scheduledAt=null;post.instagramApproval=null;post.warnings=['Controleer bron.'];
+    state.batches=[{id:post.batchId,postIds:[post.id],status:'review'}];state.approvalLog=[];
+    assert.deepEqual(approveBatchPosts(state,post.batchId,[]).approved,[]);
+    assert.deepEqual(approveBatchPosts(state,post.batchId).blocked,[post.id]);
+    assert.throws(()=>approveBatchPost(state,post.id,'owner',false,()=>bytes),/waarschuwingen/);
+    const approved=approveBatchPost(state,post.id,'owner',true,()=>bytes);
+    assert.equal(approved.status,'approved');assert.ok(approved.instagramApproval?.hash);
+    assert.equal(approved.scheduledAt,null);assert.equal(state.publishLog.length,0);
+    assert.equal(state.approvalLog.length,1);
+    assert.throws(()=>approveBatchPost(state,post.id,'owner',true,()=>bytes),/review/);
+  }
+});

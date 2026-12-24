@@ -1,3 +1,4 @@
+import { basename } from 'node:path';
 import { createPublishDb } from '../packages/social-engine/src/publish-db.mjs';
 import { remoteStoreEnabled } from '../packages/social-engine/src/remote-store.mjs';
 import { SETTINGS_ID,machineSettings,proposedBatch } from '../packages/social-engine/src/machine-settings.mjs';
@@ -67,18 +68,11 @@ export default async function handler(req: any, res: any) {
   const actor = studioActor(req);
   if (!actor) return res.status(401).json({ error: 'Studio is niet beschikbaar.' });
   try {
-    await ensureStudioStore();
     if (req.method === 'GET') {
-      let state;
-      try {
-        state = await updateState((current) => {
-          syncSimulatedBatches(current);
-          return current;
-        });
-      } catch {
-        state = readState();
-        syncSimulatedBatches(state);
-      }
+      // Read-only dashboard requests must not take the mutation lock or round-trip all media.
+      await ensureStudioStore({stateOnly:true});
+      const state = readState();
+      syncSimulatedBatches(state);
       const instagram = unifiedConfigured() ? { ...await validateUnifiedInstagram(), livePublish: dashboardInfrastructureEnabled() && remoteStoreEnabled() && machineSettings(await createPublishDb().get(SETTINGS_ID)).mode!=='off' } : publicInstagramStatus();
       let campingPosts = [];
       try {
@@ -148,7 +142,7 @@ export default async function handler(req: any, res: any) {
     if (action === 'submit') return res.status(200).json(await updateState((state) => submitForReview(state, body.id, actor)));
     if (action === 'approve') return res.status(200).json(await updateState((state) => approvePost(state, body.id, actor, body.comment)));
     if (action === 'reject') return res.status(200).json(await updateState((state) => rejectPost(state, body.id, actor, body.comment)));
-    if (action === 'schedule') return res.status(200).json(await updateState((state) => schedulePost(state, body.id, body.scheduledAt, actor)));
+    if (action === 'schedule') return res.status(200).json(await updateState((state) => schedulePost(state, body.id, body.scheduledAt, actor), undefined, {stateOnly:true}));
     if (action === 'publish_due') {
       if(process.env.SOCIAL_LIVE_PUBLISH==='1'||(remoteStoreEnabled()&&machineSettings(await createPublishDb().get(SETTINGS_ID)).mode!=='off'))return res.status(409).json({error:'Pauzeer de machine voordat je simuleert.'});
       return res.status(200).json({ results: await updateState((state) => publishDue(state, new Date(), actor)) });
@@ -163,12 +157,45 @@ export default async function handler(req: any, res: any) {
       return res.status(200).json(await updateState((state) => importTexts(state, body.batchId, parseTextImport(body.raw, body.format || 'paste'), actor)));
     }
     if (action === 'process_batch') return res.status(200).json(await updateState((state) => processBatch(state, body.batchId, actor)));
-    if (action === 'approve_batch') return res.status(200).json(await updateState((state) => approveBatchPosts(state, body.batchId, body.postIds, actor)));
-    if (action === 'schedule_batch') { const config=await settings(); return res.status(200).json(await updateState((state) => scheduleBatch(state, body.batchId, actor,config))); }
+    if (action === 'approve_batch') return res.status(200).json(await updateState((state) => approveBatchPosts(state, body.batchId, body.postIds, actor), undefined, {persistStateOnly:true}));
+    if (action === 'schedule_batch') { const config=await settings(); return res.status(200).json(await updateState((state) => scheduleBatch(state, body.batchId, actor,config), undefined, {stateOnly:true})); }
     if (action === 'update_batch_post') return res.status(200).json(await updateState((state) => updateBatchPost(state, body.id, body, actor)));
-    if (action === 'reject_batch_post') return res.status(200).json(await updateState((state) => rejectBatchPost(state, body.id, actor)));
+    if (action === 'reject_batch_post') return res.status(200).json(await updateState((state) => rejectBatchPost(state, body.id, actor), undefined, {stateOnly:true}));
     if (action === 'regenerate_batch_post') return res.status(200).json(await updateState((state) => regenerateBatchPost(state, body.id, actor)));
-    if (action === 'approve_batch_post') return res.status(200).json(await updateState((state) => approveBatchPost(state, body.id, actor, Boolean(body.acknowledgeWarnings))));
+    if (action === 'approve_batch_post') {
+      const remote = remoteStoreEnabled();
+      return res.status(200).json(await updateState(async (state) => {
+        const post = state.posts.find(row => row.id === body.id);
+        const instagram = post?.platforms?.length === 1 && post.platforms[0] === 'instagram';
+        const renders = new Map<string, Buffer>();
+        if (remote && instagram && post.status === 'pending_review') {
+          const paths = post.format === 'carousel' ? (post.slides || []).map(slide => slide.renderPath) : [post.renderPath];
+          const db = createPublishDb();
+          await Promise.all(paths.map(async path => {
+            if (typeof path !== 'string') throw Error('Beeld ontbreekt. Genereer de post opnieuw.');
+            renders.set(path, await db.getRender(basename(path)));
+          }));
+        }
+        const approved = approveBatchPost(state, body.id, actor, body.acknowledgeWarnings === true,
+          remote && instagram ? path => renders.get(path) : undefined);
+        if (remote && instagram && !approved.instagramApproval) throw Error('De Instagram-goedkeuring kon niet worden vastgelegd. Controleer beeld, bron en fotorechten.');
+        return approved;
+      }, undefined, remote ? {stateOnly:true} : {}));
+    }
+    if (action === 'return_to_review') return res.status(200).json(await updateState(async state => {
+      const post = state.posts.find(row => row.id === body.id);
+      if (actor !== 'owner' || !post?.batchId || !['approved','scheduled'].includes(post.status) ||
+        post.instagramPublication || (remoteStoreEnabled() && await createPublishDb().get('instagram-job:'+post.id))) {
+        throw Error('Dit bericht kan niet opnieuw worden beoordeeld.');
+      }
+      post.status = 'pending_review';
+      post.scheduledAt = null;
+      post.approvedContentVersion = null;
+      post.approvedRenderHash = null;
+      post.instagramApproval = null;
+      post.history.push({at:new Date().toISOString(),actor,action:'returned_to_review'});
+      return post;
+    }, undefined, {stateOnly:true}));
     if (action === 'sync_content') return res.status(200).json(await updateState((state) => syncContentLibrary(state, inventoryWebsiteContent())));
     if (action === 'refresh_from_source') return res.status(200).json(await updateState((state) => refreshFromSource(state, body.id, actor)));
     return res.status(400).json({ error: 'Onbekende actie.' });

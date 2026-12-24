@@ -689,10 +689,10 @@ function postBlocked(state, post) {
   return (post.warnings && post.warnings.length) || post.staleSource || !photoRightsOk(state, post) || post.visualGate?.ok !== true || post.contentGate?.ok === false;
 }
 
-function recordApproval(state, post, actor, batchId) {
+function recordApproval(state, post, actor, batchId, readRender) {
   post.approvedContentVersion = post.contentVersion;
   post.approvedRenderHash = post.renderHash;
-  recordPublicationSnapshot(state, post, actor);
+  recordPublicationSnapshot(state, post, actor, readRender);
   state.approvalLog.unshift({
     user: actor,
     at: nowIso(),
@@ -715,7 +715,7 @@ export function reviewCarouselSlide(state, postId, slideIndex, actor = 'owner') 
   return slide;
 }
 
-export function approveBatchPost(state, postId, actor = 'owner', acknowledgeWarnings = false) {
+export function approveBatchPost(state, postId, actor = 'owner', acknowledgeWarnings = false, readRender) {
   if (actor !== 'owner') throw new Error('Alleen de eigenaar mag goedkeuren.');
   const post = state.posts.find((row) => row.id === postId);
   if (!post) throw new Error('Post niet gevonden.');
@@ -733,14 +733,18 @@ export function approveBatchPost(state, postId, actor = 'owner', acknowledgeWarn
     throw new Error('Deze post heeft waarschuwingen. Bevestig die eerst.');
   }
   approvePost(state, post.id, actor, 'Individuele goedkeuring');
-  recordApproval(state, post, actor, post.batchId);
+  recordApproval(state, post, actor, post.batchId, readRender);
+  const batch = findBatch(state, post.batchId);
+  batch.status = batch.postIds.some(id => state.posts.find(p=>p.id === id)?.status === 'pending_review') ? 'partially_approved' : 'approved';
+  batch.updatedAt = nowIso();
   return post;
 }
 
 export function approveBatchPosts(state, batchId, postIds, actor = 'owner') {
   if (actor !== 'owner') throw new Error('Alleen de eigenaar mag goedkeuren.');
   const batch = findBatch(state, batchId);
-  const ids = postIds && postIds.length ? postIds : batch.postIds;
+  const ids = Array.isArray(postIds) ? [...new Set(postIds)] : batch.postIds;
+  if (!ids.length) return {batch,approved:[],blocked:[]};
   const approved = [];
   for (const id of ids) {
     const post = state.posts.find((row) => row.id === id);
