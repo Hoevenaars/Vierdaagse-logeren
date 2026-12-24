@@ -1,6 +1,6 @@
 import { basename } from 'node:path';
 import { createPublishDb } from '../packages/social-engine/src/publish-db.mjs';
-import { remoteStoreEnabled } from '../packages/social-engine/src/remote-store.mjs';
+import { remoteStoreEnabled, hydratePrivateBankPhoto } from '../packages/social-engine/src/remote-store.mjs';
 import { SETTINGS_ID,machineSettings,proposedBatch } from '../packages/social-engine/src/machine-settings.mjs';
 import { dashboardInfrastructureEnabled } from '../packages/social-engine/src/unified-publisher.mjs';
 import {
@@ -10,7 +10,7 @@ import {
   importImage,
   importTexts,
   parseTextImport,
-  processBatch,
+  processBatchWithPrivateBank,
   regenerateBatchPost,
   refreshFromSource,
   rejectBatchPost,
@@ -36,6 +36,12 @@ import { campingReviewPosts } from '../packages/social-engine/src/camping-v27.mj
 import { loadImageBank } from '../packages/social-engine/src/image-bank.mjs';
 import { ensureStudioStore, readState, updateState } from '../packages/social-engine/src/store.mjs';
 import { studioActor, studioAuthorized } from '../src/lib/social-studio-auth.mjs';
+
+async function hydratePostPhoto(state: any, postId: string, replacementId?: string) {
+  const post = state.posts.find((row: any) => row.id === postId);
+  const photo = state.media.find((row: any) => row.id === (replacementId || post?.sourcePhotoId));
+  if (photo) await hydratePrivateBankPhoto(photo);
+}
 
 function noStore(res: any) {
   res.setHeader('Cache-Control', 'private, no-store, max-age=0');
@@ -156,12 +162,12 @@ export default async function handler(req: any, res: any) {
     if (action === 'import_texts') {
       return res.status(200).json(await updateState((state) => importTexts(state, body.batchId, parseTextImport(body.raw, body.format || 'paste'), actor)));
     }
-    if (action === 'process_batch') return res.status(200).json(await updateState((state) => processBatch(state, body.batchId, actor)));
+    if (action === 'process_batch') return res.status(200).json(await updateState((state) => processBatchWithPrivateBank(state, body.batchId, actor, hydratePrivateBankPhoto)));
     if (action === 'approve_batch') return res.status(200).json(await updateState((state) => approveBatchPosts(state, body.batchId, body.postIds, actor), undefined, {persistStateOnly:true}));
     if (action === 'schedule_batch') { const config=await settings(); return res.status(200).json(await updateState((state) => scheduleBatch(state, body.batchId, actor,config), undefined, {stateOnly:true})); }
-    if (action === 'update_batch_post') return res.status(200).json(await updateState((state) => updateBatchPost(state, body.id, body, actor)));
+    if (action === 'update_batch_post') return res.status(200).json(await updateState(async (state) => { await hydratePostPhoto(state, body.id, body.sourcePhotoId); return updateBatchPost(state, body.id, body, actor); }));
     if (action === 'reject_batch_post') return res.status(200).json(await updateState((state) => rejectBatchPost(state, body.id, actor), undefined, {stateOnly:true}));
-    if (action === 'regenerate_batch_post') return res.status(200).json(await updateState((state) => regenerateBatchPost(state, body.id, actor)));
+    if (action === 'regenerate_batch_post') return res.status(200).json(await updateState(async (state) => { await hydratePostPhoto(state, body.id); return regenerateBatchPost(state, body.id, actor); }));
     if (action === 'approve_batch_post') {
       const remote = remoteStoreEnabled();
       return res.status(200).json(await updateState(async (state) => {
@@ -197,7 +203,7 @@ export default async function handler(req: any, res: any) {
       return post;
     }, undefined, {stateOnly:true}));
     if (action === 'sync_content') return res.status(200).json(await updateState((state) => syncContentLibrary(state, inventoryWebsiteContent())));
-    if (action === 'refresh_from_source') return res.status(200).json(await updateState((state) => refreshFromSource(state, body.id, actor)));
+    if (action === 'refresh_from_source') return res.status(200).json(await updateState(async (state) => { await hydratePostPhoto(state, body.id); return refreshFromSource(state, body.id, actor); }));
     return res.status(400).json({ error: 'Onbekende actie.' });
   } catch (error) {
     return res.status(400).json({ error: error instanceof Error ? error.message : 'Studiofout' });
