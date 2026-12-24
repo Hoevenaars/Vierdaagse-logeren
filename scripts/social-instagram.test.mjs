@@ -13,7 +13,11 @@ import {
   verifyInstagramOAuthState,
   writeStoredInstagramConnection,
 } from '../packages/social-engine/src/instagram.mjs';
-import { publishInstagramImage } from '../packages/social-engine/src/instagram.mjs';
+import { publishInstagramImage, instagramCredentials } from '../packages/social-engine/src/instagram.mjs';
+import { emptyState, publishDue } from '../packages/social-engine/src/engine.mjs';
+
+// Tests must not consume real Preview credentials.
+delete process.env.META_UNIFIED_ACCESS_TOKEN;
 
 test('public Instagram profile is vierdaagselogeren', () => {
   assert.equal(INSTAGRAM_ACCOUNT.username, 'vierdaagselogeren');
@@ -86,4 +90,25 @@ test('live Instagram publish stays blocked until SOCIAL_LIVE_PUBLISH=1', async (
     () => publishInstagramImage({ imageUrl: 'https://www.vierdaagselogeren.nl/og-image.png', caption: 'Test' }),
     /staat uit/,
   );
+});
+
+test('Unified credentials cannot fall back to legacy live publication', async () => {
+  process.env.META_UNIFIED_ACCESS_TOKEN = 'fake-unified';
+  process.env.SOCIAL_LIVE_PUBLISH = '1';
+  process.env.INSTAGRAM_ACCESS_TOKEN = 'fake-legacy';
+  process.env.INSTAGRAM_USER_ID = '12345';
+  try {
+    assert.equal(instagramCredentials(), null);
+    await assert.rejects(() => publishDue(emptyState()), /Unified Login-publicatie/);
+    await assert.rejects(() => publishInstagramImage({
+      imageUrl: 'https://example.test/approved.jpg',
+      caption: 'Test',
+      fetchImpl: () => assert.fail('Live network blocked'),
+    }), /Unified Login-publicatie/);
+  } finally {
+    delete process.env.META_UNIFIED_ACCESS_TOKEN;
+    delete process.env.SOCIAL_LIVE_PUBLISH;
+    delete process.env.INSTAGRAM_ACCESS_TOKEN;
+    delete process.env.INSTAGRAM_USER_ID;
+  }
 });

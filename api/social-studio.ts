@@ -1,3 +1,5 @@
+import { runScheduledInstagram } from '../packages/social-engine/src/run-unified.mjs';
+import { liveUnifiedEnabled } from '../packages/social-engine/src/unified-publisher.mjs';
 import {
   approveBatchPost,
   approveBatchPosts,
@@ -25,6 +27,7 @@ import {
   syncSimulatedBatches,
 } from '../packages/social-engine/src/engine.mjs';
 import { inventoryWebsiteContent, syncContentLibrary } from '../packages/social-engine/src/content-library.mjs';
+import { unifiedConfigured, validateUnifiedInstagram } from '../packages/social-engine/src/instagram-unified.mjs';
 import { publicInstagramStatus } from '../packages/social-engine/src/instagram.mjs';
 import { campingReviewPosts } from '../packages/social-engine/src/camping-v27.mjs';
 import { loadImageBank } from '../packages/social-engine/src/image-bank.mjs';
@@ -74,7 +77,7 @@ export default async function handler(req: any, res: any) {
         state = readState();
         syncSimulatedBatches(state);
       }
-      const instagram = publicInstagramStatus();
+      const instagram = unifiedConfigured() ? { ...await validateUnifiedInstagram(), livePublish: liveUnifiedEnabled() } : publicInstagramStatus();
       let campingPosts = [];
       try {
         campingPosts = campingReviewPosts(loadImageBank());
@@ -144,7 +147,14 @@ export default async function handler(req: any, res: any) {
     if (action === 'approve') return res.status(200).json(await updateState((state) => approvePost(state, body.id, actor, body.comment)));
     if (action === 'reject') return res.status(200).json(await updateState((state) => rejectPost(state, body.id, actor, body.comment)));
     if (action === 'schedule') return res.status(200).json(await updateState((state) => schedulePost(state, body.id, body.scheduledAt, actor)));
-    if (action === 'publish_due') return res.status(200).json({ results: await updateState((state) => publishDue(state, new Date(), actor)) });
+    if (action === 'publish_due') {
+      // The legacy button remains a simulation; only a separately activated
+      // Unified production worker can issue real Meta calls.
+      if (unifiedConfigured() && process.env.SOCIAL_LIVE_PUBLISH === '1') {
+        return res.status(200).json(await runScheduledInstagram());
+      }
+      return res.status(200).json({ results: await updateState((state) => publishDue(state, new Date(), actor)) });
+    }
     if (action === 'create_batch') return res.status(200).json(await updateState((state) => createBatch(state, body, actor)));
     if (action === 'import_texts') {
       return res.status(200).json(await updateState((state) => importTexts(state, body.batchId, parseTextImport(body.raw, body.format || 'paste'), actor)));

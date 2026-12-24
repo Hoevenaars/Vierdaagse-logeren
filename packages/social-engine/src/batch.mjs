@@ -1,3 +1,4 @@
+import { recordPublicationSnapshot } from './publish-approval.mjs';
 import { randomUUID } from 'node:crypto';
 import { fileURLToPath } from 'node:url';
 import { loadContentMachineLogo } from '../../../src/lib/brand-assets.mjs';
@@ -670,6 +671,7 @@ export function recordRightsAudit(state, mediaId, audit, actor = 'owner') {
       post.status = 'pending_review';
       post.approvedContentVersion = null;
       post.approvedRenderHash = null;
+      post.instagramApproval = null;
       post.scheduledAt = null;
       post.history.push({ at: new Date().toISOString(), actor, action: 'rights_audit_changed' });
     }
@@ -684,6 +686,7 @@ function postBlocked(state, post) {
 function recordApproval(state, post, actor, batchId) {
   post.approvedContentVersion = post.contentVersion;
   post.approvedRenderHash = post.renderHash;
+  recordPublicationSnapshot(state, post, actor);
   state.approvalLog.unshift({
     user: actor,
     at: nowIso(),
@@ -737,6 +740,11 @@ export function approveBatchPosts(state, batchId, postIds, actor = 'owner') {
     const post = state.posts.find((row) => row.id === id);
     if (!post || post.batchId !== batchId) continue;
     if (post.status !== 'pending_review' || postBlocked(state, post)) continue;
+    if (post.format === 'carousel') {
+      for (const [index, slide] of (post.slides || []).entries()) {
+        if (slide.reviewStatus !== 'approved') reviewCarouselSlide(state, post.id, index, actor);
+      }
+    }
     approvePost(state, post.id, actor, 'Batchgoedkeuring');
     recordApproval(state, post, actor, batchId);
     approved.push(post.id);
@@ -782,6 +790,7 @@ function invalidateApproval(post, actor, action) {
   post.contentVersion += 1;
   post.approvedContentVersion = null;
   post.approvedRenderHash = null;
+  post.instagramApproval = null;
   post.scheduledAt = null;
   if (post.visualGate && post.visualGate.ok !== true) post.status = 'failed';
   else if (post.status === 'failed' && post.visualGate?.ok) post.status = 'pending_review';

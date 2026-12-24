@@ -6,6 +6,7 @@ import { createHmac, randomBytes, timingSafeEqual } from 'node:crypto';
 import { mkdirSync, readFileSync, renameSync, writeFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { INSTAGRAM_ACCOUNT } from '../../../src/lib/social-accounts.mjs';
+import { unifiedConfigured } from './instagram-unified.mjs';
 import { storePath } from './store.mjs';
 
 export const INSTAGRAM_GRAPH_HOST = 'https://graph.instagram.com';
@@ -60,6 +61,8 @@ export function writeStoredInstagramConnection(connection, path = instagramConne
 }
 
 export function instagramCredentials() {
+  // Unified tokens are not interchangeable with Instagram Login tokens.
+  if (unifiedConfigured()) return null;
   const envToken = String(process.env.INSTAGRAM_ACCESS_TOKEN || '').trim();
   const envUserId = String(process.env.INSTAGRAM_USER_ID || '').trim();
   if (envToken && envUserId) {
@@ -246,6 +249,7 @@ export function buildInstagramPublishCalls(post, credentials = instagramCredenti
 }
 
 export async function publishInstagramImage({ imageUrl, caption, fetchImpl = fetch }) {
+  if (unifiedConfigured()) throw new Error('Unified Login-publicatie is nog niet vrijgegeven.');
   if (process.env.SOCIAL_LIVE_PUBLISH !== '1') {
     throw new Error('Live Instagram-publicatie staat uit.');
   }
