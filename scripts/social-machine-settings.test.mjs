@@ -58,3 +58,13 @@ test('dashboard production gate requires explicit safe legacy values, lockdown a
  assert.equal(dashboardInfrastructureEnabled(env),true);
  for(const patch of [{VERCEL_ENV:'preview'},{SOCIAL_DASHBOARD_LOCKDOWN:'1'},{SOCIAL_DASHBOARD_CONTROL:''},{SOCIAL_LIVE_PUBLISH:'1'},{SOCIAL_UNIFIED_LIVE:'1'},{SOCIAL_PUBLISH_PAUSED:'0'},{META_UNIFIED_ACCESS_TOKEN:''}])assert.equal(dashboardInfrastructureEnabled({...env,...patch}),false);
 });
+
+test('stock planning keeps the requested audience proportion and mixes providers throughout',async()=>{
+ const {audiencePlan}=await import('../packages/social-engine/src/planner.mjs');
+ const plan=audiencePlan(20,16,4);
+ assert.equal(plan.filter(a=>a==='walker').length,16);
+ assert.equal(plan.filter(a=>a==='provider').length,4);
+ assert.ok(plan.slice(0,5).includes('provider'));
+ assert.ok(plan.slice(5,10).includes('provider'));
+ assert.deepEqual(audiencePlan(4,0,4),Array(4).fill('provider'));
+});
