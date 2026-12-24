@@ -2,6 +2,7 @@ import { mkdirSync, readFileSync, renameSync, writeFileSync } from 'node:fs';
 import { dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { emptyState } from './engine.mjs';
+import { withRemoteStudioLock } from './publish-db.mjs';
 import { hydrateRemoteStore, persistRemoteStore } from './remote-store.mjs';
 
 export async function ensureStudioStore() {
@@ -46,11 +47,13 @@ export function writeState(state, path = storePath()) {
   return state;
 }
 
-export async function updateState(mutator, path = storePath()) {
-  await hydrateRemoteStore();
-  const state = readState(path);
-  const result = await mutator(state);
-  writeState(state, path);
-  await persistRemoteStore(state);
-  return result;
+export async function updateState(mutator, path = storePath(), {stateOnly=false}={}) {
+  return withRemoteStudioLock(async () => {
+    await hydrateRemoteStore({stateOnly});
+    const state = readState(path);
+    const result = await mutator(state);
+    writeState(state, path);
+    await persistRemoteStore(state,{stateOnly});
+    return result;
+  });
 }

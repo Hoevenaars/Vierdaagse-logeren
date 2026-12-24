@@ -67,11 +67,11 @@ function renderInstagram(state) {
   if (!statusEl || !connectEl) return;
   if (instagram.provider === 'unified_login') {
     statusEl.textContent = instagram.connected
-      ? 'Meta Unified Login: @vierdaagselogeren geverifieerd. Live publiceren staat uit.'
+      ? 'Meta Unified Login: @vierdaagselogeren geverifieerd. Live publiceren: ' + (instagram.livePublish ? 'aan' : 'uit') + '.'
       : 'Meta Unified Login: ' + (instagram.error || 'Koppeling niet geverifieerd.');
     connectEl.hidden = true;
     if (banner) banner.textContent = instagram.connected
-      ? 'Instagram @vierdaagselogeren geverifieerd · live posten uit'
+      ? 'Instagram @vierdaagselogeren geverifieerd · live posten ' + (instagram.livePublish ? 'aan' : 'uit')
       : 'Instagram · Meta-koppeling niet geverifieerd · live posten uit';
     return;
   }
@@ -168,7 +168,7 @@ function render(state) {
   logEl.replaceChildren();
   for (const entry of state.publishLog) {
     const card = el('article', undefined, 'card');
-    card.append(el('strong', 'Gesimuleerd'), el('p', entry.at + ' · live=' + entry.live, 'muted'), el('pre', JSON.stringify(entry.calls, null, 2)));
+    card.append(el('strong', entry.live ? 'Gepubliceerd op Instagram' : 'Gesimuleerd'), el('p', entry.at + ' · live=' + entry.live, 'muted'), el('pre', JSON.stringify(entry.calls, null, 2)));
     logEl.append(card);
   }
 }
@@ -233,6 +233,9 @@ function renderBatches(state) {
         el('p', `Foto: ${post.photoFilename || post.sourcePhotoId || ''}`, 'muted'),
         el('p', post.ownerText ? `Eigen tekst: ${post.ownerText}` : 'Geen eigen tekst toegevoegd', 'muted'),
       );
+      if (post.instagramPublication) {
+        item.append(el('p', 'Instagram: '+post.instagramPublication.status+' · '+(post.instagramPublication.reason || post.instagramPublication.mediaId || ''), post.instagramPublication.status === 'published' ? 'muted' : 'warn'));
+      }
       for (const source of post.sources || []) {
         if (source.url) {
           const link = document.createElement('a');

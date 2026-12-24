@@ -15,7 +15,8 @@ const STATE_ID = 'default';
 
 export function remoteStoreEnabled() {
   return Boolean(
-    process.env.VERCEL
+    !process.env.NODE_TEST_CONTEXT
+    && process.env.VERCEL
     && process.env.VIERDAAGSE_DB_URL
     && process.env.VIERDAAGSE_DB_PUBLISHABLE_KEY
     && process.env.VIERDAAGSE_ADMIN_DB_KEY
@@ -37,7 +38,7 @@ function restUrl(table, query = '') {
   return `${String(process.env.VIERDAAGSE_DB_URL).replace(/\/$/, '')}/rest/v1/${table}${query}`;
 }
 
-async function rest(table, { method = 'GET', query = '', body, prefer } = {}) {
+export async function rest(table, { method = 'GET', query = '', body, prefer } = {}) {
   const response = await fetch(restUrl(table, query), {
     method,
     headers: dbHeaders({
@@ -82,7 +83,7 @@ function mimeFor(name) {
   return 'application/octet-stream';
 }
 
-export async function hydrateRemoteStore() {
+export async function hydrateRemoteStore({stateOnly=false}={}) {
   if (!remoteStoreEnabled()) return false;
   const rows = await rest('vierdaagse_social_studio', {
     query: `?id=eq.${STATE_ID}&select=state`,
@@ -92,21 +93,22 @@ export async function hydrateRemoteStore() {
     mkdirSync(dirname(path), { recursive: true });
     writeFileSync(path, JSON.stringify(rows[0].state));
   }
+  if (stateOnly) return true;
   const media = await rest('vierdaagse_social_media', {
-    query: '?select=id,kind,name,mime,payload',
+    query: '?select=id,kind,name,mime,payload&or=(id.like.originals/*,id.like.renders/*)',
   });
   if (!Array.isArray(media)) return true;
   for (const row of media) {
-    if (!row?.kind || !row?.name || !row?.payload) continue;
+    if (!row?.kind || !row?.name || !row?.payload || row.id !== row.kind + '/' + row.name) continue;
     const dir = join(mediaRoot(), row.kind);
     mkdirSync(dir, { recursive: true });
     const path = join(dir, basename(row.name));
-    if (!existsSync(path)) writeFileSync(path, Buffer.from(row.payload, 'base64'));
+    writeFileSync(path, Buffer.from(row.payload, 'base64'));
   }
   return true;
 }
 
-export async function persistRemoteStore(state) {
+export async function persistRemoteStore(state,{stateOnly=false}={}) {
   if (!remoteStoreEnabled()) return false;
   await rest('vierdaagse_social_studio', {
     method: 'POST',
@@ -117,6 +119,7 @@ export async function persistRemoteStore(state) {
       updated_at: new Date().toISOString(),
     },
   });
+  if (stateOnly) return true;
   for (const file of localMediaFiles()) {
     await rest('vierdaagse_social_media', {
       method: 'POST',
