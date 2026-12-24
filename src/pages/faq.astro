@@ -1,9 +1,60 @@
 ---
 import FaqTemplate from '../layouts/FaqTemplate.astro';
 import data from '../data/pages/faq.json';
+
+const extraVragen = [
+  {
+    vraag: {
+      nl: 'Waar kan ik slapen tijdens de Vierdaagse van Nijmegen?',
+      de: '',
+      en: '',
+    },
+    antwoord: {
+      nl: 'Op een camping, in een hotel of B&B, bij een gastgezin of op een slaapzaal in een school of sporthal. Slaapzalen zijn vaak inclusief maaltijden. Gastgezinnen vind je onder meer via Vierdaagsebed.',
+      de: '',
+      en: '',
+    },
+  },
+  {
+    vraag: {
+      nl: 'Kan ik een slaapplaats boeken als ik nog geen startbewijs heb?',
+      de: '',
+      en: '',
+    },
+    antwoord: {
+      nl: 'Ja, maar let op de voorwaarden. Bij sommige aanbieders kun je na de inschrijving nog annuleren, bij andere krijg je niets terug. De inschrijving voor 2027 opent op 18 januari en op 30 januari.',
+      de: '',
+      en: '',
+    },
+  },
+  {
+    vraag: {
+      nl: 'Welke hotels hebben een Vierdaagse-arrangement in 2027?',
+      de: '',
+      en: '',
+    },
+    antwoord: {
+      nl: 'Onder meer Thermen Berendonck bij Nijmegen, Papendal en Van der Valk in Arnhem, en Hotel Cuijk. Bij Thermen Berendonck en Papendal is vervoer naar de start inbegrepen.',
+      de: '',
+      en: '',
+    },
+  },
+  {
+    vraag: {
+      nl: 'Wat is het verschil tussen een gastgezin en een B&B?',
+      de: '',
+      en: '',
+    },
+    antwoord: {
+      nl: 'Bij een gastgezin logeer je bij mensen thuis en eet je vaak mee. Een B&B is een bedrijf met een eigen kamer en ontbijt. Een gastgezin is meestal ingesteld op lopers; bij een B&B moet je dat navragen.',
+      de: '',
+      en: '',
+    },
+  },
+];
 ---
 <FaqTemplate
-  data={data}
+  data={{ ...data, vragen: [...data.vragen, ...extraVragen] }}
   locale="nl"
   links={{
     gidsPath: '/gids/wanneer-boeken',
