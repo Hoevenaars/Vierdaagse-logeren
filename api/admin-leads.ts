@@ -1,5 +1,6 @@
 import { z } from 'zod';
 import { ORIGIN, SESSION, FLOW, cookie, noStore, sameOrigin, validSession, ready } from '../src/lib/admin-auth.mjs';
+import { recordLoginEvent } from '../src/lib/admin-login-guard.mjs';
 const columns='id,kind,name,email,accommodation_type,party_size,town,message,website,locale,status,consented_at,created_at,phone,partner_contact_requested,consent_version,attribution';
 const patchSchema=z.object({id:z.uuid(),status:z.enum(['new','reviewed','closed'])}).strict();
 const pageSize=250;
@@ -11,6 +12,7 @@ export default async function handler(req:any,res:any) {
   if(req.method==='POST') {
     if(!sameOrigin(req))return res.status(403).json({error:'Ongeldige aanvraag.'});
     res.setHeader('Set-Cookie',[cookie(SESSION,'',0),cookie(FLOW,'',0)]);
+    try { await recordLoginEvent(req,'logout'); } catch { /* Uitloggen blijft mogelijk. */ }
     return res.status(204).end();
   }
   if(req.method!=='GET'&&req.method!=='PATCH')return res.status(405).end();
