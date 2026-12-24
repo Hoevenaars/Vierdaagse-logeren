@@ -353,6 +353,10 @@
     "api/social-media.ts": {
       "includeFiles": "packages/social-engine/image-bank/**"
     },
+    "api/social-machine.ts": {
+      "includeFiles": "{packages/social-engine/**,src/data/**}",
+      "maxDuration": 120
+    },
     "api/social-instagram-cron.ts": {
       "includeFiles": "{packages/social-engine/**,src/data/**}",
       "maxDuration": 120
@@ -361,7 +365,7 @@
   "crons": [
     {
       "path": "/api/social-instagram-cron/",
-      "schedule": "0 9 * * *"
+      "schedule": "*/15 * * * *"
     }
   ]
 }

@@ -136,3 +136,15 @@ test('real JPEG conversion and aspect-ratio gate', async t=>{
   const invalid=await sharp({create:{width:100,height:800,channels:3,background:'white'}}).png().toBuffer();
   await assert.rejects(toJpeg(invalid),/afmetingen/);
 });
+
+test('dashboard pause after durable marker blocks irreversible request',async()=>{
+ const {state,post}=fixture(),db=memoryDb(),{opts,events}=options(db);
+ opts.policyCheck=async()=>{if((await db.get('instagram-job:'+post.id))?.status==='publishing')throw Error('paused');};
+ const r=await runUnifiedDue(state,opts);assert.equal(r[0].status,'failed_pre_publish');assert.equal(events.filter(x=>x.publish).length,0);
+ assert.equal((await runUnifiedDue(state,opts))[0].status,'failed_pre_publish');
+});
+test('target selection never creates another post',async()=>{
+ const {state,post}=fixture(),db=memoryDb(),{opts,events}=options(db);
+ opts.allowPost=p=>p.id!==post.id;
+ assert.deepEqual(await runUnifiedDue(state,opts),[]);assert.equal(events.length,0);
+});

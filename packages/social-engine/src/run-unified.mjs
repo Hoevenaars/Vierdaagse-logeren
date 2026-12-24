@@ -1,18 +1,28 @@
 import { createPublishDb } from './publish-db.mjs';
-import { runUnifiedDue, liveUnifiedEnabled } from './unified-publisher.mjs';
+import { runUnifiedDue, dashboardInfrastructureEnabled } from './unified-publisher.mjs';
 import { remoteStoreEnabled } from './remote-store.mjs';
 import { updateState } from './store.mjs';
 import { inventoryWebsiteContent } from './content-library.mjs';
 import { syncSimulatedBatches } from './engine.mjs';
+import { SETTINGS_ID,machineSettings,autoAllowed,machineEligible } from './machine-settings.mjs';
 
-export async function runScheduledInstagram() {
-  if (!liveUnifiedEnabled()) return {mode:'disabled',results:[]};
-  if (!remoteStoreEnabled()) throw new Error('Duurzame studio-opslag ontbreekt.');
+export async function runScheduledInstagram({trigger='automatic',postId=null}={}) {
+  if (!dashboardInfrastructureEnabled() || !remoteStoreEnabled()) return {mode:'disabled',results:[]};
+  const db=createPublishDb();
+  const initial=machineSettings(await db.get(SETTINGS_ID));
+  if(initial.mode!==trigger || (trigger==='manual'&&!postId))return {mode:'disabled',results:[]};
   const currentSources=new Map(inventoryWebsiteContent().map(source=>[source.sourceId,source.contentHash]));
   const results=await updateState(async state=>{
-    const published=await runUnifiedDue(state,{db:createPublishDb(),currentSources});
+    const settings=machineSettings(await db.get(SETTINGS_ID)),now=new Date();
+    if(settings.mode!==trigger||settings.owner!==initial.owner||(trigger==='automatic'&&!autoAllowed(settings,state,now)))return [];
+    const policyCheck=async()=>{
+      const latest=machineSettings(await db.get(SETTINGS_ID));
+      if(latest.mode!==trigger||latest.owner!==settings.owner)throw Error('Machine gepauzeerd of instellingen gewijzigd.');
+    };
+    const env={...process.env,SOCIAL_PUBLICATION_NOT_BEFORE:new Date(Math.max(Date.parse(process.env.SOCIAL_PUBLICATION_NOT_BEFORE),Date.parse(settings.activatedAt))).toISOString()};
+    const published=await runUnifiedDue(state,{db,currentSources,env,now,policyCheck,allowPost:post=>machineEligible(post,settings,now,trigger,postId)});
     syncSimulatedBatches(state);
     return published;
   },undefined,{stateOnly:true});
-  return {mode:'live',results};
+  return {mode:trigger,results};
 }

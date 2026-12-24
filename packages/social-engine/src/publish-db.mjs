@@ -22,6 +22,11 @@ export function createPublishDb(request = rest) {
   return {
     get,
     insert,
+    async saveSettings(id,previous,next) {
+      const ok=previous ? await cas(id,previous.owner,next) : await insert(id,next);
+      if(!ok) throw new Error('Instellingen zijn ondertussen gewijzigd; vernieuw het dashboard.');
+      return next;
+    },
     async withLock(fn) {
       // Primary key makes bootstrapping safe; conditional PATCH is atomic.
       await insert(LOCK,{owner:'free'});

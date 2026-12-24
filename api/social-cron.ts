@@ -1,5 +1,8 @@
 import { publishDue } from '../packages/social-engine/src/engine.mjs';
 import { ensureStudioStore, updateState } from '../packages/social-engine/src/store.mjs';
+import { createPublishDb } from '../packages/social-engine/src/publish-db.mjs';
+import { remoteStoreEnabled } from '../packages/social-engine/src/remote-store.mjs';
+import { SETTINGS_ID,machineSettings } from '../packages/social-engine/src/machine-settings.mjs';
 import { cronAuthorized } from '../src/lib/social-studio-auth.mjs';
 
 export default async function handler(req: any, res: any) {
@@ -8,6 +11,7 @@ export default async function handler(req: any, res: any) {
   if (!cronAuthorized(req)) return res.status(401).json({ error: 'Cron is niet beschikbaar.' });
   if (req.method !== 'GET' && req.method !== 'POST') return res.status(405).end();
   try {
+    if(remoteStoreEnabled()&&machineSettings(await createPublishDb().get(SETTINGS_ID)).mode!=='off')return res.status(409).json({error:'Simulatie geblokkeerd zolang de machine actief is.'});
     await ensureStudioStore();
     const results = await updateState((state) => publishDue(state, new Date(), 'cron'));
     const live = process.env.SOCIAL_LIVE_PUBLISH === '1';
