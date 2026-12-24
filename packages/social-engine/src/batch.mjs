@@ -774,7 +774,7 @@ export function scheduleBatch(state, batchId, actor = 'owner', settings=null) {
     batch.missing = [...(batch.missing || []), `${rightsBlocked.length} goedgekeurde posts hebben geen aantoonbare fotorechten.`];
   }
   const existing = state.posts.map((post) => post.scheduledAt).filter(Boolean);
-  const slots = planSlots(batch.periodStart, batch.periodEnd, approved.length, existing, settings);
+  const slots = planSlots(batch.periodStart, batch.periodEnd, approved.length, existing, settings ? {...settings,earliest:nowIso()} : null);
   approved.forEach((post, index) => {
     if (!slots[index]) return;
     schedulePost(state, post.id, slots[index], actor);

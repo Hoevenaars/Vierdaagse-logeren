@@ -39,6 +39,7 @@ export function planSlots(startDate, endDate, count, existing = [], settings=nul
     const iso = amsterdamSlot(day, hour, minute);
     const actual=amsterdamParts(new Date(iso));
     if (Number(actual.hour)!==hour || Number(actual.minute)!==minute) continue; // nonexistent spring-forward time
+    if (settings?.earliest && Date.parse(iso)<Date.parse(settings.earliest)) continue;
     if (!taken.has(iso)) {
       taken.add(iso);
       slots.push(iso);

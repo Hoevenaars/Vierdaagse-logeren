@@ -21,7 +21,13 @@ test('admin links to the social content machine',()=>{
   assert.match(admin,/Contentmachine/);
   assert.match(studio,/href="\/admin\/"/);
   assert.match(studio,/Campingconcepten/);
-  assert.match(studio,/Weekbatch van website en beeldank/);
+  assert.match(studio,/Voorraadbatch volgens machine-instellingen/);
+  assert.match(studio,/id="machine-form"/);
+  assert.match(studio,/id="machine-pause"/);
+  assert.match(studio,/id="machine-manual"/);
+  assert.match(studio,/id="machine-auto"/);
+  assert.match(studio,/id="machine-publish"/);
+  assert.match(studio,/Fotorechtencontrole/);
   assert.match(studio,/name="tags"/);
 });
 test('sessions are signed, expire and reject tampering',()=>{
