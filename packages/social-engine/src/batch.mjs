@@ -215,7 +215,7 @@ export function attachImageBank(state, batch) {
 }
 
 function recentComparablePosts(state, batchId, created = []) {
-  const live = new Set(['approved', 'scheduled', 'published_simulated', 'published']);
+  const live = new Set(['pending_review', 'approved', 'scheduled', 'published_simulated', 'published']);
   return [...state.posts, ...created].filter((item) => {
     if (['needs_media', 'failed', 'rejected'].includes(item.status)) return false;
     return item.batchId === batchId || live.has(item.status);
@@ -261,9 +261,10 @@ export function processBatch(state, batchId, actor = 'owner') {
   const target = Math.min(batch.requestedCount, 20);
   const formatTargets=batch.formatMix?allocateMix(target,batch.formatMix):null;
   const audiences = audiencePlan(target, batch.walkerShare, batch.providerShare);
-  const used = new Set();
+  const otherStock = recentComparablePosts(state, batch.id).filter(p => p.batchId !== batch.id);
+  const used = new Set(otherStock.map(p => p.sourcePhotoId).filter(Boolean));
   const usedTexts = new Set();
-  const usedTopics = new Map();
+  const usedTopics = new Map(otherStock.filter(p => p.topicId).map(p => [p.topicId, 2]));
   const usedCtas = new Map();
   const usedFacts = [];
   const language = batch.language || 'nl';
@@ -330,7 +331,8 @@ export function processBatch(state, batchId, actor = 'owner') {
       : null;
     const credit = matchedPreview?.photo?.rightsAudit?.attributionRequired ? ` ${matchedPreview.photo.rightsAudit.attributionText}` : '';
     const sourceUrl = source?.url || '';
-    const caption = `${topic.captionBody || `${topic.opening} ${fact}`} ${topic.captionCta}${sourceUrl ? ` Bron: ${sourceUrl}` : ''}${credit}`.replace(/\s+/g, ' ').trim();
+    const disclosure = matchedPreview?.photo?.sourceProvenance?.origin === 'AI-generated' ? ' AI-sfeerbeeld; geen specifieke accommodatie.' : '';
+    const caption = `${topic.captionBody || `${topic.opening} ${fact}`} ${topic.captionCta}${sourceUrl ? ` Bron: ${sourceUrl}` : ''}${credit}${disclosure}`.replace(/\s+/g, ' ').trim();
     const sources = [
       ...(source ? [{
         type: 'website',

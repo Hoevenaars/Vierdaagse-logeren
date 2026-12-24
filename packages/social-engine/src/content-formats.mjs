@@ -30,6 +30,10 @@ export const TOPIC_FORMAT = Object.freeze({
   'provider-show': 'graphic',
   'provider-ready': 'graphic',
   'provider-facts': 'graphic',
+  'camping-checklist': 'carousel',
+  'group-planning': 'carousel',
+  'international-trip': 'carousel',
+  'provider-clear-arrival': 'carousel',
 });
 
 export const CAROUSELS = Object.freeze({
@@ -72,6 +76,10 @@ export const CAROUSELS = Object.freeze({
     { headline: 'De start moet haalbaar zijn', body: 'Een slaapplek moet de route naar de start haalbaar houden.', source: 'https://www.vierdaagselogeren.nl/faq' },
     { headline: 'Een duidelijke omschrijving', body: 'Een duidelijke omschrijving helpt om te zien of jouw plek daarbij past.', source: 'https://www.vierdaagselogeren.nl/particuliere-verhuur' },
   ],
+  "camping-checklist": [{"headline": "Vijf campingvragen", "body": "Check deze zaken voor je boekt.", "source": "https://www.vierdaagselogeren.nl/camping"}, {"headline": "Jouw kampeermiddel", "body": "Vraag of je tent, caravan of camper past.", "source": "https://www.vierdaagselogeren.nl/camping"}, {"headline": "Stroom en sanitair", "body": "Controleer wat beschikbaar of inbegrepen is.", "source": "https://www.vierdaagselogeren.nl/camping"}, {"headline": "Rust en toegang", "body": "Vraag naar stiltetijden en toegang na de finish.", "source": "https://www.vierdaagselogeren.nl/camping"}],
+  "group-planning": [{"headline": "Met je wandelgroep op pad", "body": "Stem verblijf en vertrektijden vooraf af.", "source": "https://www.vierdaagselogeren.nl/groepsverblijf"}, {"headline": "Eén contactpersoon", "body": "Spreek af wie reserveert en afspraken bevestigt.", "source": "https://www.vierdaagselogeren.nl/groepsverblijf"}, {"headline": "Verschillende starttijden", "body": "Maak het mogelijk zelfstandig te vertrekken.", "source": "https://www.vierdaagselogeren.nl/groepsverblijf"}, {"headline": "Na de laatste dag", "body": "Vraag of bagage kan blijven staan.", "source": "https://www.vierdaagselogeren.nl/groepsverblijf"}],
+  "international-trip": [{"headline": "Reis je van ver?", "body": "Plan deelname, reis en verblijf samen.", "source": "https://www.vierdaagselogeren.nl/gids/internationale-lopers"}, {"headline": "Check de aansluiting", "body": "Controleer je internationale en regionale treinreis.", "source": "https://www.vierdaagselogeren.nl/gids/internationale-lopers"}, {"headline": "Het laatste stuk", "body": "Plan de route naar het exacte verblijf.", "source": "https://www.vierdaagselogeren.nl/gids/internationale-lopers"}, {"headline": "Vier vroege ochtenden", "body": "Controleer later ook de evenementdienstregeling.", "source": "https://www.vierdaagselogeren.nl/gids/internationale-lopers"}],
+  "provider-clear-arrival": [{"headline": "Een duidelijke aankomst", "body": "Maak afspraken vóór de gast arriveert.", "source": "https://www.vierdaagselogeren.nl/gastgezin"}, {"headline": "Toegang", "body": "Leg uit hoe iemand vroeg of laat binnenkomt.", "source": "https://www.vierdaagselogeren.nl/gastgezin"}, {"headline": "Voorzieningen", "body": "Noem wat gedeeld en wat privé is.", "source": "https://www.vierdaagselogeren.nl/gastgezin"}, {"headline": "Afspraken", "body": "Bevestig nachten en betaling vooraf.", "source": "https://www.vierdaagselogeren.nl/gastgezin"}],
 });
 
 export const GRAPHICS = Object.freeze({
