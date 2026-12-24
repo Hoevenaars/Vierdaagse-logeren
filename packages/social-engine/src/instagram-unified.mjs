@@ -107,3 +107,18 @@ export async function validateUnifiedInstagram({ env = process.env, fetchImpl = 
     return status(Object.hasOwn(messages, error?.code) ? error.code : 'unavailable');
   }
 }
+
+// Read-only release preflight: verify the same quota endpoint as the worker.
+// Never create a media container, change permissions or publish from this check.
+export async function inspectUnifiedPublicationQuota({env=process.env,fetchImpl=fetch}={}) {
+  const account=await validateUnifiedInstagram({env,fetchImpl});
+  if (!account.connected) return {connected:false,accountId:null,status:account.status,quota:null};
+  try {
+    const payload=await graphGet(account.userId+'/content_publishing_limit',{fields:'quota_usage,config'},env.META_UNIFIED_ACCESS_TOKEN.trim(),fetchImpl);
+    const q=payload?.data?.[0], used=q?.quota_usage, limit=q?.config?.quota_total;
+    if (!Number.isInteger(used) || used<0 || !Number.isInteger(limit) || limit<=0) throw fail('invalid_response');
+    return {connected:true,accountId:account.userId,status:used<limit?'quota_available':'quota_exhausted',quota:{used,limit}};
+  } catch(error) {
+    return {connected:true,accountId:account.userId,status:Object.hasOwn(messages,error?.code)?error.code:'unavailable',quota:null};
+  }
+}

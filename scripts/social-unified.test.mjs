@@ -68,3 +68,37 @@ test('incomplete pagination cannot validate even a matching username', async () 
   assert.equal(s.status, 'incomplete_results');
   assert.equal(s.connected, false);
 });
+
+test('publication quota preflight only reads the assigned professional account and never mutates Meta',async()=>{
+  const {inspectUnifiedPublicationQuota}=await import('../packages/social-engine/src/instagram-unified.mjs');
+  const calls=[];
+  const result=await inspectUnifiedPublicationQuota({env,fetchImpl:async(input,options)=>{
+    const u=new URL(input);
+    assert.equal(options.method,'GET');assert.equal(u.origin,'https://graph.facebook.com');
+    assert.equal(u.searchParams.has('access_token'),false);assert.equal(options.headers.Authorization,'Bearer '+token);
+    calls.push(u.pathname);
+    if(u.pathname.endsWith('/me'))return response(business);
+    if(u.pathname.endsWith('/assigned_instagram_accounts'))return response({data:[target]});
+    assert.equal(u.pathname,'/v27.0/12345/content_publishing_limit');
+    assert.equal(u.searchParams.get('fields'),'quota_usage,config');
+    return response({data:[{quota_usage:2,config:{quota_total:100}}]});
+  }});
+  assert.deepEqual(result,{connected:true,accountId:'12345',status:'quota_available',quota:{used:2,limit:100}});
+  assert.equal(calls.length,3); assert.ok(!JSON.stringify(result).includes(token));
+});
+test('quota preflight blocks exhausted, malformed and rejected responses without exposing credentials', async()=>{
+  const {inspectUnifiedPublicationQuota}=await import('../packages/social-engine/src/instagram-unified.mjs');
+  for(const [reply,expected] of [
+    [response({data:[{quota_usage:100,config:{quota_total:100}}]}),'quota_exhausted'],
+    [response({data:[]}),'invalid_response'],
+    [response({error:{code:200,message:token}},403),'invalid_credentials'],
+  ]){
+    const r=await inspectUnifiedPublicationQuota({env,fetchImpl:async(input)=>{
+      const u=new URL(input);
+      if(u.pathname.endsWith('/me'))return response(business);
+      if(u.pathname.endsWith('/assigned_instagram_accounts'))return response({data:[target]});
+      return reply;
+    }});
+    assert.equal(r.status,expected);assert.ok(!JSON.stringify(r).includes(token));
+  }
+});

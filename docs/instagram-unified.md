@@ -82,3 +82,12 @@ Referentie: https://developers.facebook.com/documentation/instagram-platform/ins
 4. Noodstop: zet `SOCIAL_PUBLISH_PAUSED=1` en redeploy. Een reeds verzonden
    media_publish-call kan niet worden teruggedraaid. Geen bestaande content of
    publicatielog verwijderen.
+
+### Extra release-preflight
+
+De Preview-build voert ook een uitsluitend lezende GET op
+`/<Instagram-account-ID>/content_publishing_limit` uit (Graph v27.0).
+De test logt alleen de geverifieerde professionele account-ID, een vaste status
+en het quotum. Een leeg, uitgeput of geweigerd quotum blokkeert de Preview-build.
+Dit bevestigt geen succesvolle media_publish-call; daarvoor is afzonderlijk
+akkoord op één concrete testpost nodig. Geen container wordt aangemaakt.
