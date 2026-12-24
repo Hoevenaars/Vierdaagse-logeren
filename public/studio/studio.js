@@ -305,6 +305,12 @@ function renderBatches(state) {
       reject.type = 'button';
       reject.addEventListener('click', () => act({ action: 'reject_batch_post', id: post.id }));
       actions.append(save, regen, refresh, approve, reject);
+      if (post.status === 'approved' && post.platforms.length === 1 && post.platforms[0] === 'instagram') {
+        const planNow = el('button', 'Plan nu in (handmatige modus)', 'primary');
+        planNow.type = 'button';
+        planNow.addEventListener('click', () => act({ action: 'schedule', id: post.id, scheduledAt: new Date().toISOString() }));
+        actions.append(planNow);
+      }
       item.append(actions);
       reviewEl.append(item);
     }
@@ -326,6 +332,7 @@ async function load() {
   const state = await api('GET');
   render(state);
   renderBatches(state);
+  window.dispatchEvent(new Event('studio-updated'));
   const library = document.getElementById('library-status');
   if (library) library.textContent = `${(state.contentLibrary || []).length} websitebronnen · sync ${state.contentSyncedAt || 'nog niet'}`;
 }
@@ -362,7 +369,7 @@ document.getElementById('draft-form').addEventListener('submit', async (event) =
   }
 });
 
-document.getElementById('publish-due').addEventListener('click', () => act({ action: 'publish_due' }));
+document.getElementById('publish-due').addEventListener('click', () => {if(confirm('Simuleren markeert vervallen posts definitief als gesimuleerd. Deze posts worden niet meer live gepubliceerd. Doorgaan?')) act({ action: 'publish_due' });});
 
 document.getElementById('batch-form').addEventListener('submit', async (event) => {
   event.preventDefault();
@@ -431,21 +438,9 @@ document.getElementById('batch-select').addEventListener('change', async (event)
   await load();
 });
 document.getElementById('quick-batch').addEventListener('click', async () => {
-  const start = new Date();
-  const end = new Date(start.getTime() + 6 * 24 * 60 * 60 * 1000);
-  const iso = (value) => value.toISOString().slice(0, 10);
   try {
-    const batch = await api('POST', {
-      action: 'create_batch',
-      title: 'Weekbatch',
-      periodStart: iso(start),
-      periodEnd: iso(end),
-      requestedCount: 5,
-      walkerShare: 3,
-      providerShare: 2,
-      sourceMode: 'website',
-      language: 'nl',
-    });
+    const batch = await api('POST', { action: 'create_control_batch' });
+    document.getElementById('batch-select').dataset.active=batch.id;
     await api('POST', { action: 'process_batch', batchId: batch.id });
     await load();
   } catch (error) {

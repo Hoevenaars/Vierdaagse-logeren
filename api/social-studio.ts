@@ -1,5 +1,7 @@
-import { runScheduledInstagram } from '../packages/social-engine/src/run-unified.mjs';
-import { liveUnifiedEnabled } from '../packages/social-engine/src/unified-publisher.mjs';
+import { createPublishDb } from '../packages/social-engine/src/publish-db.mjs';
+import { remoteStoreEnabled } from '../packages/social-engine/src/remote-store.mjs';
+import { SETTINGS_ID,machineSettings,proposedBatch } from '../packages/social-engine/src/machine-settings.mjs';
+import { dashboardInfrastructureEnabled } from '../packages/social-engine/src/unified-publisher.mjs';
 import {
   approveBatchPost,
   approveBatchPosts,
@@ -77,7 +79,7 @@ export default async function handler(req: any, res: any) {
         state = readState();
         syncSimulatedBatches(state);
       }
-      const instagram = unifiedConfigured() ? { ...await validateUnifiedInstagram(), livePublish: liveUnifiedEnabled() } : publicInstagramStatus();
+      const instagram = unifiedConfigured() ? { ...await validateUnifiedInstagram(), livePublish: dashboardInfrastructureEnabled() && remoteStoreEnabled() && machineSettings(await createPublishDb().get(SETTINGS_ID)).mode!=='off' } : publicInstagramStatus();
       let campingPosts = [];
       try {
         campingPosts = campingReviewPosts(loadImageBank());
@@ -148,20 +150,21 @@ export default async function handler(req: any, res: any) {
     if (action === 'reject') return res.status(200).json(await updateState((state) => rejectPost(state, body.id, actor, body.comment)));
     if (action === 'schedule') return res.status(200).json(await updateState((state) => schedulePost(state, body.id, body.scheduledAt, actor)));
     if (action === 'publish_due') {
-      // The legacy button remains a simulation; only a separately activated
-      // Unified production worker can issue real Meta calls.
-      if (unifiedConfigured() && process.env.SOCIAL_LIVE_PUBLISH === '1') {
-        return res.status(200).json(await runScheduledInstagram());
-      }
+      if(process.env.SOCIAL_LIVE_PUBLISH==='1'||(remoteStoreEnabled()&&machineSettings(await createPublishDb().get(SETTINGS_ID)).mode!=='off'))return res.status(409).json({error:'Pauzeer de machine voordat je simuleert.'});
       return res.status(200).json({ results: await updateState((state) => publishDue(state, new Date(), actor)) });
     }
-    if (action === 'create_batch') return res.status(200).json(await updateState((state) => createBatch(state, body, actor)));
+    const settings=async()=>machineSettings(remoteStoreEnabled()?await createPublishDb().get(SETTINGS_ID):null);
+    if(action==='create_control_batch'){
+      const config=await settings();
+      return res.status(200).json(await updateState(state=>createBatch(state,proposedBatch(config),actor)));
+    }
+    if (action === 'create_batch') { const config=await settings(); return res.status(200).json(await updateState((state) => createBatch(state, {...body,formatMix:config.formatMix}, actor))); }
     if (action === 'import_texts') {
       return res.status(200).json(await updateState((state) => importTexts(state, body.batchId, parseTextImport(body.raw, body.format || 'paste'), actor)));
     }
     if (action === 'process_batch') return res.status(200).json(await updateState((state) => processBatch(state, body.batchId, actor)));
     if (action === 'approve_batch') return res.status(200).json(await updateState((state) => approveBatchPosts(state, body.batchId, body.postIds, actor)));
-    if (action === 'schedule_batch') return res.status(200).json(await updateState((state) => scheduleBatch(state, body.batchId, actor)));
+    if (action === 'schedule_batch') { const config=await settings(); return res.status(200).json(await updateState((state) => scheduleBatch(state, body.batchId, actor,config))); }
     if (action === 'update_batch_post') return res.status(200).json(await updateState((state) => updateBatchPost(state, body.id, body, actor)));
     if (action === 'reject_batch_post') return res.status(200).json(await updateState((state) => rejectBatchPost(state, body.id, actor)));
     if (action === 'regenerate_batch_post') return res.status(200).json(await updateState((state) => regenerateBatchPost(state, body.id, actor)));

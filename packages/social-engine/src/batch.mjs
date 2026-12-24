@@ -1,3 +1,4 @@
+import { allocateMix } from './machine-settings.mjs';
 import { recordPublicationSnapshot } from './publish-approval.mjs';
 import { randomUUID } from 'node:crypto';
 import { fileURLToPath } from 'node:url';
@@ -58,10 +59,11 @@ export function createBatch(state, input, actor = 'owner') {
     periodStart: input.periodStart,
     periodEnd: input.periodEnd,
     requestedCount: Math.min(20, Math.max(1, Number(input.requestedCount) || 20)),
-    walkerShare: Number(input.walkerShare) || 3,
-    providerShare: Number(input.providerShare) || 2,
+    walkerShare: Number.isInteger(Number(input.walkerShare)) && Number(input.walkerShare)>=0 ? Math.min(20,Number(input.walkerShare)) : 3,
+    providerShare: Number.isInteger(Number(input.providerShare)) && Number(input.providerShare)>=0 ? Math.min(20,Number(input.providerShare)) : 2,
     sourceMode: ['owner', 'website', 'combined'].includes(input.sourceMode) ? input.sourceMode : 'combined',
     language: ['nl', 'en', 'de'].includes(input.language) ? input.language : 'nl',
+    formatMix: input.formatMix && ['photo','carousel','graphic'].every(k=>Number.isInteger(input.formatMix[k]) && input.formatMix[k]>=0 && input.formatMix[k]<=100) && ['photo','carousel','graphic'].reduce((n,k)=>n+input.formatMix[k],0)===100 ? {photo:input.formatMix.photo,carousel:input.formatMix.carousel,graphic:input.formatMix.graphic} : null,
     platformMode: input.platformMode === 'mixed' ? 'mixed' : 'instagram',
     status: 'imported',
     mediaIds: [],
@@ -72,6 +74,7 @@ export function createBatch(state, input, actor = 'owner') {
     createdAt: nowIso(),
     updatedAt: nowIso(),
   };
+  if(batch.walkerShare+batch.providerShare===0)throw Error('Kies minstens één doelgroep.');
   if (!batch.periodStart || !batch.periodEnd) throw new Error('Kies een publicatieperiode.');
   state.batches.unshift(batch);
   return batch;
@@ -256,6 +259,7 @@ export function processBatch(state, batchId, actor = 'owner') {
   }
 
   const target = Math.min(batch.requestedCount, 20);
+  const formatTargets=batch.formatMix?allocateMix(target,batch.formatMix):null;
   const audiences = audiencePlan(target, batch.walkerShare, batch.providerShare);
   const used = new Set();
   const usedTexts = new Set();
@@ -280,7 +284,8 @@ export function processBatch(state, batchId, actor = 'owner') {
         ? 'walker'
         : planned;
     const otherAudience = audience === 'walker' ? 'provider' : 'walker';
-    const topic = nextTopic(audience, topicCursor, usedTopics, usedCtas, created)
+    const preferred=formatTargets?Object.keys(formatTargets).filter(k=>formatTargets[k]>created.filter(p=>p.format===k).length).sort((a,b)=>(formatTargets[b]-created.filter(p=>p.format===b).length)-(formatTargets[a]-created.filter(p=>p.format===a).length)):[];
+    const topic = preferred.reduce((found,f)=>found||nextTopic(audience,topicCursor,usedTopics,usedCtas,created,f),null) || nextTopic(audience, topicCursor, usedTopics, usedCtas, created)
       || nextTopic(otherAudience, topicCursor, usedTopics, usedCtas, created);
     if (!topic) {
       batch.missing.push('Geen vrij onderwerp meer.');
@@ -578,10 +583,11 @@ function renderFormatPost(state, batch, post, topic, logo, actor, created, revie
   return true;
 }
 
-function nextTopic(audience, cursor, usedTopics, usedCtas, created) {
+function nextTopic(audience, cursor, usedTopics, usedCtas, created, preferredFormat=null) {
   const topics = topicsFor(audience);
   for (let step = 0; step < topics.length; step += 1) {
     const topic = topics[(cursor[audience] + step) % topics.length];
+    if (preferredFormat && formatForTopic(topic.id)!==preferredFormat) continue;
     if ((usedTopics.get(topic.id) || 0) >= 1) continue;
     if ((usedCtas.get(topic.cta) || 0) >= 2) continue;
     if (created.some((post) => nearlySame(post.headline, topic.headline))) continue;
@@ -755,7 +761,7 @@ export function approveBatchPosts(state, batchId, postIds, actor = 'owner') {
   return { batch, approved, blocked: ids.filter((id) => !approved.includes(id)) };
 }
 
-export function scheduleBatch(state, batchId, actor = 'owner') {
+export function scheduleBatch(state, batchId, actor = 'owner', settings=null) {
   if (actor !== 'owner') throw new Error('Alleen de eigenaar mag inplannen.');
   const batch = findBatch(state, batchId);
   const approved = batch.postIds
@@ -768,7 +774,7 @@ export function scheduleBatch(state, batchId, actor = 'owner') {
     batch.missing = [...(batch.missing || []), `${rightsBlocked.length} goedgekeurde posts hebben geen aantoonbare fotorechten.`];
   }
   const existing = state.posts.map((post) => post.scheduledAt).filter(Boolean);
-  const slots = planSlots(batch.periodStart, batch.periodEnd, approved.length, existing);
+  const slots = planSlots(batch.periodStart, batch.periodEnd, approved.length, existing, settings ? {...settings,earliest:nowIso()} : null);
   approved.forEach((post, index) => {
     if (!slots[index]) return;
     schedulePost(state, post.id, slots[index], actor);

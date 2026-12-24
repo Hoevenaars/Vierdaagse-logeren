@@ -10,8 +10,15 @@ const ASSET = /^instagram-asset:[a-zA-Z0-9-]{1,100}:[0-9]{1,2}$/;
 const TTL = 15 * 60;
 const fail = message => { throw new Error(message); };
 const iso = () => new Date().toISOString();
+export function dashboardInfrastructureEnabled(env=process.env) {
+  return env.VERCEL_ENV==='production' && env.SOCIAL_DASHBOARD_CONTROL==='1' && env.SOCIAL_DASHBOARD_LOCKDOWN==='0'
+    && env.SOCIAL_LIVE_PUBLISH==='0' && env.SOCIAL_UNIFIED_LIVE==='0' && env.SOCIAL_PUBLISH_PAUSED==='1'
+    && typeof env.SOCIAL_PUBLISH_MEDIA_KEY==='string' && env.SOCIAL_PUBLISH_MEDIA_KEY.length>=32
+    && ID.test(env.SOCIAL_UNIFIED_ACCOUNT_ID||'') && Number.isFinite(Date.parse(env.SOCIAL_PUBLICATION_NOT_BEFORE))
+    && Boolean(env.META_UNIFIED_ACCESS_TOKEN);
+}
 export function liveUnifiedEnabled(env = process.env) {
-  return env.VERCEL_ENV === 'production' && env.SOCIAL_LIVE_PUBLISH === '1' && env.SOCIAL_UNIFIED_LIVE === '1'
+  return dashboardInfrastructureEnabled(env) || env.VERCEL_ENV === 'production' && env.SOCIAL_LIVE_PUBLISH === '1' && env.SOCIAL_UNIFIED_LIVE === '1'
     && env.SOCIAL_PUBLISH_PAUSED === '0' && typeof env.SOCIAL_PUBLISH_MEDIA_KEY === 'string' && env.SOCIAL_PUBLISH_MEDIA_KEY.length >= 32
     && ID.test(env.SOCIAL_UNIFIED_ACCOUNT_ID || '') && Number.isFinite(Date.parse(env.SOCIAL_PUBLICATION_NOT_BEFORE))
     && Boolean(env.META_UNIFIED_ACCESS_TOKEN);
@@ -104,15 +111,15 @@ function markPublished(state,post,job) {
 
 // Called under the same cross-instance DB lock as review/edit/scheduling.
 // One immutable job ID per post, including after edits/retries.
-export async function runUnifiedDue(state,{db,env=process.env,now=new Date(),fetchImpl=fetch,encode=toJpeg,sleep=ms=>new Promise(r=>setTimeout(r,ms)),currentSources,accountCheck=validateUnifiedInstagram,graphFactory=createGraphClient}={}) {
+export async function runUnifiedDue(state,{db,env=process.env,now=new Date(),fetchImpl=fetch,encode=toJpeg,sleep=ms=>new Promise(r=>setTimeout(r,ms)),currentSources,accountCheck=validateUnifiedInstagram,graphFactory=createGraphClient,allowPost=()=>true,policyCheck=async()=>{}}={}) {
   const deadline=Date.now()+70000;
   const checkBudget=()=>{if(Date.now()>deadline) fail('Publicatietijdslimiet bereikt.');};
-  requireLive(env);
+  requireLive(env); await policyCheck();
   if (!db || !(currentSources instanceof Map)) fail('Duurzame opslag en actuele bronnen zijn vereist.');
   const verified=await accountCheck({env,fetchImpl});
   if (!verified.connected || verified.userId!==env.SOCIAL_UNIFIED_ACCOUNT_ID) fail('Instagram-doelaccount niet geverifieerd.');
   const graph=graphFactory(env.META_UNIFIED_ACCESS_TOKEN,fetchImpl);
-  const due=state.posts.filter(p=>p.status==='scheduled' && p.platforms?.includes('instagram') && Date.parse(p.scheduledAt)<=now.getTime()).sort((a,b)=>a.scheduledAt.localeCompare(b.scheduledAt));
+  const due=state.posts.filter(p=>p.status==='scheduled' && p.platforms?.includes('instagram') && Date.parse(p.scheduledAt)<=now.getTime() && allowPost(p)).sort((a,b)=>a.scheduledAt.localeCompare(b.scheduledAt));
   const results=[];
   // Bound work per invocation; the scheduler picks the next due job.
   for (const post of due) {
@@ -120,7 +127,7 @@ export async function runUnifiedDue(state,{db,env=process.env,now=new Date(),fet
     if (!JOB.test(jobId)) {results.push({postId:post.id,status:'blocked'}); continue;}
     let job=await db.get(jobId);
     if (job?.status==='published' && job.accountId===verified.userId && job.approval===post.instagramApproval?.hash && ID.test(job.mediaId)) {
-      markPublished(state,post,job); results.push({postId:post.id,status:'published',mediaId:job.mediaId}); continue;
+      markPublished(state,post,job); results.push({postId:post.id,status:'published',mediaId:job.mediaId}); break;
     }
     if (job || state.publishLog.some(x=>x.postId===post.id)) {results.push({postId:post.id,status:job?.status||'blocked'});continue;}
     if (Date.parse(post.scheduledAt)<Date.parse(env.SOCIAL_PUBLICATION_NOT_BEFORE) || !Number.isFinite(Date.parse(post.instagramApproval?.at)) || Date.parse(post.instagramApproval?.at)<Date.parse(env.SOCIAL_PUBLICATION_NOT_BEFORE)) {results.push({postId:post.id,status:'blocked',reason:'Nieuwe goedkeuring en planning vereist.'});continue;}
@@ -154,15 +161,15 @@ export async function runUnifiedDue(state,{db,env=process.env,now=new Date(),fet
       if (snapshot.format==='carousel') {
         const children=[];
         for (const url of urls) {
-          checkBudget(); requireLive(env);
+          checkBudget(); requireLive(env); await policyCheck();
           const child=await graph.create(verified.userId,{image_url:url,is_carousel_item:true});
           children.push(child); job.children=children; await db.saveJob(jobId,job);
           await waitReady(graph,child,sleep,checkBudget);
         }
-        checkBudget(); requireLive(env);
+        checkBudget(); requireLive(env); await policyCheck();
         container=await graph.create(verified.userId,{media_type:'CAROUSEL',children:children.join(','),caption:snapshot.caption});
       } else {
-        checkBudget(); requireLive(env);
+        checkBudget(); requireLive(env); await policyCheck();
         container=await graph.create(verified.userId,{image_url:urls[0],caption:snapshot.caption});
       }
       job.containerId=container; await db.saveJob(jobId,job);
@@ -170,8 +177,9 @@ export async function runUnifiedDue(state,{db,env=process.env,now=new Date(),fet
       // Recheck policy and activation before the irreversible call. A durable
       // publishing marker is written BEFORE sending it. Never replay it.
       assertPublicationApproval(state,post,path=>renders.get(basename(path)),currentSources);
-      checkBudget(); requireLive(env);
+      checkBudget(); requireLive(env); await policyCheck();
       job.status='publishing'; await db.saveJob(jobId,job);
+      await policyCheck();
       publicationAttempted=true;
       const mediaId=await graph.publish(verified.userId,container);
       job.status='published';job.mediaId=mediaId;job.publishedAt=iso();
