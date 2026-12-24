@@ -82,12 +82,23 @@ test('batch import, matching, review, approval and simulated publish', async () 
     tags: [i % 2 ? 'wandelen' : 'camping'],
   }));
   importTexts(state, batch.id, texts);
-  for (const photo of state.media) recordRightsAudit(state, photo.id, fixtureRightsAudit(photo.hash), 'owner');
+  for (const photo of state.media) {
+    // Simulate the recorded origin of an owner-supplied AI image; it stays internal.
+    photo.sourceProvenance = { origin: 'AI-generated' };
+    recordRightsAudit(state, photo.id, fixtureRightsAudit(photo.hash), 'owner');
+  }
   const processed = processBatch(state, batch.id);
   assert.equal(processed.posts.length, 20);
   assert.ok(processed.posts.length <= 20);
   const photoPosts = processed.posts.filter((post) => post.format === 'photo' && post.sourcePhotoId);
   assert.equal(new Set(photoPosts.map((post) => post.sourcePhotoId)).size <= photoPosts.length, true);
+  assert.ok(photoPosts.length > 0);
+  for (const post of photoPosts) {
+    assert.match(post.caption, /Sfeerimpressie; geen specifieke accommodatie\.$/);
+    assert.doesNotMatch(post.caption, /AI-sfeerbeeld/i);
+    assert.equal(state.media.find(photo => photo.id === post.sourcePhotoId).sourceProvenance.origin, 'AI-generated');
+    assert.equal(post.rightsAudit.status, 'verified');
+  }
   assert.ok(processed.posts.some((post) => post.format === 'carousel'));
   assert.ok(processed.posts.some((post) => post.format === 'graphic'));
   for (const post of processed.posts) {

@@ -331,7 +331,7 @@ export function processBatch(state, batchId, actor = 'owner') {
       : null;
     const credit = matchedPreview?.photo?.rightsAudit?.attributionRequired ? ` ${matchedPreview.photo.rightsAudit.attributionText}` : '';
     const sourceUrl = source?.url || '';
-    const disclosure = matchedPreview?.photo?.sourceProvenance?.origin === 'AI-generated' ? ' AI-sfeerbeeld; geen specifieke accommodatie.' : '';
+    const disclosure = matchedPreview?.photo?.sourceProvenance?.origin === 'AI-generated' ? ' Sfeerimpressie; geen specifieke accommodatie.' : '';
     const caption = `${topic.captionBody || `${topic.opening} ${fact}`} ${topic.captionCta}${sourceUrl ? ` Bron: ${sourceUrl}` : ''}${credit}${disclosure}`.replace(/\s+/g, ' ').trim();
     const sources = [
       ...(source ? [{
