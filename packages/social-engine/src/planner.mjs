@@ -50,8 +50,11 @@ export function planSlots(startDate, endDate, count, existing = [], settings=nul
 
 export function audiencePlan(total, walkerShare = 3, providerShare = 2) {
   const unit = walkerShare + providerShare || 1;
-  const walkers = Math.round(total * walkerShare / unit);
-  // Distribute provider posts throughout the batch instead of grouping them at the end.
-  return Array.from({length:total},(_,i) =>
-    Math.round((i+1)*walkers/total) > Math.round(i*walkers/total) ? 'walker' : 'provider');
+  const weeks = Math.max(1, Math.ceil(total / unit));
+  const plan = [];
+  for (let i = 0; i < weeks && plan.length < total; i += 1) {
+    for (let w = 0; w < walkerShare && plan.length < total; w += 1) plan.push('walker');
+    for (let p = 0; p < providerShare && plan.length < total; p += 1) plan.push('provider');
+  }
+  return plan;
 }
