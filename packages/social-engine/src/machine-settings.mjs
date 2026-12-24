@@ -34,9 +34,9 @@ export function autoAllowed(settings,state,now) {
   return !logs.some(x=>x.day===local.day)&&logs.filter(x=>x.week===local.week).length<settings.postsPerWeek;
 }
 export function machineEligible(post,settings,now,trigger,target) {
-  if(!Number.isFinite(Date.parse(settings.activatedAt))||!post.batchId||post.platforms?.length!==1||post.platforms[0]!=='instagram'||post.status!=='scheduled'||!Number.isFinite(Date.parse(post.scheduledAt))||Date.parse(post.scheduledAt)>now.getTime()||!Number.isFinite(Date.parse(post.instagramApproval?.at))||Date.parse(post.instagramApproval.at)<Date.parse(settings.activatedAt)||Date.parse(post.scheduledAt)<Date.parse(settings.activatedAt))return false;
+  if(!Number.isFinite(Date.parse(settings.activatedAt))||!post.batchId||post.platforms?.length!==1||post.platforms[0]!=='instagram'||post.status!=='scheduled'||!Number.isFinite(Date.parse(post.scheduledAt))||!Number.isFinite(Date.parse(post.instagramApproval?.at))||Date.parse(post.instagramApproval.at)<Date.parse(settings.activatedAt)||Date.parse(post.scheduledAt)<Date.parse(settings.activatedAt))return false;
   if(trigger==='manual')return settings.mode==='manual'&&post.id===target;
-  return settings.mode==='automatic'&&amsterdamTime(new Date(post.scheduledAt)).day===amsterdamTime(now).day;
+  return settings.mode==='automatic'&&Date.parse(post.scheduledAt)<=now.getTime()&&amsterdamTime(new Date(post.scheduledAt)).day===amsterdamTime(now).day;
 }
 export function allocateMix(total,mix) {
   const keys=['photo','carousel','graphic'];const result=Object.fromEntries(keys.map(k=>[k,Math.floor(total*mix[k]/100)]));
