@@ -8,6 +8,7 @@ import { optimizeCopy } from './copy.mjs';
 import { probeImage, renderImage } from './image.mjs';
 import { matchRelevantPhoto } from './match.mjs';
 import { topicsFor, TOPICS } from './content-pillars.mjs';
+import { stockRenderNames } from './automatic-stock.mjs';
 import { socialCaption } from './social-editorial.mjs';
 import { assessContentQuality, nearlySame, similarity } from './content-quality.mjs';
 import { assessWebsiteText } from './content-library.mjs';
@@ -73,6 +74,7 @@ export function createBatch(state, input, actor = 'owner') {
     postIds: [],
     missing: [],
     actor,
+    ...(actor === 'automatic-stock' ? {automaticRefill:true,rotationDays:21} : {}),
     createdAt: nowIso(),
     updatedAt: nowIso(),
   };
@@ -182,6 +184,7 @@ export function attachImageBank(state, batch) {
     const existing = state.media.find((row) => row.hash === image.hash || row.id === `bank:${image.id}`);
     if (existing) {
       if (!batch.mediaIds.includes(existing.id)) batch.mediaIds.push(existing.id);
+      if(existing.bankId===image.id&&existing.hash===image.hash)existing.originalPath=image.path;
       continue;
     }
     const media = {
@@ -216,11 +219,22 @@ export function attachImageBank(state, batch) {
   return batch.mediaIds.length;
 }
 
-function recentComparablePosts(state, batchId, created = []) {
+export function recentComparablePosts(state, batchId, created = [], now = new Date()) {
   const live = new Set(['pending_review', 'approved', 'scheduled', 'published_simulated', 'published']);
-  return [...state.posts, ...created].filter((item) => {
-    if (['needs_media', 'failed', 'rejected'].includes(item.status)) return false;
-    return item.batchId === batchId || live.has(item.status);
+  const batch=state.batches?.find(b=>b.id===batchId);
+  // Keep the existing permanent duplicate rules for manually generated batches.
+  if(!batch?.automaticRefill)return [...state.posts,...created].filter(item=>!['needs_media','failed','rejected'].includes(item.status)&&(item.batchId===batchId||live.has(item.status)));
+  const cutoff=now.getTime()-21*86400000;
+  const sources=new Map((state.contentLibrary||[]).map(s=>[s.sourceId,s.contentHash]));
+  const publicationTimes=new Map((state.publishLog||[]).map(l=>[l.postId,l.at]));
+  return [...state.posts,...created].filter(item=>{
+    if(['needs_media','failed','rejected'].includes(item.status))return false;
+    if(item.batchId===batchId)return true;
+    if(['published','published_simulated'].includes(item.status)){
+      const at=Date.parse(publicationTimes.get(item.id)||item.updatedAt||item.createdAt);
+      return !Number.isFinite(at)||at>=cutoff;
+    }
+    return Boolean(stockRenderNames(state,item,sources));
   });
 }
 
@@ -267,7 +281,11 @@ function* processBatchFlow(state, batchId, actor) {
   if (!photos.length) batch.missing.push('Geen foto’s aangeleverd.');
   if (mode !== 'website' && !texts.length) batch.missing.push('Geen teksten aangeleverd.');
   if (mode !== 'owner') {
-    const synced = syncContentLibrary(state, inventoryWebsiteContent());
+    const currentLibrary=inventoryWebsiteContent();
+    // Refilling should not invalidate the historical records of past posts.
+    const synced=batch.automaticRefill
+      ? (state.contentLibrary=currentLibrary,state.contentSyncedAt=nowIso(),{changed:[],stalePosts:[]})
+      : syncContentLibrary(state,currentLibrary);
     if (!state.contentLibrary.some((item) => item.socialEligible && item.language === (batch.language || 'nl'))) {
       batch.missing.push('Geen bruikbare websitecontent gevonden.');
     }

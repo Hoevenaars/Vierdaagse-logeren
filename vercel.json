@@ -360,12 +360,20 @@
     "api/social-instagram-cron.ts": {
       "includeFiles": "{packages/social-engine/**,src/data/**}",
       "maxDuration": 120
+    },
+    "api/social-stock-cron.ts": {
+      "includeFiles": "{packages/social-engine/**,src/data/**,public/brand/**}",
+      "maxDuration": 180
     }
   },
   "crons": [
     {
       "path": "/api/social-instagram-cron/",
       "schedule": "*/15 * * * *"
+    },
+    {
+      "path": "/api/social-stock-cron/",
+      "schedule": "5 8 * * *"
     }
   ]
 }

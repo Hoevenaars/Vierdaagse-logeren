@@ -46,6 +46,21 @@ export function createPublishDb(request = rest) {
       if (!rows?.[0]?.payload) throw new Error('Duurzame render ontbreekt.');
       return Buffer.from(rows[0].payload,'base64');
     },
+    async availableRenderNames(names) {
+      const unique=[...new Set(names)].filter(n=>typeof n==='string'&&/^[-a-zA-Z0-9._]+\.png$/.test(n)&&!n.includes('..'));
+      const found=new Set();
+      for(let i=0;i<unique.length;i+=40){
+        const ids=unique.slice(i,i+40).map(n=>'renders/'+n);
+        const rows=await request(MEDIA,{query:'?'+new URLSearchParams({id:'in.('+ids.join(',')+')',select:'id'})});
+        for(const row of rows||[])if(ids.includes(row.id))found.add(row.id.slice(8));
+      }
+      return found;
+    },
+    async putRender(name, bytes) {
+      if(typeof name!=='string'||!/^[-a-zA-Z0-9._]+\.png$/.test(name)||name.includes('..')||!Buffer.isBuffer(bytes)||bytes.length<8)throw Error('Ongeldige render.');
+      const row={id:'renders/'+name,kind:'renders',name,mime:'image/png',payload:bytes.toString('base64'),updated_at:stamp()};
+      await request(MEDIA,{method:'POST',prefer:'resolution=ignore-duplicates,return=minimal',body:row});
+    },
     async putAsset(id, bytes) {
       const row = {id,kind:'renders',name:id+'.jpg',mime:'image/jpeg',payload:bytes.toString('base64'),updated_at:stamp()};
       await request(MEDIA,{method:'POST',prefer:'resolution=ignore-duplicates,return=minimal',body:row});
