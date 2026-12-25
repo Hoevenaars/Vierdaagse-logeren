@@ -94,7 +94,7 @@ test('batch import, matching, review, approval and simulated publish', async () 
   assert.equal(new Set(photoPosts.map((post) => post.sourcePhotoId)).size <= photoPosts.length, true);
   assert.ok(photoPosts.length > 0);
   for (const post of photoPosts) {
-    assert.match(post.caption, /Sfeerimpressie; geen specifieke accommodatie\.$/);
+    assert.doesNotMatch(post.caption, /Sfeerimpressie; geen specifieke accommodatie/i);
     assert.doesNotMatch(post.caption, /AI-sfeerbeeld/i);
     assert.equal(state.media.find(photo => photo.id === post.sourcePhotoId).sourceProvenance.origin, 'AI-generated');
     assert.equal(post.rightsAudit.status, 'verified');

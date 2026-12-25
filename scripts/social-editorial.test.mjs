@@ -29,7 +29,7 @@ test('curated captions cover every topic without public website citations; photo
   const ownerPhoto={sourceProvenance:{origin:'AI-generated'},rightsAudit:{attributionRequired:true,attributionText:'Foto: Voorbeeld, CC BY 4.0, https://example.com/license'}};
   const caption=socialCaption(TOPICS[0],ownerPhoto);
   assert.ok(caption.includes(ownerPhoto.rightsAudit.attributionText));
-  assert.match(caption,/Sfeerimpressie; geen specifieke accommodatie\.$/);
+  assert.doesNotMatch(caption,/Sfeerimpressie|AI-sfeerbeeld/i);
 });
 
 test('each carousel slide renders legibly; public source label has no effect; internal source stays',async()=>{
@@ -72,7 +72,7 @@ test('a bank photo becomes a rights-checked carousel cover and regeneration pres
   assert.ok(post);assert.equal(post.status,'pending_review');
   assert.equal(post.sourcePhotoId,photo.id);assert.equal(post.slides[0].sourcePhotoId,photo.id);
   assert.equal(post.rightsStatus,'verified');
-  assert.match(post.caption,/Sfeerimpressie; geen specifieke accommodatie\.$/);
+  assert.doesNotMatch(post.caption,/Sfeerimpressie|AI-sfeerbeeld/i);
   assert.ok(post.sources.length);
   assert.doesNotMatch(post.caption,/\bBron:/i);
   approveBatchPost(state,post.id,'owner');

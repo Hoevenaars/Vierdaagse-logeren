@@ -60,6 +60,13 @@ export function withEditorialCopy(topic) {
 export function socialCaption(topic, photo = null, fallbackBody = '') {
   const body = topic.captionBody || fallbackBody;
   const credit = photo?.rightsAudit?.attributionRequired ? photo.rightsAudit.attributionText : '';
-  const disclosure = photo?.sourceProvenance?.origin === 'AI-generated' ? 'Sfeerimpressie; geen specifieke accommodatie.' : '';
-  return [body, topic.captionCta, credit, disclosure].map(s=>String(s||'').trim()).filter(Boolean).join('\n\n');
+  return [body, topic.captionCta, credit].map(s=>String(s||'').trim()).filter(Boolean).join('\n\n');
+}
+
+/** Remove only the legacy standalone editorial footer, never photo credits or other copy. */
+export function stripSfeerbeeldFooter(caption) {
+  const text=String(caption ?? '');
+  const lines=text.split(/\r?\n/);
+  const kept=lines.filter(line => !/^\s*(?:Sfeerimpressie; geen specifieke accommodatie\.?|(?:AI[- ]?)?sfeerbeeld\.?)\s*$/i.test(line));
+  return kept.length===lines.length ? text : kept.join('\n').replace(/\n{3,}/g,'\n\n').trim();
 }

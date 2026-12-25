@@ -111,7 +111,7 @@ function markPublished(state,post,job) {
 
 // Called under the same cross-instance DB lock as review/edit/scheduling.
 // One immutable job ID per post, including after edits/retries.
-export async function runUnifiedDue(state,{db,env=process.env,now=new Date(),fetchImpl=fetch,encode=toJpeg,sleep=ms=>new Promise(r=>setTimeout(r,ms)),currentSources,accountCheck=validateUnifiedInstagram,graphFactory=createGraphClient,allowPost=()=>true,policyCheck=async()=>{},allowFuture=false}={}) {
+export async function runUnifiedDue(state,{db,env=process.env,now=new Date(),fetchImpl=fetch,encode=toJpeg,sleep=ms=>new Promise(r=>setTimeout(r,ms)),currentSources,accountCheck=validateUnifiedInstagram,graphFactory=createGraphClient,allowPost=()=>true,policyCheck=async()=>{},allowFuture=false,allowAutomatic=false}={}) {
   const deadline=Date.now()+70000;
   const checkBudget=()=>{if(Date.now()>deadline) fail('Publicatietijdslimiet bereikt.');};
   requireLive(env); await policyCheck();
@@ -138,7 +138,7 @@ export async function runUnifiedDue(state,{db,env=process.env,now=new Date(),fet
         if(typeof path!=='string') fail('Render ontbreekt.');
         const name=basename(path); renders.set(name,await db.getRender(name));
       }
-      snapshot=assertPublicationApproval(state,post,path=>renders.get(basename(path)),currentSources);
+      snapshot=assertPublicationApproval(state,post,path=>renders.get(basename(path)),currentSources,{allowAutomatic});
     } catch {results.push({postId:post.id,status:'blocked',reason:'Goedkeuring, render, bron of rechten ongeldig.'});continue;}
     job={owner:randomUUID(),postId:post.id,accountId:verified.userId,approval:post.instagramApproval.hash,status:'preparing',assets:[],createdAt:iso()};
     if (!await db.insert(jobId,job)) {results.push({postId:post.id,status:'claimed'});continue;}
@@ -176,7 +176,7 @@ export async function runUnifiedDue(state,{db,env=process.env,now=new Date(),fet
       await waitReady(graph,container,sleep,checkBudget);
       // Recheck policy and activation before the irreversible call. A durable
       // publishing marker is written BEFORE sending it. Never replay it.
-      assertPublicationApproval(state,post,path=>renders.get(basename(path)),currentSources);
+      assertPublicationApproval(state,post,path=>renders.get(basename(path)),currentSources,{allowAutomatic});
       checkBudget(); requireLive(env); await policyCheck();
       job.status='publishing'; await db.saveJob(jobId,job);
       await policyCheck();
