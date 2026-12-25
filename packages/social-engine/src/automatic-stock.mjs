@@ -1,6 +1,7 @@
 import { basename } from 'node:path';
 import { amsterdamTime } from './machine-settings.mjs';
 import { AUTOMATIC_ACTOR, createAutomaticApproval } from './publish-approval.mjs';
+import { assessPhotoRights } from './rights.mjs';
 import { socialCaption, stripSfeerbeeldFooter, withEditorialCopy } from './social-editorial.mjs';
 
 const stockStatuses=new Set(['pending_review','approved']);
@@ -33,7 +34,7 @@ export async function normalizeStockCaptions(state,db,now=new Date()) {
     }
   }
 }
-function allowedWarnings(state,post,currentSources) {
+export function allowedWarnings(state,post,currentSources) {
   if(!post.warnings?.length)return true;
   if(!post.warnings.every(w=>sourceWarnings.has(w)))return false;
   // These two warnings describe source text, not the curated public copy. Only
@@ -84,4 +85,21 @@ export async function prepareNextAutomatic(state,{db,currentSources,now=new Date
     } catch { /* Invalid stock is never automatically sent; try the next item. */ }
   }
   return null;
+}
+
+/** Cheap preflight for counting usable stock; the publisher still verifies exact bytes. */
+export function stockRenderNames(state,post,currentSources){
+  if(!instagramStock(post)||!['pending_review','approved','scheduled'].includes(post.status)||post.instagramPublication||liveLog(state,post)||!Number.isInteger(post.contentVersion)||post.visualGate?.ok!==true||post.contentGate?.ok!==true||post.staleSource||!['photo','graphic','carousel'].includes(post.format))return null;
+  if(typeof post.caption!=='string'||!post.caption.trim()||post.caption.length>2200||!post.sources?.length||!allowedWarnings(state,post,currentSources))return null;
+  if(post.sources.some(s=>s.type==='website'&&(!s.contentHash||currentSources.get(s.sourceId)!==s.contentHash)))return null;
+  const ids=new Set([...(post.media||[]),...(post.sourcePhotoId?[post.sourcePhotoId]:[]),...(post.slides||[]).flatMap(s=>[...(s.media||[]),...(s.sourcePhotoId?[s.sourcePhotoId]:[])])]);
+  if(post.format==='photo'&&!post.sourcePhotoId)return null;
+  for(const id of ids){
+    const photo=state.media.find(m=>m.id===id);
+    if(!photo||!photo.hash||!assessPhotoRights(photo).ok||photo.rightsAudit?.license==='owner-fixture'||(photo.rightsAudit.attributionRequired&&!post.caption.includes(photo.rightsAudit.attributionText)))return null;
+  }
+  const slides=post.format==='carousel'?post.slides:[{renderPath:post.renderPath,visualGate:post.visualGate}];
+  if(!Array.isArray(slides)||(post.format==='carousel'?(slides.length<2||slides.length>5):slides.length!==1))return null;
+  if(slides.some((s,i)=>s.visualGate?.ok!==true||typeof s.renderPath!=='string'||!/^[-a-zA-Z0-9._]+\.png$/.test(basename(s.renderPath))||basename(s.renderPath).includes('..')||(post.format==='carousel'&&s.index!==i)))return null;
+  return slides.map(s=>basename(s.renderPath));
 }
