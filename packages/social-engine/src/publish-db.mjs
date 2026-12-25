@@ -1,5 +1,6 @@
 import { randomUUID } from 'node:crypto';
 import { rest, remoteStoreEnabled } from './remote-store.mjs';
+import { mediaBytes, mediaPayload } from './media-object-store.mjs';
 const TABLE = 'vierdaagse_social_studio';
 const MEDIA = 'vierdaagse_social_media';
 const LOCK = 'instagram:studio-lock:v1';
@@ -44,17 +45,17 @@ export function createPublishDb(request = rest) {
     async getRender(name) {
       const rows = await request(MEDIA,{query:filter('renders/'+name,{select:'payload'})});
       if (!rows?.[0]?.payload) throw new Error('Duurzame render ontbreekt.');
-      return Buffer.from(rows[0].payload,'base64');
+      return mediaBytes(rows[0].payload);
     },
     async putAsset(id, bytes) {
-      const row = {id,kind:'renders',name:id+'.jpg',mime:'image/jpeg',payload:bytes.toString('base64'),updated_at:stamp()};
+      const row = {id,kind:'renders',name:id+'.jpg',mime:'image/jpeg',payload:await mediaPayload(bytes,'image/jpeg'),updated_at:stamp()};
       await request(MEDIA,{method:'POST',prefer:'resolution=ignore-duplicates,return=minimal',body:row});
     },
     async getAsset(id) {
       const rows = await request(MEDIA,{query:filter(id,{select:'payload,mime'})});
       const row = rows?.[0];
       if (!row || row.mime !== 'image/jpeg') return null;
-      return Buffer.from(row.payload,'base64');
+      return mediaBytes(row.payload);
     },
   };
 }
