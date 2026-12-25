@@ -3,6 +3,7 @@ import { readFileSync } from 'node:fs';
 import { basename } from 'node:path';
 import { assessPhotoRights } from './rights.mjs';
 
+export const AUTOMATIC_ACTOR = 'automatic-policy';
 export const digest = bytes => createHash('sha256').update(bytes).digest('hex');
 const hashJson = value => digest(JSON.stringify(value));
 const fail = message => { throw new Error(message); };
@@ -47,14 +48,24 @@ export function recordPublicationSnapshot(state, post, actor, readRender = readF
   }
 }
 
-export function assertPublicationApproval(state, post, readRender, currentSources) {
-  if (post.status !== 'scheduled' || post.approvedContentVersion !== post.contentVersion || post.approvedRenderHash !== post.renderHash) fail('Goedkeuring of planning ontbreekt.');
-  if (post.instagramApproval?.actor !== 'owner' || post.instagramApproval.version !== post.contentVersion || !state.approvalLog?.some(a => a.user === 'owner' && a.action === 'approved' && a.postId === post.id && a.contentVersion === post.contentVersion)) fail('Nieuwe eigenaarsgoedkeuring vereist.');
-  if (!post.history?.some(h => h.actor === 'owner' && h.action === 'scheduled' && h.scheduledAt === post.scheduledAt)) fail('Eigenaar heeft niet ingepland.');
+export function createAutomaticApproval(state, post, readRender, currentSources, now) {
   const snapshot = publicationSnapshot(state, post, readRender);
-  if (hashJson(snapshot) !== post.instagramApproval.hash) fail('Goedgekeurde inhoud, beeld of rechten gewijzigd.');
+  assertCurrentSources(snapshot, currentSources);
+  return {hash:hashJson(snapshot),at:now.toISOString(),actor:AUTOMATIC_ACTOR,version:post.contentVersion};
+}
+
+function assertCurrentSources(snapshot, currentSources) {
   if (currentSources) for (const source of snapshot.sources.filter(s => s.type === 'website')) {
     if (!source.contentHash || currentSources.get(source.sourceId) !== source.contentHash) fail('Websitebron is gewijzigd of ontbreekt.');
   }
+}
+export function assertPublicationApproval(state, post, readRender, currentSources, {allowAutomatic=false}={}) {
+  if (post.status !== 'scheduled' || post.approvedContentVersion !== post.contentVersion || post.approvedRenderHash !== post.renderHash) fail('Goedkeuring of planning ontbreekt.');
+  const actor = post.instagramApproval?.actor;
+  if ((actor !== 'owner' && !(allowAutomatic && actor === AUTOMATIC_ACTOR)) || post.instagramApproval.version !== post.contentVersion || !state.approvalLog?.some(a => a.user === actor && a.action === 'approved' && a.postId === post.id && a.contentVersion === post.contentVersion)) fail('Nieuwe geldige goedkeuring vereist.');
+  if (!post.history?.some(h => h.actor === actor && h.action === 'scheduled' && h.scheduledAt === post.scheduledAt)) fail('Geldige planning ontbreekt.');
+  const snapshot = publicationSnapshot(state, post, readRender);
+  if (hashJson(snapshot) !== post.instagramApproval.hash) fail('Goedgekeurde inhoud, beeld of rechten gewijzigd.');
+  assertCurrentSources(snapshot, currentSources);
   return snapshot;
 }
