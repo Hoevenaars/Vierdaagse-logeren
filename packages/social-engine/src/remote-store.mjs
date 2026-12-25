@@ -4,6 +4,7 @@ import { existsSync, mkdirSync, readdirSync, readFileSync, writeFileSync } from 
 import { basename, dirname, extname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { mediaRoot } from './storage.mjs';
+import { mediaBytes, mediaPayload } from './media-object-store.mjs';
 import { isPrivateBankObjectName, privateBankObjectName, verifyPrivateBankBytes } from './private-bank.mjs';
 
 function currentStorePath() {
@@ -106,7 +107,7 @@ export async function hydrateRemoteStore({stateOnly=false}={}) {
     const dir = join(mediaRoot(), row.kind);
     mkdirSync(dir, { recursive: true });
     const path = join(dir, basename(row.name));
-    writeFileSync(path, Buffer.from(row.payload, 'base64'));
+    writeFileSync(path, await mediaBytes(row.payload));
   }
   return true;
 }
@@ -130,7 +131,7 @@ export async function hydratePrivateBankPhoto(photo, {
   if (!row || row.id !== id || row.name !== name || row.mime !== 'image/webp' || typeof row.payload !== 'string') {
     throw new Error('Duurzaam privébeeld ontbreekt.');
   }
-  const bytes = verifyPrivateBankBytes(photo, Buffer.from(row.payload, 'base64'));
+  const bytes = verifyPrivateBankBytes(photo, await mediaBytes(row.payload));
   mkdirSync(dirname(target), { recursive:true });
   writeFileSync(target, bytes);
   return true;
@@ -157,7 +158,7 @@ export async function persistRemoteStore(state,{stateOnly=false}={}) {
         kind: file.kind,
         name: file.name,
         mime: mimeFor(file.name),
-        payload: readFileSync(file.path).toString('base64'),
+        payload: await mediaPayload(readFileSync(file.path), mimeFor(file.name)),
         updated_at: new Date().toISOString(),
       },
     });
