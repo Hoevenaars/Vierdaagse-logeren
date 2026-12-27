@@ -1,0 +1,26 @@
+---
+import type { Locale } from '../i18n/ui';
+import { stayJumpLabel } from '../lib/content-dates.mjs';
+
+interface Props {
+  locale: Locale;
+}
+const { locale } = Astro.props;
+---
+<p class="stay-jump"><a href="#zoekverblijf">{stayJumpLabel(locale)}</a></p>
+<style>
+  .stay-jump { margin: 0.9rem 0 0; }
+  .stay-jump a {
+    display: inline-block;
+    color: var(--color-primary);
+    border: 1px solid #C9D8CE;
+    padding: 0.65rem 0.85rem;
+    border-radius: 0.5rem;
+    text-decoration: none;
+    font-weight: 500;
+  }
+  .stay-jump a:hover,
+  .stay-jump a:focus-visible {
+    text-decoration: underline;
+  }
+</style>

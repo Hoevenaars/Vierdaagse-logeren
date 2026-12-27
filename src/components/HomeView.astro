@@ -6,9 +6,13 @@ import { getLocalizedPath } from '../i18n/utils';
 import ProviderCta from './ProviderCta.astro';
 import WalkerSignup from './WalkerSignup.astro';
 import { walkerShortCopy } from '../lib/walker-short-copy';
+import ContentUpdated from './ContentUpdated.astro';
+import { contentUpdatedOn } from '../lib/content-dates.mjs';
 interface Props {locale:Locale}
 const {locale}=Astro.props;
 const c=walkerShortCopy[locale];
+const dateModified=contentUpdatedOn(Astro.url.pathname);
+const pageUrl=new URL(locale==='nl'?'/':`/${locale}/`, Astro.site).href;
 // Static build checks avoid broken images and external hotlinks. Only publish
 // assets after the intended commercial use has been cleared with rights holders.
 const photo='/images/zevenheuvelenweg.webp';
@@ -21,6 +25,14 @@ en:{first:'Find your place to stay for the Nijmegen',accent:'Four Days Marches 2
 de:{first:'Finde deinen Schlafplatz für die Nijmegener',accent:'Vierdaagse 2027',event:'20.–23. Juli 2027 · Nijmegen',link:'Offizielle Veranstaltungsinformationen',service:'Unabhängige Unterkunftshilfe',benefits:['Unterkünfte in und um Nijmegen','Für Einzelwanderer und Gruppen','Kostenlos und unverbindlich']}
 }[locale];
 ---
+{dateModified && <script type="application/ld+json" set:html={JSON.stringify({
+  '@context':'https://schema.org',
+  '@type':'WebPage',
+  name:h.first+' '+h.accent,
+  inLanguage:locale,
+  url:pageUrl,
+  dateModified
+})} />}
 <section class:list={['landing-hero',hasPhoto&&'has-photo']} aria-labelledby="hero-title">
  {hasPhoto && <img class="hero-photo" src={photo} alt="" width="1200" height="675" fetchpriority="high" decoding="async" aria-hidden="true"/>}
  <div class="hero-inner">
@@ -52,6 +64,7 @@ de:{first:'Finde deinen Schlafplatz für die Nijmegener',accent:'Vierdaagse 2027
   <a href={getLocalizedPath('/particuliere-verhuur',locale)}>{locale==='nl'?'Gastgezin en particulier verblijf':locale==='de'?'Gastfamilie und Privatunterkunft':'Host families and private stays'}</a>
  </nav>
  <ProviderCta locale={locale} compact={true}/>
+ {dateModified && <ContentUpdated locale={locale} date={dateModified} />}
 </div>
 <style>
 .landing-hero{position:relative;isolation:isolate;overflow:hidden;background:#143d30;color:#fff}

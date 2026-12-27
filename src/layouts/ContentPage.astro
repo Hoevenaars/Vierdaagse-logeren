@@ -2,8 +2,11 @@
 import BaseLayout from '../layouts/BaseLayout.astro';
 import AlertCapture from '../components/AlertCapture.astro';
 import ProviderCta from '../components/ProviderCta.astro';
+import ContentUpdated from '../components/ContentUpdated.astro';
+import StayJump from '../components/StayJump.astro';
 import type { Locale } from '../i18n/ui';
 import { canonicalPagePath } from '../lib/seo-policy.mjs';
+import { contentUpdatedOn, pagePath } from '../lib/content-dates.mjs';
 
 interface Props {
   title: string;
@@ -17,13 +20,20 @@ interface Props {
 const { title, description, locale, h1, hideLead = false, article = false, defaultStay } = Astro.props;
 const pageUrl = new URL(canonicalPagePath(Astro.url.pathname), Astro.site).href;
 const homeUrl = new URL(locale === 'nl' ? '/' : `/${locale}/`, Astro.site).href;
+const dateModified = contentUpdatedOn(Astro.url.pathname);
+const jumpToForm = pagePath(Astro.url.pathname) === '/hotels-bb' && !hideLead;
 ---
 
 <BaseLayout title={title} description={description} locale={locale}>
   <script type="application/ld+json" set:html={JSON.stringify({'@context':'https://schema.org','@type':'BreadcrumbList',itemListElement:[{'@type':'ListItem',position:1,name:'Vierdaagse Logeren',item:homeUrl},{'@type':'ListItem',position:2,name:h1,item:pageUrl}]})} />
-  {article && <script type="application/ld+json" set:html={JSON.stringify({'@context':'https://schema.org','@type':'Article',headline:h1,description,inLanguage:locale,mainEntityOfPage:pageUrl,author:{'@type':'Organization',name:'Vierdaagse Logeren',url:new URL('/over-ons/',Astro.site).href},publisher:{'@type':'Organization',name:'Vierdaagse Logeren',url:Astro.site?.href},dateModified:'2026-12-03'})}/>}
+  {article && dateModified && <script type="application/ld+json" set:html={JSON.stringify({'@context':'https://schema.org','@type':'Article',headline:h1,description,inLanguage:locale,mainEntityOfPage:pageUrl,author:{'@type':'Organization',name:'Vierdaagse Logeren',url:new URL('/over-ons/',Astro.site).href},publisher:{'@type':'Organization',name:'Vierdaagse Logeren',url:Astro.site?.href},dateModified})}/>}
+  {!article && dateModified && <script type="application/ld+json" set:html={JSON.stringify({'@context':'https://schema.org','@type':'WebPage',name:h1,description,inLanguage:locale,url:pageUrl,dateModified})}/>}
   <article class="content-page">
-    <header class="reading-heading"><h1>{h1}</h1></header>
+    <header class="reading-heading">
+      <h1>{h1}</h1>
+      {jumpToForm && <StayJump locale={locale} />}
+      {dateModified && <ContentUpdated locale={locale} date={dateModified} />}
+    </header>
     <div class="reading-content"><slot /></div>
     {!hideLead && !/\/(?:privacy|contact|over-ons|blarenzorg)\/?$/.test(Astro.url.pathname) && <AlertCapture locale={locale} defaultStay={defaultStay}/>}
     {!/\/(?:privacy|contact|over-ons|blarenzorg|verblijf-aanbieden)\/?$/.test(Astro.url.pathname) && <ProviderCta locale={locale}/>}
