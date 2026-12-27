@@ -3,6 +3,7 @@ import type { Locale } from '../i18n/ui';
 import { getLocalizedPath } from '../i18n/utils';
 import { walkerShortCopy, stayValues, type StayValue } from '../lib/walker-short-copy';
 import SignupResult from './SignupResult.astro';
+import PartnerCampaign from './PartnerCampaign.astro';
 interface Props {locale:Locale; defaultStay?:StayValue; standalone?:boolean; quiet?:boolean}
 const {locale,defaultStay,standalone=false,quiet=false}=Astro.props;
 const c=walkerShortCopy[locale];
@@ -32,6 +33,7 @@ const Heading=standalone?'h1':'h2';
     </form>
   </div>
   <SignupResult kind="walker" locale={locale} />
+  <PartnerCampaign placement="confirmation"/>
 </section>
 <style>
 .walker-signup{box-sizing:border-box;min-width:0;background:#fff;border:1px solid #E5DED0;border-radius:1.15rem;padding:clamp(1.05rem,3vw,1.8rem);box-shadow:0 10px 32px #04342c0a;scroll-margin-top:1rem;color:var(--color-text-dark)}
@@ -61,6 +63,7 @@ document.querySelectorAll<HTMLElement>('[data-walker-signup]').forEach(root=>{
    root.querySelector<HTMLElement>('[data-signup-content]')!.hidden=true;
    const success=root.querySelector<HTMLElement>('[data-signup-success]')!;
    success.hidden=false;success.focus();
+   (window as Window & { vierdaagseShowConfirmationCampaign?: () => void }).vierdaagseShowConfirmationCampaign?.();
   }catch{status.textContent=form.dataset.error||'Error';button.disabled=false;status.focus();}
  });
 });

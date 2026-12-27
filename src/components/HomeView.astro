@@ -5,6 +5,7 @@ import type { Locale } from '../i18n/ui';
 import { getLocalizedPath } from '../i18n/utils';
 import ProviderCta from './ProviderCta.astro';
 import WalkerSignup from './WalkerSignup.astro';
+import PartnerCampaign from './PartnerCampaign.astro';
 import { walkerShortCopy } from '../lib/walker-short-copy';
 import ContentUpdated from './ContentUpdated.astro';
 import { contentUpdatedOn } from '../lib/content-dates.mjs';
@@ -48,7 +49,7 @@ de:{first:'Finde deinen Schlafplatz für die Nijmegener',accent:'Vierdaagse 2027
       </div>
     </div>
   </div>
-  <div class="form-wrap"><WalkerSignup locale={locale}/><p class="guide-link"><a href={getLocalizedPath('/gids/overnachten',locale)}>{c.info} →</a></p></div>
+  <div class="form-wrap"><WalkerSignup locale={locale}/><PartnerCampaign placement="homepage"/><p class="guide-link"><a href={getLocalizedPath('/gids/overnachten',locale)}>{c.info} →</a></p></div>
  </div>
 </section>
 <div class="landing-below">
