@@ -4,15 +4,30 @@ import { getLocalizedPath } from '../i18n/utils';
 import { providerCopy, providerTypes } from '../lib/provider-copy';
 import DemandStats from './DemandStats.astro';
 import SignupResult from './SignupResult.astro';
+import ContentUpdated from './ContentUpdated.astro';
+import { canonicalPagePath } from '../lib/seo-policy.mjs';
+import { contentUpdatedOn } from '../lib/content-dates.mjs';
 interface Props { locale: Locale }
 const { locale } = Astro.props;
 const c = providerCopy[locale];
+const dateModified = contentUpdatedOn(Astro.url.pathname);
+const pageUrl = new URL(canonicalPagePath(Astro.url.pathname), Astro.site).href;
 ---
+{dateModified && <script type="application/ld+json" set:html={JSON.stringify({
+  '@context':'https://schema.org',
+  '@type':'WebPage',
+  name:c.headline,
+  description:c.description,
+  inLanguage:locale,
+  url:pageUrl,
+  dateModified
+})} />}
 <article class="provider-landing">
   <header>
     <h1>{c.headline}</h1>
     <p class="lead">{c.subheadline}</p>
     <p><a class="primary" href="#aanmelden" data-provider-cta-link>{c.cta}</a></p>
+    {dateModified && <ContentUpdated locale={locale} date={dateModified} />}
   </header>
   <DemandStats locale={locale} />
   <ul class="usps">{c.usps.map(item => <li>{item}</li>)}</ul>

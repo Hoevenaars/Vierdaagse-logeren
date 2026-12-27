@@ -1,0 +1,19 @@
+---
+import type { Locale } from '../i18n/ui';
+import { updatedLabel } from '../lib/content-dates.mjs';
+
+interface Props {
+  locale: Locale;
+  date: string;
+}
+const { locale, date } = Astro.props;
+---
+<p class="content-updated"><time datetime={date}>{updatedLabel(date, locale)}</time></p>
+<style>
+  .content-updated {
+    margin: 0.85rem 0 0;
+    font-size: 0.82rem;
+    line-height: 1.5;
+    color: #526058;
+  }
+</style>

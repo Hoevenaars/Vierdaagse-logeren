@@ -2,6 +2,7 @@ import assert from 'node:assert/strict';
 import { readFileSync, readdirSync, existsSync } from 'node:fs';
 import { join } from 'node:path';
 import { CAMPING_CITY_SLUGS, canonicalPagePath, isIndexablePath } from '../src/lib/seo-policy.mjs';
+import { contentUpdatedOn, updatedLabel, localeFromPath, stayJumpLabel } from '../src/lib/content-dates.mjs';
 
 const root = 'dist';
 const site = 'https://www.vierdaagselogeren.nl';
@@ -109,6 +110,30 @@ assert.ok(!unique.has(site + '/campings/hatertse-weide-nijmegen/'), 'Unverified 
 const nijmegen = metadata(htmlAt('/campings/nijmegen/'));
 assert.match(nijmegen.title ?? '', /Camping Nijmegen/i);
 assert.ok(!nijmegen.meta.some(x => x.name === 'robots' && x.content?.includes('noindex')), 'Dutch Nijmegen camping page must be indexable');
+
+for (const loc of unique) {
+  const path = new URL(loc).pathname;
+  const html = htmlAt(path);
+  const expected = contentUpdatedOn(path);
+  const modified = [...html.matchAll(/"dateModified"\s*:\s*"([^"]+)"/g)].map(m => m[1]);
+  if (expected) {
+    assert.ok(modified.includes(expected), 'Missing matching dateModified on ' + loc);
+    assert.ok(modified.every(value => value === expected), 'Conflicting dateModified on ' + loc);
+    assert.match(html, new RegExp(updatedLabel(expected, localeFromPath(path)).replace(/[.*+?^${}()|[\]\\]/g, '\\$&')), 'Missing visible update date on ' + loc);
+  } else {
+    assert.equal(modified.length, 0, 'Unexpected dateModified on undated page ' + loc);
+  }
+}
+
+for (const prefix of ['', '/en', '/de']) {
+  for (const path of [prefix + '/campings/', prefix + '/hotels-bb/']) {
+    const html = htmlAt(path);
+    const locale = localeFromPath(path);
+    assert.match(html, /href="#zoekverblijf"/, 'Missing stay jump on ' + path);
+    assert.match(html, new RegExp(stayJumpLabel(locale)), 'Missing stay jump label on ' + path);
+    assert.match(html, /id="zoekverblijf"/, 'Missing existing stay form on ' + path);
+  }
+}
 
 const duplicateTitles = [...titles].filter(([, urls]) => urls.length > 1);
 if (duplicateTitles.length) console.warn('Duplicate title candidates:', JSON.stringify(duplicateTitles));
