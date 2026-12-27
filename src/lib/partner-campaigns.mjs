@@ -8,7 +8,7 @@ export const KERKLICHT_SEED = {
   id: 'kerklicht-2027',
   name: 'Kerklicht 2027',
   image_path: '/partner-campaigns/kerklicht-kaarslicht.webp',
-  image_alt: 'Kaarslichtconcert van Kerklicht in het Kerkje van Persingen',
+  image_alt: 'Strijkkwartet bij kaarslicht tijdens Kerklicht in het Kerkje van Persingen',
   label: 'Beleving in de regio',
   title: 'Dit wil ik met jou beleven.',
   description: 'Duizenden kaarsen, live muziek en een bijzondere avond in het historische Kerkje van Persingen.',
