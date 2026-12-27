@@ -1,6 +1,6 @@
 # Minimal owner admin
 
-/admin/ is now an owner-only signup inbox (walkers and providers). It deliberately does not include website editing, booking, marketing, user management, exporting or automated data sharing.
+/admin/ is an owner-only signup inbox (walkers and providers) with a compact Partnercampagnes section for temporary on-site partner notices. It deliberately does not include website editing, booking, user management, exporting or automated data sharing. Partnercampagnes store only campaign copy, schedule, placement and anonymous impression/click counts.
 
 Authentication: the existing GitHub OAuth app is used only for identity, with signed short-lived state, PKCE, a fixed callback and an immutable allowlisted owner ID. The access token stays server-side and is discarded after identity verification. Production-only server keys sign the 8-hour session and authorize access to the existing signup table. Anonymous visitors cannot read signup data or change its status without the server-side admin key. The only permitted admin mutation is status. No signup rows or public content are deleted or migrated.
 

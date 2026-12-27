@@ -12,6 +12,7 @@
   <link rel="stylesheet" href="/admin/admin-custom.css">
   <script type="module" src="/admin/brand.js"></script>
   <script src="/admin/aanmeldingen.js" defer></script>
+  <script src="/admin/partnercampagnes.js" defer></script>
 </head>
 <body>
   <header><div class="top">
@@ -42,7 +43,44 @@
         <button id="providers" class="tab" type="button" aria-pressed="false">Aanbieders <span id="provider-count">0</span></button>
         <button id="growth" class="tab" type="button" aria-pressed="false">Aanbiedersgroei</button>
         <button id="acquisition" class="tab" type="button" aria-pressed="false">Acquisitie</button>
+        <button id="campaigns" class="tab" type="button" aria-pressed="false">Partnercampagnes</button>
       </div>
+      <section id="campaigns-panel" hidden>
+        <p>Tijdelijke partneruitingen. Tellingen zijn anoniem: alleen vertoningen en klikken, zonder persoonsgegevens.</p>
+        <div id="campaign-rows" class="rows"></div>
+        <form id="campaign-form" class="campaign-form">
+          <h2>Campagne bewerken</h2>
+          <input type="hidden" name="id">
+          <label>Campagnenaam <input name="name" required maxlength="80"></label>
+          <label>Afbeelding <input name="image_path" maxlength="180" placeholder="/partner-campaigns/voorbeeld.webp"></label>
+          <label>Afbeeldingsbeschrijving <input name="image_alt" maxlength="140"></label>
+          <label>Label <input name="label" maxlength="60"></label>
+          <label>Titel <input name="title" required maxlength="120"></label>
+          <label>Omschrijving <textarea name="description" maxlength="400" rows="3"></textarea></label>
+          <label>Datumregel <input name="date_label" maxlength="80"></label>
+          <label>CTA-tekst <input name="cta_text" required maxlength="60"></label>
+          <label>Bestemmingslink <input name="destination_url" required maxlength="500"></label>
+          <label>Titel bevestigingspagina <input name="confirmation_title" maxlength="120"></label>
+          <label>Omschrijving bevestigingspagina <textarea name="confirmation_description" maxlength="400" rows="3"></textarea></label>
+          <label>CTA bevestigingspagina <input name="confirmation_cta" maxlength="60"></label>
+          <label>Link bevestigingspagina <input name="confirmation_url" maxlength="500"></label>
+          <div class="campaign-dates">
+            <label>Startdatum <input name="starts_at" type="datetime-local"></label>
+            <label>Einddatum <input name="ends_at" type="datetime-local"></label>
+          </div>
+          <fieldset>
+            <legend>Plaatsing</legend>
+            <label><input name="placement_homepage" type="checkbox"> Homepage</label>
+            <label><input name="placement_confirmation" type="checkbox"> Bevestigingspagina</label>
+          </fieldset>
+          <label class="campaign-toggle"><input name="enabled" type="checkbox"> Campagne aan</label>
+          <div class="campaign-actions">
+            <button class="primary" type="submit">Opslaan</button>
+            <button class="link-button" type="button" id="campaign-new">Nieuwe campagne</button>
+          </div>
+          <p id="campaign-status" role="status"></p>
+        </form>
+      </section>
       <section id="growth-panel" hidden>
         <div id="growth-summary" class="summary"></div>
         <div id="growth-matches" class="rows"></div>

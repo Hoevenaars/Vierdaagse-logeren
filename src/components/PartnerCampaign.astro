@@ -1,0 +1,163 @@
+---
+interface Props { placement: 'homepage' | 'confirmation' }
+const { placement } = Astro.props;
+---
+<div class="partner-campaign-slot" data-partner-campaign={placement} hidden></div>
+<style>
+  .partner-campaign-slot[hidden]{display:none!important}
+  .partner-campaign-slot{margin:0}
+</style>
+<script>
+  // @ts-nocheck
+  const END_FALLBACK = '2027-02-14T22:59:59.000Z';
+  const seed = {
+    id: 'kerklicht-2027',
+    homepage: {
+      id: 'kerklicht-2027',
+      placement: 'homepage',
+      label: 'Beleving in de regio',
+      title: 'Dit wil ik met jou beleven.',
+      description: 'Duizenden kaarsen, live muziek en een bijzondere avond in het historische Kerkje van Persingen.',
+      dateLabel: '12, 13 & 14 februari 2027',
+      cta: 'Ontdek Kerklicht',
+      href: 'https://kerklicht.nl/?utm_source=vierdaagselogeren&utm_medium=referral&utm_campaign=kerklicht_2027&utm_content=homepage_banner',
+      image: '/partner-campaigns/kerklicht-kaarslicht.webp',
+      imageAlt: 'Kaarslichtconcert van Kerklicht in het Kerkje van Persingen',
+      endsAt: END_FALLBACK,
+    },
+    confirmation: {
+      id: 'kerklicht-2027',
+      placement: 'confirmation',
+      label: '',
+      title: 'Ontdek meer in de regio Nijmegen.',
+      description: 'Beleef samen een bijzondere avond tijdens Kerklicht. Een intiem kaarslichtconcert in het historische Kerkje van Persingen.',
+      dateLabel: '',
+      cta: 'Bekijk Kerklicht',
+      href: 'https://kerklicht.nl/?utm_source=vierdaagselogeren&utm_medium=referral&utm_campaign=kerklicht_2027&utm_content=confirmation_banner',
+      image: '/partner-campaigns/kerklicht-kaarslicht.webp',
+      imageAlt: 'Kaarslichtconcert van Kerklicht in het Kerkje van Persingen',
+      endsAt: END_FALLBACK,
+    },
+  };
+
+  function active(campaign) {
+    if (!campaign?.endsAt) return true;
+    const end = Date.parse(campaign.endsAt);
+    return Number.isFinite(end) && Date.now() <= end;
+  }
+
+  function track(campaign, event) {
+    const body = JSON.stringify({ id: campaign.id, placement: campaign.placement, event });
+    try {
+      if (navigator.sendBeacon) {
+        navigator.sendBeacon('/api/partner-campaign-event', new Blob([body], { type: 'application/json' }));
+        return;
+      }
+    } catch {}
+    void fetch('/api/partner-campaign-event', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body, keepalive: true }).catch(() => undefined);
+  }
+
+  function render(slot, campaign) {
+    if (!campaign || !active(campaign)) {
+      slot.replaceChildren();
+      slot.hidden = true;
+      return;
+    }
+    const article = document.createElement('article');
+    article.className = 'partner-campaign partner-campaign--' + campaign.placement;
+    article.setAttribute('aria-label', campaign.title);
+    if (campaign.image) {
+      const img = document.createElement('img');
+      img.src = campaign.image;
+      img.alt = campaign.imageAlt || '';
+      img.width = 960;
+      img.height = 640;
+      img.loading = 'lazy';
+      img.decoding = 'async';
+      article.append(img);
+    }
+    const copy = document.createElement('div');
+    copy.className = 'partner-campaign-copy';
+    if (campaign.label) {
+      const label = document.createElement('p');
+      label.className = 'partner-campaign-label';
+      label.textContent = campaign.label;
+      copy.append(label);
+    }
+    const title = document.createElement('h2');
+    title.textContent = campaign.title;
+    copy.append(title);
+    if (campaign.description) {
+      const text = document.createElement('p');
+      text.textContent = campaign.description;
+      copy.append(text);
+    }
+    if (campaign.dateLabel) {
+      const date = document.createElement('p');
+      date.className = 'partner-campaign-date';
+      date.textContent = campaign.dateLabel;
+      copy.append(date);
+    }
+    const cta = document.createElement('a');
+    cta.className = 'partner-campaign-cta';
+    cta.href = campaign.href;
+    cta.rel = 'noopener';
+    cta.textContent = campaign.cta;
+    cta.addEventListener('click', () => track(campaign, 'click'));
+    copy.append(cta);
+    article.append(copy);
+    slot.replaceChildren(article);
+    slot.hidden = false;
+    track(campaign, 'impression');
+  }
+
+  async function load(slot) {
+    const placement = slot.getAttribute('data-partner-campaign');
+    if (placement !== 'homepage' && placement !== 'confirmation') return;
+    if (placement === 'confirmation' && slot.dataset.ready !== '1') return;
+    try {
+      const response = await fetch('/api/partner-campaigns?placement=' + placement, { headers: { Accept: 'application/json' } });
+      if (response.ok) {
+        const data = await response.json();
+        render(slot, Array.isArray(data.campaigns) ? data.campaigns[0] : null);
+        return;
+      }
+    } catch {}
+    render(slot, seed[placement]);
+  }
+
+  function boot() {
+    if (window.__vlPartnerCampaignBooted) return;
+    window.__vlPartnerCampaignBooted = true;
+    document.querySelectorAll('[data-partner-campaign="homepage"]').forEach(slot => { void load(slot); });
+  }
+
+  window.vierdaagseShowConfirmationCampaign = function () {
+    document.querySelectorAll('[data-partner-campaign="homepage"]').forEach(slot => {
+      slot.replaceChildren();
+      slot.hidden = true;
+    });
+    document.querySelectorAll('[data-partner-campaign="confirmation"]').forEach(slot => {
+      slot.dataset.ready = '1';
+      void load(slot);
+    });
+  };
+
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', boot);
+  else boot();
+</script>
+<style is:global>
+  .partner-campaign{display:grid;grid-template-columns:minmax(0,148px) minmax(0,1fr);gap:1rem;align-items:center;margin:1rem 0 0;padding:.85rem;border:1px solid #e4d7c4;border-radius:1rem;background:linear-gradient(180deg,#fffaf3,#f7efe3);color:#2b2118;box-shadow:0 8px 24px #3a24140d}
+  .partner-campaign img{display:block;width:100%;height:108px;object-fit:cover;border-radius:.7rem}
+  .partner-campaign-copy{min-width:0}
+  .partner-campaign-label{margin:0 0 .25rem;font-size:.72rem;letter-spacing:.08em;text-transform:uppercase;font-weight:700;color:#8a4b22}
+  .partner-campaign h2{margin:0 0 .3rem;font-family:var(--font-family-heading,Georgia,serif);font-size:1.15rem;line-height:1.2;font-weight:600;color:#2b2118}
+  .partner-campaign p{margin:0 0 .35rem;font-size:.86rem;line-height:1.45;color:#5a4638}
+  .partner-campaign-date{font-weight:600;color:#6d3d1d!important}
+  .partner-campaign-cta{display:inline-flex;align-items:center;justify-content:center;min-height:40px;margin-top:.2rem;padding:.45rem .9rem;border-radius:999px;background:#6d3d1d;color:#fff8ef;font-weight:700;font-size:.88rem;text-decoration:none}
+  .partner-campaign-cta:hover{background:#4e2b14}
+  .partner-campaign-cta:focus-visible{outline:2px solid #6d3d1d;outline-offset:3px}
+  .partner-campaign--confirmation{margin-top:1.15rem;background:#fff;border-color:#eadfce}
+  .form-wrap .partner-campaign{margin-top:.9rem}
+  @media(max-width:520px){.partner-campaign{grid-template-columns:1fr;gap:.7rem}.partner-campaign img{height:132px}}
+</style>
