@@ -1,0 +1,51 @@
+name: Rate limiter isolated checks
+
+on:
+  pull_request:
+    branches: [main]
+    paths:
+      - 'api/submit-*.ts'
+      - 'src/lib/public-form-limit.mjs'
+      - 'docs/security/public-form-limit*'
+      - 'scripts/public-form-limit*'
+      - 'package.json'
+      - '.github/workflows/rate-limit-checks.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    services:
+      postgres:
+        image: postgres:16
+        env:
+          POSTGRES_PASSWORD: local-only-test
+          POSTGRES_DB: local_limits
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U postgres"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 10
+    env:
+      PGHOST: 127.0.0.1
+      PGUSER: postgres
+      PGPASSWORD: local-only-test
+      PGDATABASE: local_limits
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - name: Validate SQL against isolated PostgreSQL
+        run: bash scripts/public-form-limit-sql-test.sh
+      - run: npm ci
+      - run: npm test
+      - run: npm run build
