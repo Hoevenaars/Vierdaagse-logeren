@@ -1,3 +1,4 @@
+import { publicFormGate } from '../src/lib/public-form-limit.mjs';
 // Vercel serverless function — verwerkt aanmeldingen van particuliere verhuur.
 // Vereist: environment variable RESEND_API_KEY (aan te maken via resend.com, gratis tier)
 // en OWNER_EMAIL (het e-mailadres waar meldingen naartoe moeten).
@@ -61,6 +62,9 @@ export default async function handler(request: Request): Promise<Response> {
         { status: 400, headers: { 'Content-Type': 'application/json' } }
       );
     }
+
+    const gate = await publicFormGate(request,'location');
+    if (gate) return gate;
 
     const apiKey = process.env.RESEND_API_KEY;
     const ownerEmail = process.env.OWNER_EMAIL;

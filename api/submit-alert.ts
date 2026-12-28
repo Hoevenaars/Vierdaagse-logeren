@@ -1,3 +1,4 @@
+import { publicFormGate } from '../src/lib/public-form-limit.mjs';
 import { z } from 'zod';
 import { notificationRecipients, renderNotification } from '../src/lib/form-mail.mjs';
 
@@ -25,6 +26,9 @@ export default async function handler(request: Request): Promise<Response> {
     if (parsed.data.website_hp) {
       return json({ success: true });
     }
+
+    const gate = await publicFormGate(request,'alert');
+    if (gate) return gate;
 
     const apiKey = process.env.RESEND_API_KEY;
     const ownerEmail = process.env.OWNER_EMAIL;
