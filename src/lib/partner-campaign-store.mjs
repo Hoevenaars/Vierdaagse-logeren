@@ -20,26 +20,13 @@ function headers(store, extra = {}) {
   };
 }
 
-function timeoutSignal(ms) {
-  if (typeof AbortSignal !== 'undefined' && typeof AbortSignal.timeout === 'function') {
-    try {
-      return AbortSignal.timeout(ms);
-    } catch {
-      // Sommige runtimes kennen AbortSignal.timeout niet of laten die aanroep mislukken.
-    }
-  }
-  const controller = new AbortController();
-  setTimeout(() => controller.abort(), ms);
-  return controller.signal;
-}
-
 export async function listCampaigns() {
   const store = db();
   if (!store) return { source: 'seed', rows: seedCampaigns() };
   const url = new URL(store.base + '/rest/v1/' + TABLE);
   url.searchParams.set('select', COLUMNS);
   url.searchParams.set('order', 'created_at.desc');
-  const response = await fetch(url, { headers: headers(store), redirect: 'error', signal: timeoutSignal(8000) });
+  const response = await fetch(url, { headers: headers(store) });
   if (response.status === 404 || response.status === 406) return { source: 'seed', rows: seedCampaigns() };
   if (!response.ok) {
     const body = await response.text().catch(() => '');
@@ -68,8 +55,6 @@ export async function recordCampaignHit(id, placement, kind) {
     method: 'POST',
     headers: headers(store, { 'Content-Type': 'application/json' }),
     body: JSON.stringify({ p_id: id, p_placement: placement, p_kind: kind }),
-    redirect: 'error',
-    signal: timeoutSignal(8000),
   });
   if (!response.ok) return false;
   const recorded = await response.json().catch(() => null);
@@ -85,8 +70,6 @@ export async function saveCampaign(row, { create = false } = {}) {
     method: create ? 'POST' : 'PATCH',
     headers: headers(store, { 'Content-Type': 'application/json', Prefer: 'return=representation' }),
     body: JSON.stringify(create ? row : { ...row, updated_at: new Date().toISOString() }),
-    redirect: 'error',
-    signal: timeoutSignal(8000),
   });
   if (!response.ok) throw new Error('save_failed');
   const rows = await response.json();
