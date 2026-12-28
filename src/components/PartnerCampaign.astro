@@ -9,37 +9,6 @@ const { placement } = Astro.props;
 </style>
 <script>
   // @ts-nocheck
-  const END_FALLBACK = '2027-02-14T22:59:59.000Z';
-  const seed = {
-    id: 'kerklicht-2027',
-    homepage: {
-      id: 'kerklicht-2027',
-      placement: 'homepage',
-      label: 'Beleving in de regio',
-      title: 'Dit wil ik met jou beleven.',
-      description: 'Duizenden kaarsen, live muziek en een bijzondere avond in het historische Kerkje van Persingen.',
-      dateLabel: '12, 13 & 14 februari 2027',
-      cta: 'Ontdek Kerklicht',
-      href: 'https://kerklicht.nl/?utm_source=vierdaagselogeren&utm_medium=referral&utm_campaign=kerklicht_2027&utm_content=homepage_banner',
-      image: '/partner-campaigns/kerklicht-kaarslicht.webp',
-      imageAlt: 'Strijkkwartet bij kaarslicht tijdens Kerklicht in het Kerkje van Persingen',
-      endsAt: END_FALLBACK,
-    },
-    confirmation: {
-      id: 'kerklicht-2027',
-      placement: 'confirmation',
-      label: '',
-      title: 'Ontdek meer in de regio Nijmegen.',
-      description: 'Beleef samen een bijzondere avond tijdens Kerklicht. Een intiem kaarslichtconcert in het historische Kerkje van Persingen.',
-      dateLabel: '',
-      cta: 'Bekijk Kerklicht',
-      href: 'https://kerklicht.nl/?utm_source=vierdaagselogeren&utm_medium=referral&utm_campaign=kerklicht_2027&utm_content=confirmation_banner',
-      image: '/partner-campaigns/kerklicht-kaarslicht.webp',
-      imageAlt: 'Strijkkwartet bij kaarslicht tijdens Kerklicht in het Kerkje van Persingen',
-      endsAt: END_FALLBACK,
-    },
-  };
-
   function active(campaign) {
     if (!campaign?.endsAt) return true;
     const end = Date.parse(campaign.endsAt);
@@ -123,7 +92,7 @@ const { placement } = Astro.props;
         return;
       }
     } catch {}
-    render(slot, seed[placement]);
+    render(slot, null);
   }
 
   function boot() {

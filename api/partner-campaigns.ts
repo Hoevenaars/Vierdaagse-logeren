@@ -13,5 +13,5 @@ export default async function handler(req: Request): Promise<Response> {
   const placement = new URL(req.url).searchParams.get('placement') || '';
   if (!PLACEMENTS.includes(placement)) return json({ error: 'Ongeldige plaatsing.' }, 400);
   const result = await publicCampaigns(placement);
-  return json({ campaigns: result.campaigns });
+  return json({ source: result.source, campaigns: result.campaigns });
 }

@@ -13,7 +13,7 @@ export default async function handler(req: Request): Promise<Response> {
   if (req.method !== 'POST') return json({ error: 'Method not allowed' }, 405);
   const origin = req.headers.get('origin');
   if (origin && origin !== new URL(req.url).origin) return json({ error: 'Invalid origin' }, 403);
-  if (!rateLimit('campaign:' + clientKey(req), 40, 10 * 60 * 1000)) return json({ success: true });
+  if (!rateLimit('campaign:' + clientKey(req), 40, 10 * 60 * 1000)) return json({ success: false, error: 'Too many requests' }, 429);
   try {
     const body = await req.json();
     const id = typeof body?.id === 'string' ? body.id : '';
@@ -22,9 +22,10 @@ export default async function handler(req: Request): Promise<Response> {
     if (!/^[a-z0-9][a-z0-9-]{1,62}$/.test(id) || !PLACEMENTS.includes(placement) || !kind) {
       return json({ error: 'Ongeldige telling.' }, 400);
     }
-    await recordCampaignHit(id, placement, kind);
+    const recorded = await recordCampaignHit(id, placement, kind);
+    if (!recorded) return json({ success: false }, 502);
     return json({ success: true });
   } catch {
-    return json({ success: true });
+    return json({ success: false }, 502);
   }
 }
