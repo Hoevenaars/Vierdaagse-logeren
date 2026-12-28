@@ -1,3 +1,4 @@
+import { publicFormGate } from '../src/lib/public-form-limit.mjs';
 import { z } from 'zod';
 import { sanitizeAttribution } from '../src/lib/lead-attribution.mjs';
 import { notificationRecipients, renderSignupConfirmation, renderSignupNotification } from '../src/lib/form-mail.mjs';
@@ -31,9 +32,11 @@ export default async function handler(req: Request): Promise<Response> {
     if(new TextEncoder().encode(raw).length>10000)return json({error:'Request too large'},413);
     const body=req.headers.get('content-type')?.includes('application/json') ? JSON.parse(raw) : Object.fromEntries(new URLSearchParams(raw));
     if(body?.website_hp)return json({success:true});
-    if(!String(process.env.VIERDAAGSE_DB_URL||'').includes('example.invalid') && !rateLimit(clientKey(req)))return json({error:'Too many requests'},429);
+    if(process.env.VIERDAAGSE_FORM_LIMIT_MODE!=='enforce' && !String(process.env.VIERDAAGSE_DB_URL||'').includes('example.invalid') && !rateLimit(clientKey(req)))return json({error:'Too many requests'},429);
     const parsed=schema.safeParse(body);
     if(!parsed.success)return json({error:'Invalid registration'},400);
+    const gate=await publicFormGate(req,'signup');
+    if(gate)return gate;
     const {privacy,website_hp,partner_contact,consent_version,accommodation_name,...data}=parsed.data;
     if(data.kind==='provider' && accommodation_name){
       data.message = [`Accommodatie: ${accommodation_name}`, data.message].filter(Boolean).join('\n');

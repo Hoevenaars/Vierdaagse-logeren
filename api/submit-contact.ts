@@ -1,3 +1,4 @@
+import { publicFormGate } from '../src/lib/public-form-limit.mjs';
 // Vercel serverless function — verwerkt algemene contactvragen (niet voor
 // locatie-aanmeldingen, zie submit-location.ts daarvoor).
 // Vereist dezelfde environment variables: RESEND_API_KEY en OWNER_EMAIL.
@@ -51,6 +52,9 @@ export default async function handler(request: Request): Promise<Response> {
         { status: 400, headers: { 'Content-Type': 'application/json' } }
       );
     }
+
+    const gate = await publicFormGate(request,'contact');
+    if (gate) return gate;
 
     const apiKey = process.env.RESEND_API_KEY;
     const ownerEmail = process.env.OWNER_EMAIL;
