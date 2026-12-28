@@ -6,6 +6,7 @@ import { inventoryWebsiteContent } from './content-library.mjs';
 import { syncSimulatedBatches } from './engine.mjs';
 import { SETTINGS_ID,machineSettings,autoAllowed,machineEligible } from './machine-settings.mjs';
 
+import { runDailyStories, alertStoryFailures } from './story-publisher.mjs';
 import { normalizeStockCaptions, prepareNextAutomatic } from './automatic-stock.mjs';
 
 export async function runScheduledInstagram({trigger='automatic',postId=null}={}) {
@@ -18,12 +19,12 @@ export async function runScheduledInstagram({trigger='automatic',postId=null}={}
     const settings=machineSettings(await db.get(SETTINGS_ID)),now=new Date();
     if(settings.mode!==trigger||settings.owner!==initial.owner)return [];
     if(trigger==='automatic') await normalizeStockCaptions(state,db,now);
-    if(trigger==='automatic'&&!autoAllowed(settings,state,now))return [];
     const policyCheck=async()=>{
       const latest=machineSettings(await db.get(SETTINGS_ID));
       if(latest.mode!==trigger||latest.owner!==settings.owner)throw Error('Machine gepauzeerd of instellingen gewijzigd.');
     };
     const env={...process.env,SOCIAL_PUBLICATION_NOT_BEFORE:new Date(Math.max(Date.parse(process.env.SOCIAL_PUBLICATION_NOT_BEFORE),Date.parse(settings.activatedAt))).toISOString()};
+    if(trigger==='automatic'&&!autoAllowed(settings,state,now))return runDailyStories(state,{db,currentSources,env,now,policyCheck});
     let target=postId;
     if(trigger==='automatic'){
       await policyCheck();
@@ -36,5 +37,6 @@ export async function runScheduledInstagram({trigger='automatic',postId=null}={}
     syncSimulatedBatches(state);
     return published;
   },undefined,{stateOnly:true});
+  if(trigger==='automatic')await alertStoryFailures(results.filter(r=>r.channel),{db});
   return {mode:trigger,results};
 }

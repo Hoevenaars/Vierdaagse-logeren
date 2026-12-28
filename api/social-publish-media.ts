@@ -1,5 +1,6 @@
 import { createPublishDb } from '../packages/social-engine/src/publish-db.mjs';
 import { validMediaSignature, liveUnifiedEnabled } from '../packages/social-engine/src/unified-publisher.mjs';
+import { storyAccount } from '../packages/social-engine/src/story-publisher.mjs';
 import { digest } from '../packages/social-engine/src/publish-approval.mjs';
 import { remoteStoreEnabled } from '../packages/social-engine/src/remote-store.mjs';
 
@@ -13,7 +14,8 @@ export default async function handler(req: any,res: any) {
   try {
     const db=createPublishDb();
     const job=await db.get(req.query.job);
-    if (!['processing','publishing'].includes(job?.status) || job.accountId!==process.env.SOCIAL_UNIFIED_ACCOUNT_ID) return res.status(404).end();
+    const account = String(req.query.job).startsWith('facebook-story-job:') ? storyAccount('facebook') : process.env.SOCIAL_UNIFIED_ACCOUNT_ID;
+    if (!account || !['processing','publishing'].includes(job?.status) || job.accountId!==account) return res.status(404).end();
     const asset=job.assets?.find((a: any)=>a.id===req.query.asset);
     if (!asset) return res.status(404).end();
     const bytes=await db.getAsset(asset.id);

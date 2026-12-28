@@ -5,8 +5,8 @@ import { assertPublicationApproval, digest } from './publish-approval.mjs';
 
 const ORIGIN = 'https://www.vierdaagselogeren.nl';
 const ID = /^\d{1,40}$/;
-const JOB = /^instagram-job:[a-zA-Z0-9-]{1,100}$/;
-const ASSET = /^instagram-asset:[a-zA-Z0-9-]{1,100}:[0-9]{1,2}$/;
+const JOB = /^(?:instagram|instagram-story|facebook-story)-job:[a-zA-Z0-9-]{1,100}$/;
+const ASSET = /^(?:instagram|instagram-story|facebook-story)-asset:[a-zA-Z0-9-]{1,100}:[0-9]{1,2}$/;
 const TTL = 15 * 60;
 const fail = message => { throw new Error(message); };
 const iso = () => new Date().toISOString();
