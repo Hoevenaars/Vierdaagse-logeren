@@ -4,7 +4,7 @@ export PGCONNECT_TIMEOUT=5
 psql -v ON_ERROR_STOP=1 -c 'create role anon; create role authenticated;'
 # Substitute only the policy hash with a fixture key; do not require any production secret.
 fixture_hash=$(printf '%s' 'local-limiter-key' | sha256sum | cut -d' ' -f1)
-sed "s/fbc4854b5c2170b0f319d12d4a9ccf9e1a11d7908d688f4f091e2c7915099802/$fixture_hash/g" docs/security/public-form-limit-migration.sql | psql -v ON_ERROR_STOP=1
+sed "s/fbc4854b5c2170b0f319d12d4a9ccf9e1a11d7908d688f4f091e2c7915099802/$fixture_hash/g" supabase/migrations/20261228221449_vierdaagse_form_limits.sql | psql -v ON_ERROR_STOP=1
 ip=$(printf 'a%.0s' {1..64})
 # Without the scoped admin header, anon cannot create a rate-limit row.
 if psql -v ON_ERROR_STOP=1 -c "set role anon; select public.vierdaagse_form_limit_take('signup','$ip');"; then

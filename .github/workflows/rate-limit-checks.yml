@@ -44,11 +44,6 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: "22"
-      - name: Generate migration filename using pinned Supabase CLI
-        run: |
-          npx --yes supabase@2.122.1 migration new --help
-          npx --yes supabase@2.122.1 migration new vierdaagse_form_limits
-          find supabase/migrations -maxdepth 1 -name '*_vierdaagse_form_limits.sql' -print
       - name: Validate SQL against isolated PostgreSQL
         run: bash scripts/public-form-limit-sql-test.sh
       - run: npm ci
