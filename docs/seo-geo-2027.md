@@ -2,7 +2,7 @@
 
 Competitive review, 2026-12-03:
 - Vierdaagsebed: established host-family specialist, official 4Daagse reference and Visit Nijmegen publicity, transition of ownership in 2026. Registration currently closed until January 2027. Public FAQ, host and walker routes, real experience stories, terms and transport guidance. 2026 rates are historical, not 2027 prices.
-- Sources: https://www.vierdaagsebed.nl/ ; /wandelaar/ ; /gastgezin/ ; /veelgestelde-vragen/ ; /faq/ ; /verhalen/ ; /algemene-voorwaarden/ ; https://www.4daagse.nl/praktisch/overnachting ; https://www.visitnijmegen.com/ontdek/nijmeegse-vierdaagse/vierdaagsebed
+- Sources: https://www.vierdaagsebed.nl/ ; /wandelaar/ ; /gastgezin/ ; /veelgestelde-vragen/ ; /faq/ ; /verhalen/ ; /algemene-voorwaarden/ ; https://www.4daagse.nl/meedoen/de-4daagseweek/regel-tijdig-een-plek-om-te-overnachten ; https://www.visitnijmegen.com/ontdek/nijmeegse-vierdaagse/vierdaagsebed
 - Differentiation: free, non-binding lead capture for all accommodation types, no platform commission, no payment or reservation on site, direct agreement after separate consent. No copying competitor text, images or testimonials.
 - Source-backed 2027 event facts and provider references. References are not registrations or proof of vacancies. Refresh periodically. Buitengast affiliation explicitly disclosed; alphabetical listing.
 - NL/EN/DE content, canonical/hreflang, crawlable links, sitemap excludes unverified legacy listings and obsolete comparison. Area pages retained. No paid-placement or fabricated claims.
