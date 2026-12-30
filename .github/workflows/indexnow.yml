@@ -1,0 +1,53 @@
+name: IndexNow na productiedeploy
+
+# Draait pas nadat Vercel een productiedeploy als geslaagd meldt, zodat het
+# key-bestand al live is. Preview-deploys worden overgeslagen. Een fout bij
+# IndexNow mag de site-deploy niet raken: het submit-script eindigt altijd met 0.
+on:
+  deployment_status:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: indexnow-production
+  cancel-in-progress: false
+
+jobs:
+  notify:
+    if: github.event_name == 'workflow_dispatch' || (github.event.deployment_status.state == 'success' && github.event.deployment.environment == 'Production')
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+          ref: ${{ github.event.deployment.sha || github.sha }}
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+
+      - name: Vorige sitemap-vingerafdruk terughalen
+        uses: actions/cache/restore@v4
+        with:
+          path: .indexnow-snapshot.json
+          key: indexnow-snapshot-${{ github.run_id }}
+          restore-keys: |
+            indexnow-snapshot-
+
+      - name: IndexNow informeren over nieuwe of gewijzigde URL's
+        env:
+          INDEXNOW_ENVIRONMENT: ${{ github.event.deployment.environment || 'Production' }}
+          INDEXNOW_STATE: ${{ github.event.deployment_status.state || 'success' }}
+          INDEXNOW_SHA: ${{ github.event.deployment.sha || github.sha }}
+          INDEXNOW_MANUAL: ${{ github.event_name == 'workflow_dispatch' && '1' || '' }}
+        run: node scripts/indexnow-submit.mjs
+
+      - name: Sitemap-vingerafdruk bewaren
+        if: hashFiles('.indexnow-snapshot.json') != ''
+        uses: actions/cache/save@v4
+        with:
+          path: .indexnow-snapshot.json
+          key: indexnow-snapshot-${{ github.run_id }}
