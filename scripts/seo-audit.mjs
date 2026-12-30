@@ -3,6 +3,7 @@ import { readFileSync, readdirSync, existsSync } from 'node:fs';
 import { join } from 'node:path';
 import { CAMPING_CITY_SLUGS, canonicalPagePath, isIndexablePath } from '../src/lib/seo-policy.mjs';
 import { contentUpdatedOn, updatedLabel, localeFromPath, stayJumpLabel } from '../src/lib/content-dates.mjs';
+import { INDEXNOW_KEY, INDEXNOW_KEY_FILE } from '../src/lib/indexnow.mjs';
 
 const root = 'dist';
 const site = 'https://www.vierdaagselogeren.nl';
@@ -14,6 +15,9 @@ assert.match(robots, /^Disallow: \/admin\$$/m);
 assert.match(robots, /^Disallow: \/studio\$$/m);
 assert.match(robots, /^Disallow: \/api\$$/m);
 assert.match(robots, /^Sitemap: https:\/\/www\.vierdaagselogeren\.nl\/sitemap-index\.xml$/m);
+assert.equal(existsSync(join(root, INDEXNOW_KEY_FILE)), true, 'IndexNow key file missing from build');
+assert.equal(read(join(root, INDEXNOW_KEY_FILE)), INDEXNOW_KEY, 'IndexNow key file body must be exactly the key');
+assert.equal(robots.includes('Disallow: /' + INDEXNOW_KEY_FILE), false, 'robots.txt must not block the IndexNow key file');
 
 const vercel = JSON.parse(read('vercel.json'));
 assert.equal(vercel.trailingSlash, true, 'Vercel must redirect to trailing-slash URLs');

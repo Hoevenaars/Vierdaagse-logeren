@@ -24,3 +24,6 @@ brand/.trace-work/
 
 # local social studio store
 .data/
+
+# IndexNow deploy snapshot (GitHub Actions cache only)
+.indexnow-snapshot.json
