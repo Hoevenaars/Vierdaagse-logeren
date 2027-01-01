@@ -1,5 +1,7 @@
 import { randomUUID } from 'node:crypto';
 import { basename } from 'node:path';
+import { fileURLToPath } from 'node:url';
+import { missingGlyphs } from './font-glyphs.mjs';
 import { assertPublicationApproval, digest } from './publish-approval.mjs';
 import { createGraphClient, signedMediaUrl, dashboardInfrastructureEnabled } from './unified-publisher.mjs';
 import { validateUnifiedInstagram, UNIFIED_GRAPH_HOST, UNIFIED_GRAPH_VERSION } from './instagram-unified.mjs';
@@ -19,17 +21,38 @@ export function storyAccount(channel,env=process.env) {
   if(channel==='facebook')return ID.test(env.SOCIAL_FACEBOOK_PAGE_ID||'')&&env.META_FACEBOOK_PAGE_ACCESS_TOKEN?env.SOCIAL_FACEBOOK_PAGE_ID:null;
   return null;
 }
+const STORY_FONT=fileURLToPath(new URL('../fonts/Inter-SemiBold.ttf',import.meta.url));
+const STORY_CREDIT_FONT=fileURLToPath(new URL('../fonts/Inter-Regular.ttf',import.meta.url));
+
+async function storyText(sharp,text,size,top,{credit=false}={}) {
+  const fontfile=credit?STORY_CREDIT_FONT:STORY_FONT;
+  const clean=String(text).normalize('NFC').trim();
+  if(!clean||missingGlyphs(clean,fontfile).length)fail();
+  // Use bundled fonts explicitly; SVG text with a system-family fallback
+  // produced missing-glyph boxes in the serverless runtime.
+  const {data,info}=await sharp({text:{
+    text:'<span foreground="#ffffff">'+xml(clean)+'</span>',
+    font:credit?'Inter '+size:'Inter Semi-Bold '+size,
+    fontfile,rgba:true,dpi:72
+  }}).png().toBuffer({resolveWithObject:true});
+  if(info.width>960||info.height>size+8||!info.width||!info.height)fail();
+  return {input:data,left:Math.floor((1080-info.width)/2),top};
+}
 export async function storyJpeg(bytes,attribution=[]) {
   const {default:sharp}=await import('sharp');
   // Full original render is preserved (no cropped text or branding).
   const art=await sharp(bytes,{limitInputPixels:25000000}).rotate().resize(1000,1060,{fit:'inside'}).flatten({background:'#ffffff'}).png().toBuffer({resolveWithObject:true});
   // Required attribution must be legible in the Story itself, not just feed caption.
-  const lines=attribution.flatMap(s=>String(s).match(/.{1,55}(?:\s|$)|.{1,55}/g)||[]);
+  const lines=attribution.flatMap(s=>String(s).match(/.{1,55}(?:\s|$)|.{1,55}/g)||[]).map(s=>s.trim()).filter(Boolean);
   if(lines.length>5)fail();
-  const credit=lines.map((s,i)=>'<text x="540" y="'+(1580+i*30)+'" font-size="24">'+xml(s.trim())+'</text>').join('');
   const brand=loadBrandConfig();
-  const overlay=Buffer.from('<svg xmlns="http://www.w3.org/2000/svg" width="1080" height="1920"><g fill="#ffffff" font-family="sans-serif" text-anchor="middle"><text x="540" y="350" font-size="38" font-weight="bold">'+xml(brand.storyHeadline)+'</text><text x="540" y="1530" font-size="40" font-weight="bold">'+xml(brand.displayDomain)+'</text>'+credit+'</g></svg>');
-  const output=await sharp({create:{width:1080,height:1920,channels:3,background:'#183e30'}}).composite([{input:art.data,left:Math.floor((1080-art.info.width)/2),top:Math.floor(940-art.info.height/2)},{input:overlay}]).jpeg({quality:88}).toBuffer();
+  const layers=[
+    {input:art.data,left:Math.floor((1080-art.info.width)/2),top:Math.floor(940-art.info.height/2)},
+    await storyText(sharp,brand.storyHeadline,38,312),
+    await storyText(sharp,brand.displayDomain,40,1490)
+  ];
+  for(let i=0;i<lines.length;i++)layers.push(await storyText(sharp,lines[i],24,1556+i*30,{credit:true}));
+  const output=await sharp({create:{width:1080,height:1920,channels:3,background:'#183e30'}}).composite(layers).jpeg({quality:88}).toBuffer();
   if(output.length>8*1024*1024)fail();
   return output;
 }
@@ -81,7 +104,7 @@ export async function runDailyStories(state,{db,env=process.env,now=new Date(),c
   for(const channel of channels){
     const accountId=storyAccount(channel,env);
     if(!accountId){results.push(report(post,channel,null,'not_configured'));continue;}
-    const jobId=channel+'-story-job:'+post.id,assetId=channel+'-story-asset:'+post.id+':0';
+    const jobId=channel+'-story-job:'+post.id,assetId=channel+'-story-asset:'+post.id+':1';
     let job=await db.get(jobId);
     if(job&&(job.accountId!==accountId||job.approval!==feedJob.approval)){results.push(report(post,channel,job,'blocked'));continue;}
     if(job&&(!['failed_pre_publish','preparing','processing'].includes(job.status)||job.attempts>=3)){results.push(report(post,channel,job));continue;}
@@ -100,7 +123,7 @@ export async function runDailyStories(state,{db,env=process.env,now=new Date(),c
       job.attempts++;job.status='preparing';await db.saveJob(jobId,job);
       attempted=true;
       if(channel==='instagram')await graph.quota(accountId);
-      // Reuse the immutable asset if a prior attempt was interrupted.
+      // Reuse an immutable v2 asset if interrupted. Slot 0 used the old SVG text renderer.
       let bytes=await db.getAsset(assetId);
       if(!bytes){bytes=await encode(art.bytes,art.attribution);await db.putAsset(assetId,bytes);}
       const stored=await db.getAsset(assetId);
