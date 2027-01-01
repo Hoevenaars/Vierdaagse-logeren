@@ -30,7 +30,7 @@ export default async function handler(req: any, res: any) {
       return res.status(200).end(data);
     }
     await ensureStudioStore({stateOnly:true});
-    const media = readState().media.find((row) => row.id === id);
+    const media = readState().media.find((row: any) => row.id === id);
     if (!media) return res.status(404).json({ error: 'Bestand niet gevonden.' });
     let data: Buffer;
     if (remoteStoreEnabled()) {

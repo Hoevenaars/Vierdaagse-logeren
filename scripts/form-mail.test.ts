@@ -24,7 +24,7 @@ function post(path: string, body: object) {
 }
 
 async function capture(run: () => Promise<Response>) {
-  const sent: Array<{ to?: string[]; html?: string; text?: string; subject?: string }> = [];
+  const sent: Array<{ to?: string[]; html?: string; text?: string; subject?: string; reply_to?: string }> = [];
   const previous = globalThis.fetch;
   globalThis.fetch = async (input, init) => {
     const url = String(input);

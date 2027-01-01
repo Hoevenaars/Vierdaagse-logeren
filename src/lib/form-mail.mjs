@@ -90,6 +90,21 @@ const chrome = {
   de: { footer: 'Unabhängige Unterkunftshilfe für Wanderer.', logo: 'Vierdaagse Logeren, zur Website', reply: 'Absender antworten' },
 };
 
+/**
+ * @param {{
+ *   title: string,
+ *   intro?: string,
+ *   fields?: Array<{ label: string, value?: unknown }>,
+ *   note?: string,
+ *   replyTo?: string,
+ *   replyLabel?: string,
+ *   actions?: Array<{ href: string, label: string }>,
+ *   pointsTitle?: string,
+ *   points?: string[],
+ *   summaryTitle?: string,
+ *   locale?: string,
+ * }} input
+ */
 export function renderNotification({ title, intro, fields = [], note, replyTo, replyLabel, actions = [], pointsTitle, points = [], summaryTitle, locale = 'nl' }) {
   const language = locale === 'en' || locale === 'de' ? locale : 'nl';
   const voice = chrome[language];

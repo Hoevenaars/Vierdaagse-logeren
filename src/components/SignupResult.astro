@@ -13,7 +13,7 @@ const outcome = signupOutcome(kind, locale);
   <p>{outcome.pageIntro}</p>
   <h3>{outcome.pointsTitle}</h3>
   <ul>
-    {outcome.points.map(point => <li>{point}</li>)}
+    {outcome.points.map((point: string) => <li>{point}</li>)}
   </ul>
 </div>
 <style>
