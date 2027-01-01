@@ -14,7 +14,7 @@ concurrency:
 
 jobs:
   check:
-    name: CI / check
+    name: check
     runs-on: ubuntu-latest
     timeout-minutes: 20
     steps:
