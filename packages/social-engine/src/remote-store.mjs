@@ -5,6 +5,7 @@ import { basename, dirname, extname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { mediaRoot } from './storage.mjs';
 import { isPrivateBankObjectName, privateBankObjectName, verifyPrivateBankBytes } from './private-bank.mjs';
+import { loadBrandConfig, mediaTable, studioTable } from './brand-config.mjs';
 
 function currentStorePath() {
   if (process.env.SOCIAL_STORE_PATH) return process.env.SOCIAL_STORE_PATH;
@@ -15,28 +16,31 @@ function currentStorePath() {
 const STATE_ID = 'default';
 
 export function remoteStoreEnabled() {
+  const storage = loadBrandConfig().storage;
   return Boolean(
     !process.env.NODE_TEST_CONTEXT
     && process.env.VERCEL
-    && process.env.VIERDAAGSE_DB_URL
-    && process.env.VIERDAAGSE_DB_PUBLISHABLE_KEY
-    && process.env.VIERDAAGSE_ADMIN_DB_KEY
+    && process.env[storage.dbUrlEnv]
+    && process.env[storage.dbPublishableKeyEnv]
+    && process.env[storage.dbAdminKeyEnv]
     && process.env.SOCIAL_STORAGE !== 'file',
   );
 }
 
 function dbHeaders(extra = {}) {
-  const key = process.env.VIERDAAGSE_DB_PUBLISHABLE_KEY;
+  const storage = loadBrandConfig().storage;
+  const key = process.env[storage.dbPublishableKeyEnv];
   return {
     apikey: key,
-    'x-vierdaagse-admin-key': process.env.VIERDAAGSE_ADMIN_DB_KEY,
+    'x-vierdaagse-admin-key': process.env[storage.dbAdminKeyEnv],
     ...(String(key || '').startsWith('eyJ') ? { Authorization: `Bearer ${key}` } : {}),
     ...extra,
   };
 }
 
 function restUrl(table, query = '') {
-  return `${String(process.env.VIERDAAGSE_DB_URL).replace(/\/$/, '')}/rest/v1/${table}${query}`;
+  const storage = loadBrandConfig().storage;
+  return `${String(process.env[storage.dbUrlEnv]).replace(/\/$/, '')}/rest/v1/${table}${query}`;
 }
 
 export async function rest(table, { method = 'GET', query = '', body, prefer } = {}) {
@@ -88,7 +92,7 @@ function mimeFor(name) {
 
 export async function hydrateRemoteStore({stateOnly=false}={}) {
   if (!remoteStoreEnabled()) return false;
-  const rows = await rest('vierdaagse_social_studio', {
+  const rows = await rest(studioTable(), {
     query: `?id=eq.${STATE_ID}&select=state`,
   });
   if (Array.isArray(rows) && rows[0]?.state) {
@@ -97,7 +101,7 @@ export async function hydrateRemoteStore({stateOnly=false}={}) {
     writeFileSync(path, JSON.stringify(rows[0].state));
   }
   if (stateOnly) return true;
-  const media = await rest('vierdaagse_social_media', {
+  const media = await rest(mediaTable(), {
     query: '?select=id,kind,name,mime,payload&or=(id.like.originals/*,id.like.renders/*)&id=not.like.originals/bank-*',
   });
   if (!Array.isArray(media)) return true;
@@ -125,7 +129,7 @@ export async function hydratePrivateBankPhoto(photo, {
   if (!enabled) throw new Error('Privébeeld ontbreekt in lokale opslag.');
   const id = 'originals/' + name;
   const query = '?' + new URLSearchParams({ id:'eq.'+id, select:'id,name,mime,payload' });
-  const rows = await request('vierdaagse_social_media', { query });
+  const rows = await request(mediaTable(), { query });
   const row = rows?.[0];
   if (!row || row.id !== id || row.name !== name || row.mime !== 'image/webp' || typeof row.payload !== 'string') {
     throw new Error('Duurzaam privébeeld ontbreekt.');
@@ -138,7 +142,7 @@ export async function hydratePrivateBankPhoto(photo, {
 
 export async function persistRemoteStore(state,{stateOnly=false}={}) {
   if (!remoteStoreEnabled()) return false;
-  await rest('vierdaagse_social_studio', {
+  await rest(studioTable(), {
     method: 'POST',
     prefer: 'resolution=merge-duplicates,return=minimal',
     body: {
@@ -149,7 +153,7 @@ export async function persistRemoteStore(state,{stateOnly=false}={}) {
   });
   if (stateOnly) return true;
   for (const file of localMediaFiles()) {
-    await rest('vierdaagse_social_media', {
+    await rest(mediaTable(), {
       method: 'POST',
       prefer: 'resolution=merge-duplicates,return=minimal',
       body: {

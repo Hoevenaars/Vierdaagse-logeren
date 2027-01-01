@@ -1,0 +1,29 @@
+{
+  "name": "@kopvast/social-engine",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "Reusable Instagram/Facebook social engine with per-brand config, Studio dashboard settings and UTM tagging.",
+  "exports": {
+    ".": "./src/index.mjs",
+    "./brand-config": "./src/brand-config.mjs",
+    "./utm": "./src/utm.mjs",
+    "./machine-settings": "./src/machine-settings.mjs",
+    "./rights": "./src/rights.mjs",
+    "./publish-approval": "./src/publish-approval.mjs",
+    "./unified-publisher": "./src/unified-publisher.mjs",
+    "./story-publisher": "./src/story-publisher.mjs",
+    "./publish-db": "./src/publish-db.mjs"
+  },
+  "engines": {
+    "node": ">=22.23.4"
+  },
+  "peerDependencies": {
+    "sharp": "^0.35.6"
+  },
+  "peerDependenciesMeta": {
+    "sharp": {
+      "optional": true
+    }
+  }
+}

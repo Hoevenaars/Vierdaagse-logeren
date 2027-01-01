@@ -3,6 +3,7 @@ import { basename, join } from 'node:path';
 import { IMAGE_BANK, IMAGE_BANK_DIR } from '../packages/social-engine/src/image-bank.mjs';
 import { ensureStudioStore, readState } from '../packages/social-engine/src/store.mjs';
 import { remoteStoreEnabled, rest } from '../packages/social-engine/src/remote-store.mjs';
+import { mediaTable } from '../packages/social-engine/src/brand-config.mjs';
 import { createPublishDb } from '../packages/social-engine/src/publish-db.mjs';
 import { mediaRoot } from '../packages/social-engine/src/storage.mjs';
 import { studioAuthorized } from '../src/lib/social-studio-auth.mjs';
@@ -33,7 +34,7 @@ export default async function handler(req: any, res: any) {
     if (!media) return res.status(404).json({ error: 'Bestand niet gevonden.' });
     let data: Buffer;
     if (remoteStoreEnabled()) {
-      const rows = await rest('vierdaagse_social_media', {query:'?'+new URLSearchParams({id:'eq.originals/'+basename(media.originalPath),select:'payload'})});
+      const rows = await rest(mediaTable(), {query:'?'+new URLSearchParams({id:'eq.originals/'+basename(media.originalPath),select:'payload'})});
       if (!rows?.[0]?.payload) return res.status(404).json({error:'Bestand niet gevonden.'});
       data = Buffer.from(rows[0].payload,'base64');
     } else data = readFileSync(media.originalPath);

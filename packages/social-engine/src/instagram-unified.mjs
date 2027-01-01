@@ -1,11 +1,11 @@
 /** Unified Login is intentionally read-only until the durable publishing
  * pipeline and owner activation have been separately reviewed.
  */
-import { INSTAGRAM_ACCOUNT } from '../../../src/lib/social-accounts.mjs';
+import { loadBrandConfig } from './brand-config.mjs';
 
 export const UNIFIED_GRAPH_HOST = 'https://graph.facebook.com';
 export const UNIFIED_GRAPH_VERSION = 'v27.0';
-const USERNAME = INSTAGRAM_ACCOUNT.username;
+const USERNAME = loadBrandConfig().platforms.instagram.username;
 const MAX_PAGES = 20;
 const messages = Object.freeze({
   not_configured: 'Unified Login-token ontbreekt.',
@@ -26,7 +26,7 @@ function status(code, details = {}) {
   return {
     provider: 'unified_login',
     username: USERNAME,
-    profileUrl: INSTAGRAM_ACCOUNT.url,
+    profileUrl: USERNAME ? 'https://www.instagram.com/'+USERNAME+'/' : null,
     configured: code !== 'not_configured',
     connected,
     status: code,

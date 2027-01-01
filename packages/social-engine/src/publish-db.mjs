@@ -1,7 +1,8 @@
 import { randomUUID } from 'node:crypto';
 import { rest, remoteStoreEnabled } from './remote-store.mjs';
-const TABLE = 'vierdaagse_social_studio';
-const MEDIA = 'vierdaagse_social_media';
+import { mediaTable, studioTable } from './brand-config.mjs';
+const TABLE = studioTable();
+const MEDIA = mediaTable();
 const LOCK = 'instagram:studio-lock:v1';
 const filter = (id, more = {}) => '?' + new URLSearchParams({id:'eq.'+id,...more});
 const stamp = () => new Date().toISOString();

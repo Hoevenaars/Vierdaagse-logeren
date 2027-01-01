@@ -4,7 +4,7 @@ import { remoteStoreEnabled, persistRemoteStore } from './remote-store.mjs';
 import { updateState } from './store.mjs';
 import { inventoryWebsiteContent } from './content-library.mjs';
 import { syncSimulatedBatches } from './engine.mjs';
-import { SETTINGS_ID,machineSettings,autoAllowed,machineEligible } from './machine-settings.mjs';
+import { settingsId,machineSettings,autoAllowed,machineEligible } from './machine-settings.mjs';
 
 import { runDailyStories, alertStoryFailures } from './story-publisher.mjs';
 import { normalizeStockCaptions, prepareNextAutomatic } from './automatic-stock.mjs';
@@ -12,6 +12,7 @@ import { normalizeStockCaptions, prepareNextAutomatic } from './automatic-stock.
 export async function runScheduledInstagram({trigger='automatic',postId=null}={}) {
   if (!dashboardInfrastructureEnabled() || !remoteStoreEnabled()) return {mode:'disabled',results:[]};
   const db=createPublishDb();
+  const SETTINGS_ID=settingsId();
   const initial=machineSettings(await db.get(SETTINGS_ID));
   if(initial.mode!==trigger || (trigger==='manual'&&!postId))return {mode:'disabled',results:[]};
   const currentSources=new Map(inventoryWebsiteContent().map(source=>[source.sourceId,source.contentHash]));

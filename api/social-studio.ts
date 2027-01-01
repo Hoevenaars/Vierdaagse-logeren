@@ -1,7 +1,7 @@
 import { basename } from 'node:path';
 import { createPublishDb } from '../packages/social-engine/src/publish-db.mjs';
 import { remoteStoreEnabled, hydratePrivateBankPhoto } from '../packages/social-engine/src/remote-store.mjs';
-import { SETTINGS_ID,machineSettings,proposedBatch } from '../packages/social-engine/src/machine-settings.mjs';
+import { settingsId,machineSettings,proposedBatch } from '../packages/social-engine/src/machine-settings.mjs';
 import { dashboardInfrastructureEnabled } from '../packages/social-engine/src/unified-publisher.mjs';
 import {
   approveBatchPost,
@@ -79,7 +79,7 @@ export default async function handler(req: any, res: any) {
       await ensureStudioStore({stateOnly:true});
       const state = readState();
       syncSimulatedBatches(state);
-      const instagram = unifiedConfigured() ? { ...await validateUnifiedInstagram(), livePublish: dashboardInfrastructureEnabled() && remoteStoreEnabled() && machineSettings(await createPublishDb().get(SETTINGS_ID)).mode!=='off' } : publicInstagramStatus();
+      const instagram = unifiedConfigured() ? { ...await validateUnifiedInstagram(), livePublish: dashboardInfrastructureEnabled() && remoteStoreEnabled() && machineSettings(await createPublishDb().get(settingsId())).mode!=='off' } : publicInstagramStatus();
       let campingPosts = [];
       try {
         campingPosts = campingReviewPosts(loadImageBank());
@@ -150,10 +150,10 @@ export default async function handler(req: any, res: any) {
     if (action === 'reject') return res.status(200).json(await updateState((state) => rejectPost(state, body.id, actor, body.comment)));
     if (action === 'schedule') return res.status(200).json(await updateState((state) => schedulePost(state, body.id, body.scheduledAt, actor), undefined, {stateOnly:true}));
     if (action === 'publish_due') {
-      if(process.env.SOCIAL_LIVE_PUBLISH==='1'||(remoteStoreEnabled()&&machineSettings(await createPublishDb().get(SETTINGS_ID)).mode!=='off'))return res.status(409).json({error:'Pauzeer de machine voordat je simuleert.'});
+      if(process.env.SOCIAL_LIVE_PUBLISH==='1'||(remoteStoreEnabled()&&machineSettings(await createPublishDb().get(settingsId())).mode!=='off'))return res.status(409).json({error:'Pauzeer de machine voordat je simuleert.'});
       return res.status(200).json({ results: await updateState((state) => publishDue(state, new Date(), actor)) });
     }
-    const settings=async()=>machineSettings(remoteStoreEnabled()?await createPublishDb().get(SETTINGS_ID):null);
+    const settings=async()=>machineSettings(remoteStoreEnabled()?await createPublishDb().get(settingsId()):null);
     if(action==='create_control_batch'){
       const config=await settings();
       return res.status(200).json(await updateState(state=>createBatch(state,proposedBatch(config),actor)));

@@ -7,7 +7,8 @@ import { remoteStoreEnabled,hydratePrivateBankPhoto,persistRemoteStore } from '.
 import { updateState } from './store.mjs';
 import { inventoryWebsiteContent } from './content-library.mjs';
 import { createBatch,processBatchWithPrivateBank } from './batch.mjs';
-import { SETTINGS_ID,machineSettings,amsterdamTime } from './machine-settings.mjs';
+import { settingsId,machineSettings,amsterdamTime } from './machine-settings.mjs';
+import { loadBrandConfig } from './brand-config.mjs';
 import { stockRenderNames } from './automatic-stock.mjs';
 import { createAutomaticApproval,digest } from './publish-approval.mjs';
 import { refillTarget,refillPlan,usableStock,REFILL_ACTOR } from './stock-refill-plan.mjs';
@@ -58,13 +59,16 @@ async function notifyOwner(result,env=process.env,fetchImpl=fetch){
   const to=env.OWNER_EMAIL,key=env.RESEND_API_KEY;
   if(!to||!key)return false;
   try{
-    const r=await fetchImpl('https://api.resend.com/emails',{method:'POST',headers:{Authorization:'Bearer '+key,'Content-Type':'application/json'},body:JSON.stringify({from:'Vierdaagse Logeren <contact@vierdaagselogeren.nl>',to:[to],subject:'Vierdaagse Logeren – lage socialmediavoorraad',text:'De automatische voorraadcontrole heeft nog '+result.stock+' publiceerbare posts gevonden. Er konden onvoldoende nieuwe posts worden gemaakt. Reden: '+(result.reason||'Voorraad laag na aanvulling.')+'. Controleer indien nodig https://www.vierdaagselogeren.nl/studio/. De publicatiemachine blijft werken met geldige voorraad.'}),signal:AbortSignal.timeout(10000),redirect:'error'});
+    const brand=loadBrandConfig();
+    const from=brand.contactEmail?brand.brandName+' <'+brand.contactEmail+'>':brand.brandName;
+    const studio=(brand.siteUrl||'').replace(/\/$/,'')+(brand.studioPath||'/studio/');
+    const r=await fetchImpl('https://api.resend.com/emails',{method:'POST',headers:{Authorization:'Bearer '+key,'Content-Type':'application/json'},body:JSON.stringify({from,to:[to],subject:brand.brandName+' – lage socialmediavoorraad',text:'De automatische voorraadcontrole heeft nog '+result.stock+' publiceerbare posts gevonden. Er konden onvoldoende nieuwe posts worden gemaakt. Reden: '+(result.reason||'Voorraad laag na aanvulling.')+'. Controleer indien nodig '+studio+'. De publicatiemachine blijft werken met geldige voorraad.'}),signal:AbortSignal.timeout(10000),redirect:'error'});
     return r.ok;
   }catch{return false;}
 }
 export async function runStockRefill(){
   if(!dashboardInfrastructureEnabled()||!remoteStoreEnabled())return {status:'disabled'};
-  const db=createPublishDb(),initial=machineSettings(await db.get(SETTINGS_ID));
+  const db=createPublishDb(),SETTINGS_ID=settingsId(),initial=machineSettings(await db.get(SETTINGS_ID));
   if(initial.mode!=='automatic')return {status:'disabled'};
   const currentSources=new Map(inventoryWebsiteContent().map(s=>[s.sourceId,s.contentHash]));
   const result=await updateState(async state=>{

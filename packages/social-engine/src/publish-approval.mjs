@@ -2,6 +2,7 @@ import { createHash } from 'node:crypto';
 import { readFileSync } from 'node:fs';
 import { basename } from 'node:path';
 import { assessPhotoRights } from './rights.mjs';
+import { loadBrandConfig } from './brand-config.mjs';
 
 export const AUTOMATIC_ACTOR = 'automatic-policy';
 export const digest = bytes => createHash('sha256').update(bytes).digest('hex');
@@ -10,7 +11,7 @@ const fail = message => { throw new Error(message); };
 const safeFile = path => typeof path === 'string' && /^[a-zA-Z0-9._-]+\.png$/.test(basename(path)) && !basename(path).includes('..');
 
 export function publicationSnapshot(state, post, readRender = readFileSync) {
-  if (post.brandId !== 'vierdaagse-logeren' || !post.batchId || !Number.isInteger(post.contentVersion)) fail('Alleen beoordeelde batchposts worden live gepubliceerd.');
+  if (post.brandId !== loadBrandConfig().brandId || !post.batchId || !Number.isInteger(post.contentVersion)) fail('Alleen beoordeelde batchposts worden live gepubliceerd.');
   if (!Array.isArray(post.platforms) || post.platforms.length !== 1 || post.platforms[0] !== 'instagram') fail('Kies uitsluitend Instagram voor deze post.');
   if (!['photo','graphic','carousel'].includes(post.format)) fail('Onbekend publicatieformaat.');
   if (post.visualGate?.ok !== true || post.contentGate?.ok !== true || post.staleSource) fail('Kwaliteitscontrole of broncontrole is niet geldig.');

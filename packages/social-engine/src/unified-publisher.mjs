@@ -2,8 +2,10 @@ import { createHmac, timingSafeEqual, randomUUID } from 'node:crypto';
 import { basename } from 'node:path';
 import { validateUnifiedInstagram, UNIFIED_GRAPH_HOST, UNIFIED_GRAPH_VERSION } from './instagram-unified.mjs';
 import { assertPublicationApproval, digest } from './publish-approval.mjs';
+import { loadBrandConfig, platformEnabled } from './brand-config.mjs';
+import { publicationLinks } from './utm.mjs';
 
-const ORIGIN = 'https://www.vierdaagselogeren.nl';
+const ORIGIN = loadBrandConfig().siteUrl.replace(/\/$/, '');
 const ID = /^\d{1,40}$/;
 const JOB = /^(?:instagram|instagram-story|facebook-story)-job:[a-zA-Z0-9-]{1,100}$/;
 const ASSET = /^(?:instagram|instagram-story|facebook-story)-asset:[a-zA-Z0-9-]{1,100}:[0-9]{1,2}$/;
@@ -104,7 +106,8 @@ function markPublished(state,post,job) {
   post.status='published';
   post.updatedAt=iso();
   if (!state.publishLog.some(x=>x.postId===post.id)) {
-    state.publishLog.unshift({id:randomUUID(),postId:post.id,brandId:post.brandId,mode:'live',live:true,actor:'instagram-worker',at:iso(),instagram:'vierdaagselogeren',externalMediaId:job.mediaId,containerId:job.containerId,calls:[],simulatedIds:[]});
+    const links=publicationLinks(post,'instagram');
+    state.publishLog.unshift({id:randomUUID(),postId:post.id,brandId:post.brandId,mode:'live',live:true,actor:'instagram-worker',at:iso(),instagram:loadBrandConfig().platforms.instagram.username,externalMediaId:job.mediaId,containerId:job.containerId,calls:[],simulatedIds:[],landingUrl:links.landingUrl,bioUrl:links.bioUrl,captionLinks:links.captionLinks,taggedCaption:links.taggedCaption,utm:{source:'instagram',medium:'social',campaign:loadBrandConfig().utmCampaign,content:post.id}});
     post.history.push({at:iso(),actor:'instagram-worker',action:'published'});
   }
 }
@@ -115,6 +118,7 @@ export async function runUnifiedDue(state,{db,env=process.env,now=new Date(),fet
   const deadline=Date.now()+70000;
   const checkBudget=()=>{if(Date.now()>deadline) fail('Publicatietijdslimiet bereikt.');};
   requireLive(env); await policyCheck();
+  if (!platformEnabled('instagram','feed')) fail('Instagram-feed is voor dit merk uitgeschakeld.');
   if (!db || !(currentSources instanceof Map)) fail('Duurzame opslag en actuele bronnen zijn vereist.');
   const verified=await accountCheck({env,fetchImpl});
   if (!verified.connected || verified.userId!==env.SOCIAL_UNIFIED_ACCOUNT_ID) fail('Instagram-doelaccount niet geverifieerd.');

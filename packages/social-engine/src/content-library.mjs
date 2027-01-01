@@ -4,10 +4,11 @@ import { createHash } from 'node:crypto';
 import { existsSync, readdirSync, readFileSync, statSync } from 'node:fs';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { loadBrandConfig } from './brand-config.mjs';
 
 const ROOT = fileURLToPath(new URL('../../../', import.meta.url));
 const LANGS = ['nl', 'en', 'de'];
-const SITE = 'https://www.vierdaagselogeren.nl';
+const SITE = loadBrandConfig().siteUrl.replace(/\/$/, '');
 
 const AUTHORITY_PATHS = Object.freeze({
   home: '/',

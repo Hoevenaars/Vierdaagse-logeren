@@ -1,10 +1,14 @@
 import { randomUUID } from 'node:crypto';
-export const SETTINGS_ID='instagram:machine-settings:v1';
+import { loadBrandConfig } from './brand-config.mjs';
+export function settingsId(env=process.env){return loadBrandConfig(env).dashboard.settingsId;}
+export const SETTINGS_ID=settingsId();
+export function defaultMachineSettings(env=process.env){return structuredClone(loadBrandConfig(env).dashboard.defaultSettings);}
 export const DEFAULT_SETTINGS=Object.freeze({mode:'off',activatedAt:null,postsPerWeek:3,days:[1,3,5],time:'19:00',walkerPercent:80,formatMix:{photo:60,carousel:30,graphic:10},horizonDays:30,sourceMode:'website',language:'nl',owner:'uninitialized',updatedAt:null});
 const integer=(n,min,max)=>Number.isInteger(n)&&n>=min&&n<=max;
 export function machineSettings(row) {
-  if(!row||!['off','manual','automatic'].includes(row.mode)||!integer(row.postsPerWeek,1,7)||!Array.isArray(row.days)||row.days.length!==row.postsPerWeek||new Set(row.days).size!==row.days.length||!row.days.every(d=>integer(d,0,6))||typeof row.time!=='string'||!/^([01]\d|2[0-3]):(00|15|30|45)$/.test(row.time)||!integer(row.walkerPercent,0,100)||!integer(row.horizonDays,7,90)||!['website','owner','combined'].includes(row.sourceMode)||!['nl','en','de'].includes(row.language)||!['photo','carousel','graphic'].every(k=>integer(row.formatMix?.[k],0,100))||Object.values(row.formatMix).reduce((a,b)=>a+b,0)!==100) return structuredClone(DEFAULT_SETTINGS);
-  if(row.mode!=='off'&&!Number.isFinite(Date.parse(row.activatedAt)))return structuredClone(DEFAULT_SETTINGS);
+  const defaults=defaultMachineSettings();
+  if(!row||!['off','manual','automatic'].includes(row.mode)||!integer(row.postsPerWeek,1,7)||!Array.isArray(row.days)||row.days.length!==row.postsPerWeek||new Set(row.days).size!==row.days.length||!row.days.every(d=>integer(d,0,6))||typeof row.time!=='string'||!/^([01]\d|2[0-3]):(00|15|30|45)$/.test(row.time)||!integer(row.walkerPercent,0,100)||!integer(row.horizonDays,7,90)||!['website','owner','combined'].includes(row.sourceMode)||!['nl','en','de'].includes(row.language)||!['photo','carousel','graphic'].every(k=>integer(row.formatMix?.[k],0,100))||Object.values(row.formatMix).reduce((a,b)=>a+b,0)!==100) return defaults;
+  if(row.mode!=='off'&&!Number.isFinite(Date.parse(row.activatedAt)))return defaults;
   return {...structuredClone(row),days:[...row.days].sort()};
 }
 export function editSettings(current,input,now=new Date()) {
@@ -30,7 +34,7 @@ export function autoAllowed(settings,state,now) {
   if(settings.mode!=='automatic')return false;
   const local=amsterdamTime(now);
   if(!settings.days.includes(local.weekday)||local.time<settings.time)return false;
-  const logs=(state.publishLog||[]).filter(x=>x.live===true&&x.instagram==='vierdaagselogeren'&&Number.isFinite(Date.parse(x.at))).map(x=>amsterdamTime(new Date(x.at)));
+  const logs=(state.publishLog||[]).filter(x=>x.live===true&&x.instagram===loadBrandConfig().platforms.instagram.username&&Number.isFinite(Date.parse(x.at))).map(x=>amsterdamTime(new Date(x.at)));
   return !logs.some(x=>x.day===local.day)&&logs.filter(x=>x.week===local.week).length<settings.postsPerWeek;
 }
 export function machineEligible(post,settings,now,trigger,target) {
