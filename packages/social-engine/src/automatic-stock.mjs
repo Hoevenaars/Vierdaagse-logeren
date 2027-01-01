@@ -3,13 +3,14 @@ import { amsterdamTime } from './machine-settings.mjs';
 import { AUTOMATIC_ACTOR, createAutomaticApproval } from './publish-approval.mjs';
 import { assessPhotoRights } from './rights.mjs';
 import { socialCaption, stripSfeerbeeldFooter, withEditorialCopy } from './social-editorial.mjs';
+import { loadBrandConfig } from './brand-config.mjs';
 
 const stockStatuses=new Set(['pending_review','approved']);
 const sourceWarnings=new Set([
   'Commerciële of tijdsgevoelige claim weggelaten; controleer de bron.',
   'Tijdsgevoelige datum of periode; controleer actualiteit.',
 ]);
-const instagramStock=p=>p.brandId==='vierdaagse-logeren' && p.batchId && p.platforms?.length===1 && p.platforms[0]==='instagram';
+const instagramStock=p=>p.brandId===loadBrandConfig().brandId && p.batchId && p.platforms?.length===1 && p.platforms[0]==='instagram';
 const liveLog=(state,p)=>(state.publishLog||[]).some(entry=>entry.postId===p.id);
 function cleanCaption(post,now) {
   const clean=stripSfeerbeeldFooter(post.caption);

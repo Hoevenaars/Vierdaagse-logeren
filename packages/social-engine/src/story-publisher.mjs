@@ -4,6 +4,8 @@ import { assertPublicationApproval, digest } from './publish-approval.mjs';
 import { createGraphClient, signedMediaUrl, dashboardInfrastructureEnabled } from './unified-publisher.mjs';
 import { validateUnifiedInstagram, UNIFIED_GRAPH_HOST, UNIFIED_GRAPH_VERSION } from './instagram-unified.mjs';
 import { amsterdamTime } from './machine-settings.mjs';
+import { loadBrandConfig, platformEnabled } from './brand-config.mjs';
+import { publicationLinks } from './utm.mjs';
 
 const ID=/^\d{1,40}$/;
 const POST=/^[a-zA-Z0-9-]{1,100}$/;
@@ -12,6 +14,7 @@ const fail=()=>{throw Error('Story-publicatie niet beschikbaar.');};
 const xml=s=>String(s).replace(/[&<>"']/g,x=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&apos;'}[x]));
 
 export function storyAccount(channel,env=process.env) {
+  if(!platformEnabled(channel,'stories',env))return null;
   if(channel==='instagram')return ID.test(env.SOCIAL_UNIFIED_ACCOUNT_ID||'')?env.SOCIAL_UNIFIED_ACCOUNT_ID:null;
   if(channel==='facebook')return ID.test(env.SOCIAL_FACEBOOK_PAGE_ID||'')&&env.META_FACEBOOK_PAGE_ACCESS_TOKEN?env.SOCIAL_FACEBOOK_PAGE_ID:null;
   return null;
@@ -24,7 +27,8 @@ export async function storyJpeg(bytes,attribution=[]) {
   const lines=attribution.flatMap(s=>String(s).match(/.{1,55}(?:\s|$)|.{1,55}/g)||[]);
   if(lines.length>5)fail();
   const credit=lines.map((s,i)=>'<text x="540" y="'+(1580+i*30)+'" font-size="24">'+xml(s.trim())+'</text>').join('');
-  const overlay=Buffer.from('<svg xmlns="http://www.w3.org/2000/svg" width="1080" height="1920"><g fill="#ffffff" font-family="sans-serif" text-anchor="middle"><text x="540" y="350" font-size="38" font-weight="bold">Op zoek naar een overnachting?</text><text x="540" y="1530" font-size="40" font-weight="bold">vierdaagselogeren.nl</text>'+credit+'</g></svg>');
+  const brand=loadBrandConfig();
+  const overlay=Buffer.from('<svg xmlns="http://www.w3.org/2000/svg" width="1080" height="1920"><g fill="#ffffff" font-family="sans-serif" text-anchor="middle"><text x="540" y="350" font-size="38" font-weight="bold">'+xml(brand.storyHeadline)+'</text><text x="540" y="1530" font-size="40" font-weight="bold">'+xml(brand.displayDomain)+'</text>'+credit+'</g></svg>');
   const output=await sharp({create:{width:1080,height:1920,channels:3,background:'#183e30'}}).composite([{input:art.data,left:Math.floor((1080-art.info.width)/2),top:Math.floor(940-art.info.height/2)},{input:overlay}]).jpeg({quality:88}).toBuffer();
   if(output.length>8*1024*1024)fail();
   return output;
@@ -58,7 +62,8 @@ async function storySnapshot(state,post,db,currentSources) {
 }
 function report(post,channel,job,status=job?.status) {
   post.storyPublication??={};
-  const result={status,mediaId:job?.mediaId||null,attempts:job?.attempts||0,checkedAt:new Date().toISOString()};
+  const links=publicationLinks(post,channel);
+  const result={status,mediaId:job?.mediaId||null,attempts:job?.attempts||0,checkedAt:new Date().toISOString(),storyUrl:links.storyUrl,landingUrl:links.landingUrl};
   post.storyPublication[channel]=result;
   return {postId:post.id,channel,...result};
 }
@@ -67,7 +72,7 @@ function report(post,channel,job,status=job?.status) {
 export async function runDailyStories(state,{db,env=process.env,now=new Date(),currentSources,policyCheck=async()=>{},fetchImpl=fetch,encode=storyJpeg,accountCheck=validateUnifiedInstagram,igGraphFactory=createGraphClient,fbGraphFactory=facebookStoryGraph,sleep=ms=>new Promise(r=>setTimeout(r,ms))}={}) {
   if(!dashboardInfrastructureEnabled(env)||env.SOCIAL_STORIES_PAUSED==='1')return [];
   const day=amsterdamTime(now).day;
-  const entry=(state.publishLog||[]).find(l=>l.live===true&&l.instagram==='vierdaagselogeren'&&Number.isFinite(Date.parse(l.at))&&amsterdamTime(new Date(l.at)).day===day&&Date.parse(l.at)>=Date.parse(env.SOCIAL_PUBLICATION_NOT_BEFORE));
+  const entry=(state.publishLog||[]).find(l=>l.live===true&&l.instagram===loadBrandConfig().platforms.instagram.username&&Number.isFinite(Date.parse(l.at))&&amsterdamTime(new Date(l.at)).day===day&&Date.parse(l.at)>=Date.parse(env.SOCIAL_PUBLICATION_NOT_BEFORE));
   const post=state.posts.find(p=>p.id===entry?.postId);
   if(!post||post.status!=='published'||post.instagramApproval?.actor!=='automatic-policy'||!POST.test(post.id))return [];
   const feedJob=await db.get('instagram-job:'+post.id);
@@ -133,7 +138,10 @@ export async function alertStoryFailures(results,{db,env=process.env,fetchImpl=f
     const jobId='story-alert:'+result.channel+':'+result.postId;
     try{
       if(!await db.insert(jobId,{owner:randomUUID(),status:'started'}))continue;
-      const response=await fetchImpl('https://api.resend.com/emails',{method:'POST',headers:{Authorization:'Bearer '+env.RESEND_API_KEY,'Content-Type':'application/json'},body:JSON.stringify({from:'Vierdaagse Logeren <contact@vierdaagselogeren.nl>',to:[env.OWNER_EMAIL],subject:'Vierdaagse Logeren – Story vraagt aandacht',text:'De automatische '+result.channel+' Story vraagt aandacht ('+result.status+'). De feed en andere platformen blijven onafhankelijk werken. Er wordt geen onzekere publicatie herhaald. Zie https://www.vierdaagselogeren.nl/studio/.'}),redirect:'error',signal:AbortSignal.timeout(10000)});
+      const brand=loadBrandConfig();
+      const from=brand.contactEmail?brand.brandName+' <'+brand.contactEmail+'>':brand.brandName;
+      const studio=(brand.siteUrl||'').replace(/\/$/,'')+(brand.studioPath||'/studio/');
+      const response=await fetchImpl('https://api.resend.com/emails',{method:'POST',headers:{Authorization:'Bearer '+env.RESEND_API_KEY,'Content-Type':'application/json'},body:JSON.stringify({from,to:[env.OWNER_EMAIL],subject:brand.brandName+' – Story vraagt aandacht',text:'De automatische '+result.channel+' Story vraagt aandacht ('+result.status+'). De feed en andere platformen blijven onafhankelijk werken. Er wordt geen onzekere publicatie herhaald. Zie '+studio+'.'}),redirect:'error',signal:AbortSignal.timeout(10000)});
       if(!response.ok)console.error('Story-waarschuwing kon niet worden verzonden.');
     }catch{console.error('Story-waarschuwing kon niet worden verzonden.');}
   }

@@ -2,6 +2,8 @@
 
 Deze motor is bewust klein. VierdaagseLogeren.nl blijft de bron voor content, goedkeuring en Brand Identity V1.0. Er is geen extra VPS, geen Postiz en geen BrightBean.
 
+Merkconfiguratie, UTM en adoptie door een andere site: zie `packages/social-engine/README.md`. Vierdaagse blijft de standaardconfiguratie; Studio-instellingen en noodstoppen blijven ongewijzigd.
+
 ## Kosten
 
 - Software: €0, eigen code in deze repo.

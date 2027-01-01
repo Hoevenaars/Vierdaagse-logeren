@@ -7,7 +7,7 @@ import { randomUUID } from 'node:crypto';
 import { unifiedConfigured } from './instagram-unified.mjs';
 import { assessPhotoRights } from './rights.mjs';
 import { buildInstagramPublishCalls, instagramCredentials, publishInstagramImage } from './instagram.mjs';
-import { INSTAGRAM_ACCOUNT } from '../../../src/lib/social-accounts.mjs';
+import { loadBrandConfig } from './brand-config.mjs';
 import {
   BRAND_ASSETS,
   assertNoGeneratedLogo,
@@ -17,7 +17,7 @@ import {
   officialBrandAssetPath,
 } from '../../../src/lib/brand-assets.mjs';
 
-export const BRAND_ID = 'vierdaagse-logeren';
+export const BRAND_ID = loadBrandConfig().brandId;
 export const PLATFORMS = Object.freeze(['facebook', 'instagram']);
 export const STATUSES = Object.freeze([
   'draft',
@@ -274,7 +274,7 @@ export async function publishDue(state, now = new Date(), actor = 'system') {
       at: nowIso(now),
       calls,
       simulatedIds: live ? liveIds : calls.map((call, index) => `sim-${call.platform}-${index + 1}`),
-      instagram: post.platforms.includes('instagram') ? INSTAGRAM_ACCOUNT.username : null,
+      instagram: post.platforms.includes('instagram') ? loadBrandConfig().platforms.instagram.username : null,
     };
     post.history.push({ at: entry.at, actor, action: live ? 'published' : 'published_simulated' });
     state.publishLog.unshift(entry);

@@ -8,6 +8,7 @@ import { dirname, join } from 'node:path';
 import { INSTAGRAM_ACCOUNT } from '../../../src/lib/social-accounts.mjs';
 import { unifiedConfigured } from './instagram-unified.mjs';
 import { storePath } from './store.mjs';
+import { loadBrandConfig } from './brand-config.mjs';
 
 export const INSTAGRAM_GRAPH_HOST = 'https://graph.instagram.com';
 export const INSTAGRAM_GRAPH_VERSION = 'v25.0';
@@ -16,7 +17,7 @@ export const INSTAGRAM_SCOPES = Object.freeze([
   'instagram_business_content_publish',
 ]);
 
-const USERNAME = INSTAGRAM_ACCOUNT.username;
+const USERNAME = loadBrandConfig().platforms.instagram.username || INSTAGRAM_ACCOUNT.username;
 
 export function instagramConnectionPath() {
   return process.env.INSTAGRAM_CONNECTION_PATH
@@ -107,7 +108,7 @@ export function instagramRedirectUri(host) {
   if (value === '127.0.0.1:4177' || value === 'localhost:4177') {
     return 'http://127.0.0.1:4177/api/social-instagram-callback';
   }
-  return 'https://www.vierdaagselogeren.nl/api/social-instagram-callback';
+  return loadBrandConfig().siteUrl.replace(/\/$/, '') + '/api/social-instagram-callback';
 }
 
 function oauthSecret() {
