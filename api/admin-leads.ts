@@ -1,7 +1,8 @@
 import { z } from 'zod';
 import { ORIGIN, SESSION, FLOW, cookie, noStore, sameOrigin, validSession, ready } from '../src/lib/admin-auth.mjs';
 import { recordLoginEvent } from '../src/lib/admin-login-guard.mjs';
-const columns='id,kind,name,email,accommodation_type,party_size,town,message,website,locale,status,consented_at,created_at,phone,partner_contact_requested,consent_version,attribution';
+const columns='id,kind,name,email,accommodation_type,party_size,town,message,website,locale,status,consented_at,created_at,phone,partner_contact_requested,consent_version,attribution,attribution_capture';
+const legacyColumns='id,kind,name,email,accommodation_type,party_size,town,message,website,locale,status,consented_at,created_at,phone,partner_contact_requested,consent_version,attribution';
 const patchSchema=z.object({id:z.uuid(),status:z.enum(['new','reviewed','closed'])}).strict();
 const pageSize=250;
 export default async function handler(req:any,res:any) {
@@ -32,7 +33,11 @@ export default async function handler(req:any,res:any) {
       url.searchParams.set('order','created_at.desc,id.desc');
       url.searchParams.set('offset',String(offset));
       url.searchParams.set('limit',String(pageSize+1));
-      const r=await fetch(url,{headers,redirect:'error',signal:AbortSignal.timeout(10000)});
+      let r=await fetch(url,{headers,redirect:'error',signal:AbortSignal.timeout(10000)});
+      if(!r.ok){
+        url.searchParams.set('select',legacyColumns);
+        r=await fetch(url,{headers,redirect:'error',signal:AbortSignal.timeout(10000)});
+      }
       if(!r.ok)return res.status(502).json({error:'Aanmeldingen konden niet worden geladen.'});
       const rows=await r.json();
       if(!Array.isArray(rows))return res.status(502).json({error:'Ongeldig databaseantwoord.'});

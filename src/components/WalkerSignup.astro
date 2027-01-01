@@ -44,6 +44,7 @@ form{display:grid;gap:.8rem}.stay-row{display:grid;grid-template-columns:minmax(
 </style>
 <script>
 import { readAttribution } from '../lib/lead-attribution.mjs';
+import { bindFormFunnel, trackBrowserEvent } from '../lib/tracking.ts';
 document.querySelectorAll<HTMLElement>('[data-walker-signup]').forEach(root=>{
  const form=root.querySelector<HTMLFormElement>('form')!;
  const status=form.querySelector<HTMLElement>('[role=status]')!;
@@ -51,14 +52,17 @@ document.querySelectorAll<HTMLElement>('[data-walker-signup]').forEach(root=>{
  const select=form.querySelector<HTMLSelectElement>('select[name=accommodation_type]')!;
  const type=new URLSearchParams(location.search).get('type');
  if(type&&Array.from(select.options).some(option=>option.value===type))select.value=type;
+ bindFormFunnel(form,'walker');
  form.addEventListener('submit',async event=>{
   event.preventDefault();
   if(button.disabled)return;
   button.disabled=true;status.textContent=form.dataset.busy||'...';
   try{
-   const response=await fetch(form.action,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({...Object.fromEntries(new FormData(form)),attribution:readAttribution(location.href,document.referrer)})});
+   const attribution=readAttribution(location.href,document.referrer);
+   const response=await fetch(form.action,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({...Object.fromEntries(new FormData(form)),attribution,path:location.pathname})});
    const result=await response.json();
    if(!response.ok||result.success!==true)throw new Error('registration');
+   trackBrowserEvent('form_submitted',{kind:'walker'});
    form.reset();
    root.querySelector<HTMLElement>('[data-signup-content]')!.hidden=true;
    const success=root.querySelector<HTMLElement>('[data-signup-success]')!;

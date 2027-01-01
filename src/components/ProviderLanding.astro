@@ -90,7 +90,8 @@ details{border-top:1px solid #E0E5DF;padding:.7rem 0}
 summary{cursor:pointer;font-weight:600}
 </style>
 <script>
-import { trackBrowserEvent } from '../lib/tracking';
+import { readAttribution } from '../lib/lead-attribution.mjs';
+import { bindFormFunnel, trackBrowserEvent } from '../lib/tracking';
 trackBrowserEvent('provider_page_view');
 document.querySelectorAll('[data-provider-cta-link]').forEach(link => {
   link.addEventListener('click', () => trackBrowserEvent('provider_cta_click'));
@@ -100,12 +101,7 @@ document.querySelectorAll<HTMLElement>('[data-provider-signup]').forEach(root =>
   if (!form) return;
   const button = form.querySelector('button')!;
   const status = form.querySelector<HTMLElement>('[role=status]')!;
-  let started = false;
-  form.addEventListener('focusin', () => {
-    if (started) return;
-    started = true;
-    trackBrowserEvent('provider_form_start');
-  });
+  bindFormFunnel(form, 'provider');
   const stayType = new URLSearchParams(location.search).get('type');
   const select = form.querySelector<HTMLSelectElement>('select[name="accommodation_type"]');
   if (stayType && select && Array.from(select.options).some(option => option.value === stayType)) select.value = stayType;
@@ -115,9 +111,10 @@ document.querySelectorAll<HTMLElement>('[data-provider-signup]').forEach(root =>
     button.disabled = true;
     status.textContent = form.dataset.busy || '...';
     try {
-      const result = await fetch(form.action, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(Object.fromEntries(new FormData(form))) });
+      const result = await fetch(form.action, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ ...Object.fromEntries(new FormData(form)), attribution: readAttribution(location.href, document.referrer), path: location.pathname }) });
       const data = await result.json();
       if (!result.ok || data.success !== true) throw Error('registration');
+      trackBrowserEvent('form_submitted', { kind: 'provider' });
       trackBrowserEvent('provider_form_submit');
       root.querySelector<HTMLElement>('[data-signup-content]')!.hidden = true;
       const success = root.querySelector<HTMLElement>('[data-signup-success]')!;

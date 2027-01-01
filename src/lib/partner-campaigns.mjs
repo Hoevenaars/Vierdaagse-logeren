@@ -1,5 +1,6 @@
 // Partnercampagnes: herbruikbare, tijdelijke uitingen zonder persoonsgegevens.
 // Tellingen zijn geaggregeerd. Er worden geen cookies, bezoekers-ID's of leadgegevens gebruikt.
+import { withNormalizedUtm } from './utm.mjs';
 
 export const PLACEMENTS = ['homepage', 'confirmation'];
 export const CAMPAIGN_END_ISO = '2027-02-14T22:59:59.000Z'; // 14 februari 2027, 23:59:59 Europe/Amsterdam
@@ -79,7 +80,7 @@ export function safeDestination(value) {
     const url = new URL(raw);
     if (url.protocol !== 'https:') return null;
     if (url.username || url.password) return null;
-    return url.href;
+    return withNormalizedUtm(url.href) || url.href;
   } catch {
     return null;
   }
