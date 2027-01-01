@@ -13,7 +13,7 @@ export default async function handler(req: any, res: any) {
   try {
     if(remoteStoreEnabled()&&machineSettings(await createPublishDb().get(settingsId())).mode!=='off')return res.status(409).json({error:'Simulatie geblokkeerd zolang de machine actief is.'});
     await ensureStudioStore();
-    const results = await updateState((state) => publishDue(state, new Date(), 'cron'));
+    const results = await updateState((state: any) => publishDue(state, new Date(), 'cron'));
     const live = process.env.SOCIAL_LIVE_PUBLISH === '1';
     return res.status(200).json({ mode: live ? 'live' : 'simulated', live, results });
   } catch (error) {
