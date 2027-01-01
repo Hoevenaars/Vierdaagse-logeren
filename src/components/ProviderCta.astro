@@ -21,6 +21,9 @@ const c = providerCopy[locale];
 <script>
 import { trackBrowserEvent } from '../lib/tracking';
 document.querySelectorAll('[data-provider-cta-link]').forEach(link => {
-  link.addEventListener('click', () => trackBrowserEvent('provider_cta_click'));
+  link.addEventListener('click', () => {
+    trackBrowserEvent('cta_click', { kind: 'provider' });
+    trackBrowserEvent('provider_cta_click');
+  });
 });
 </script>

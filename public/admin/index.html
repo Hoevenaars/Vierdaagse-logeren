@@ -13,6 +13,7 @@
   <script type="module" src="/admin/brand.js"></script>
   <script src="/admin/aanmeldingen.js" defer></script>
   <script src="/admin/partnercampagnes.js" defer></script>
+  <script src="/admin/herkomst.js" defer></script>
 </head>
 <body>
   <header><div class="top">
@@ -44,7 +45,14 @@
         <button id="growth" class="tab" type="button" aria-pressed="false">Aanbiedersgroei</button>
         <button id="acquisition" class="tab" type="button" aria-pressed="false">Acquisitie</button>
         <button id="campaigns" class="tab" type="button" aria-pressed="false">Partnercampagnes</button>
+        <button id="herkomst" class="tab" type="button" aria-pressed="false">Herkomst</button>
       </div>
+      <section id="herkomst-panel" hidden>
+        <p>Cookieloze funnel van de laatste 30 dagen. Landingen zijn geen exacte unieke personen. Conversie is aanmeldingen gedeeld door landingen.</p>
+        <div id="herkomst-summary" class="summary"></div>
+        <div id="herkomst-first" class="rows"></div>
+        <div id="herkomst-last" class="rows"></div>
+      </section>
       <section id="campaigns-panel" hidden>
         <p>Tijdelijke partneruitingen. Tellingen zijn anoniem: alleen vertoningen en klikken, zonder persoonsgegevens.</p>
         <div id="campaign-rows" class="rows"></div>

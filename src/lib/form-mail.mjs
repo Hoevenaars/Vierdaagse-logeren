@@ -242,9 +242,32 @@ export function renderSignupNotification(row) {
     { label: 'Toestemming op', value: row.consented_at ? formatWhen(row.consented_at) : '' },
   ];
   if (row.attribution && typeof row.attribution === 'object') {
-    for (const [key, value] of Object.entries(row.attribution)) {
-      fields.push({ label: labels[key] || key, value });
+    const first = row.attribution.first && typeof row.attribution.first === 'object' ? row.attribution.first : row.attribution;
+    const last = row.attribution.last_non_direct && typeof row.attribution.last_non_direct === 'object' ? row.attribution.last_non_direct : row.attribution.last;
+    const pushTouch = (prefix, touch) => {
+      if (!touch || typeof touch !== 'object') return;
+      const map = {
+        source: prefix + 'bron',
+        medium: prefix + 'medium',
+        campaign: prefix + 'campagne',
+        content: prefix + 'content',
+        referrer_host: prefix + 'herkomst',
+        landing_page: prefix + 'landing',
+        channel: prefix + 'kanaal',
+      };
+      for (const [key, label] of Object.entries(map)) {
+        if (touch[key]) fields.push({ label, value: touch[key] });
+      }
+    };
+    if (row.attribution.v === 2) {
+      pushTouch('Eerste ', first);
+      if (last && JSON.stringify(last) !== JSON.stringify(first)) pushTouch('Laatste ', last);
+    } else {
+      for (const [key, value] of Object.entries(row.attribution)) {
+        fields.push({ label: labels[key] || key, value });
+      }
     }
+    if (row.attribution_capture) fields.push({ label: 'Attributiestatus', value: row.attribution_capture });
   }
   return {
     subject,

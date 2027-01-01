@@ -1,6 +1,6 @@
 'use strict';
 const byId=id=>document.getElementById(id);
-const el={};for(const id of ['login','login-message','logout','loading','failure','failure-message','retry','workspace','refresh','walkers','providers','growth','acquisition','campaigns','walker-count','provider-count','search','status-filter','summary','notice','rows','empty','growth-panel','growth-summary','growth-matches','acquisition-panel','prospect-search','prospect-rows','draft-preview','campaigns-panel'])el[id]=byId(id);
+const el={};for(const id of ['login','login-message','logout','loading','failure','failure-message','retry','workspace','refresh','walkers','providers','growth','acquisition','campaigns','herkomst','walker-count','provider-count','search','status-filter','summary','notice','rows','empty','growth-panel','growth-summary','growth-matches','acquisition-panel','prospect-search','prospect-rows','draft-preview','campaigns-panel','herkomst-panel'])el[id]=byId(id);
 const statusNames={new:'Nieuw',reviewed:'In behandeling',closed:'Afgehandeld'};
 const preferences={other:'Geen voorkeur',camping:'Tent of caravan',camper:'Camper',hotel:'Hotel',bb:'B&B',private:'Gastgezin',group:'Groepsverblijf',holiday_home:'Vakantiewoning'};
 const languages={nl:'Nederlands',en:'Engels',de:'Duits'};
@@ -18,10 +18,12 @@ function render(){
   el.walkers.setAttribute('aria-pressed',String(kind==='walker'));el.providers.setAttribute('aria-pressed',String(kind==='provider'));
   el.growth.setAttribute('aria-pressed',String(kind==='growth'));el.acquisition.setAttribute('aria-pressed',String(kind==='acquisition'));
   if(el.campaigns)el.campaigns.setAttribute('aria-pressed',String(kind==='campaigns'));
+  if(el.herkomst)el.herkomst.setAttribute('aria-pressed',String(kind==='herkomst'));
   const inbox=kind==='walker'||kind==='provider';
   el.search.hidden=!inbox;el['status-filter'].hidden=!inbox;el.summary.hidden=!inbox;el.rows.hidden=!inbox;el.empty.hidden=!inbox||el.empty.hidden;
   el['growth-panel'].hidden=kind!=='growth';el['acquisition-panel'].hidden=kind!=='acquisition';
   if(el['campaigns-panel'])el['campaigns-panel'].hidden=kind!=='campaigns';
+  if(el['herkomst-panel'])el['herkomst-panel'].hidden=kind!=='herkomst';
   if(!inbox)return;
   const all=kind==='walker'?walkers:providers;
   const query=el.search.value.trim().toLocaleLowerCase('nl-NL'),status=el['status-filter'].value;
@@ -42,9 +44,17 @@ function render(){
       details.append(make('span',[row.town,row.accommodation_type==='other'?'':preferences[row.accommodation_type]||row.accommodation_type].filter(Boolean).join(' · ')||'Accommodatieaanbod','detail'));
     }
     details.append(make('span','Toestemming vastgelegd '+date(row.consented_at)+(row.consent_version?' ('+row.consent_version.split('-').at(-1)+')':''),'meta'));
-    if(kind==='walker'&&row.attribution){
+    if(row.attribution){
       const a=row.attribution;
-      details.append(make('span','Herkomst: '+([a.utm_source,a.utm_medium,a.utm_campaign,a.referrer_host].filter(Boolean).join(' / ')||'direct/onbekend')+' · Landingspagina: '+(a.entry_path||'onbekend'),'meta'));
+      const first=a.first||a;
+      const last=a.last_non_direct||a.last||first;
+      const firstLabel=[first.source||first.utm_source,first.medium||first.utm_medium,first.campaign||first.utm_campaign,first.referrer_host||a.referrer_host].filter(Boolean).join(' / ')||'direct/onbekend';
+      const lastLabel=[last.source||last.utm_source,last.medium||last.utm_medium,last.campaign||last.utm_campaign,last.referrer_host].filter(Boolean).join(' / ')||firstLabel;
+      const landing=first.landing_page||a.entry_path||'onbekend';
+      const capture=row.attribution_capture?(' · Status: '+row.attribution_capture):'';
+      details.append(make('span',(firstLabel===lastLabel?('Herkomst: '+firstLabel):('Eerste: '+firstLabel+' · Laatste: '+lastLabel))+' · Landing: '+landing+capture,'meta'));
+    }else if(row.attribution_capture){
+      details.append(make('span','Attributiestatus: '+row.attribution_capture,'meta'));
     }
     if(row.message)details.append(make('span',row.message,'detail'));
     const select=make('select');select.setAttribute('aria-label','Status van '+row.name);select.dataset.status=row.status;
@@ -91,6 +101,7 @@ el.providers.addEventListener('click',()=>{kind='provider';el.search.value='';re
 el.growth.addEventListener('click',()=>{kind='growth';render();loadGrowth();});
 el.acquisition.addEventListener('click',()=>{kind='acquisition';render();loadGrowth();});
 el.campaigns?.addEventListener('click',()=>{kind='campaigns';render();});
+el.herkomst?.addEventListener('click',()=>{kind='herkomst';render();});
 el.search.addEventListener('input',render);el['status-filter'].addEventListener('change',render);
 el.refresh.addEventListener('click',load);el.retry.addEventListener('click',load);
 el.logout.addEventListener('click',async()=>{el.logout.disabled=true;try{const r=await fetch('/api/admin-leads',{method:'POST',credentials:'same-origin',cache:'no-store'});if(r.ok||r.status===401)showLogin('');else notice('Uitloggen mislukt. Probeer het opnieuw.');}catch{notice('Uitloggen mislukt. Probeer het opnieuw.');}finally{el.logout.disabled=false;}});

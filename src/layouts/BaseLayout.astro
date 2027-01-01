@@ -356,7 +356,9 @@ const hreflangMap = {
 
   <script>
   import { readAttribution, carryAttribution } from '../lib/lead-attribution.mjs';
+  import { bootMeasurement } from '../lib/tracking.ts';
   const attribution=readAttribution(location.href,document.referrer);
+  bootMeasurement();
   document.addEventListener('click',event=>{
     if (!(event.target instanceof Element)) return;
     const link=event.target.closest('a[href]');

@@ -65,7 +65,8 @@ document.querySelectorAll<HTMLFormElement>('form[data-platform-signup]').forEach
  form.addEventListener('submit',async e=>{
   e.preventDefault();if(button.disabled)return;button.disabled=true;status.removeAttribute('data-result');status.textContent=form.dataset.busy||'...';
   try {
-   const result=await fetch(form.action,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(Object.fromEntries(new FormData(form)))});
+   const attribution=(await import('../lib/lead-attribution.mjs')).readAttribution(location.href,document.referrer);
+   const result=await fetch(form.action,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({...Object.fromEntries(new FormData(form)),attribution,path:location.pathname})});
    const data=await result.json();if(!result.ok||data.success!==true)throw Error('registration');
    const section=form.closest('section')!;
    section.querySelector<HTMLElement>('[data-signup-content]')!.hidden=true;

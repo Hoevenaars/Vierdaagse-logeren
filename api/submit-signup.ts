@@ -1,6 +1,7 @@
 import { publicFormGate } from '../src/lib/public-form-limit.mjs';
 import { z } from 'zod';
-import { sanitizeAttribution } from '../src/lib/lead-attribution.mjs';
+import { captureState, sanitizeAttribution } from '../src/lib/lead-attribution.mjs';
+import { recordTrackEvent } from '../src/lib/track-store.mjs';
 import { notificationRecipients, renderSignupConfirmation, renderSignupNotification } from '../src/lib/form-mail.mjs';
 import { clientKey, rateLimit } from '../src/lib/signup-guard.mjs';
 export const config = { runtime: 'edge' };
@@ -56,11 +57,20 @@ export default async function handler(req: Request): Promise<Response> {
         if(Array.isArray(found)&&found.length)return json({success:true,duplicate:true});
       }
     }
-    const row={...data,...(data.kind==='walker'?{attribution:sanitizeAttribution(body?.attribution)}:{}),consented_at:new Date().toISOString(),partner_contact_requested:partner_contact==='1',consent_version:consent_version??null};
-    const stored=await fetch(url.replace(/\/$/,'')+'/rest/v1/vierdaagse_aanmeldingen',{
-      method:'POST',headers:{apikey:key,...(key.startsWith('eyJ')?{Authorization:'Bearer '+key}:{}),'x-vierdaagse-write-key':write,'Content-Type':'application/json',Prefer:'return=minimal'},body:JSON.stringify(row)
-    });
+    const attribution=sanitizeAttribution(body?.attribution);
+    const attribution_capture=captureState(body?.attribution, attribution);
+    const row={...data,attribution,attribution_capture,consented_at:new Date().toISOString(),partner_contact_requested:partner_contact==='1',consent_version:consent_version??null};
+    const headers={apikey:key,...(key.startsWith('eyJ')?{Authorization:'Bearer '+key}:{}),'x-vierdaagse-write-key':write,'Content-Type':'application/json',Prefer:'return=minimal'};
+    let stored=await fetch(url.replace(/\/$/,'')+'/rest/v1/vierdaagse_aanmeldingen',{method:'POST',headers,body:JSON.stringify(row)});
+    if(!stored.ok){
+      const detail=await stored.text().catch(()=>'');
+      if(/attribution_capture|schema cache|column/i.test(detail) || stored.status===400){
+        const {attribution_capture:_capture,...fallback}=row;
+        stored=await fetch(url.replace(/\/$/,'')+'/rest/v1/vierdaagse_aanmeldingen',{method:'POST',headers,body:JSON.stringify(fallback)});
+      }
+    }
     if(!stored.ok){console.error('Registration storage failed',stored.status);return json({error:'Registration unavailable'},503);}
+    try{await recordTrackEvent({event:'signup_completed',kind:data.kind,path:typeof body?.path==='string'?body.path:null,attribution});}catch{/* Aanmelding blijft staan als de funnelmeting faalt. */}
     const resend=process.env.RESEND_API_KEY,owner=process.env.OWNER_EMAIL;
     if(resend&&owner){
       try{
