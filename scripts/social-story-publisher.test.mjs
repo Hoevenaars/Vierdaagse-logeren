@@ -14,7 +14,7 @@ function fixture(){
  const ig={quota:async()=>{},create:async(a,b)=>{events.push(['ig-create',a,b]);return '100';},ready:async()=> 'FINISHED',publish:async()=>{assert.equal(rows.get('instagram-story-job:'+p.id).status,'publishing');events.push(['ig-publish']);return '101';}};
  const fb={verify:async a=>assert.equal(a,'456'),prepare:async(a,url)=>{events.push(['fb-prepare',a,url]);return '200';},publish:async()=>{assert.equal(rows.get('facebook-story-job:'+p.id).status,'publishing');events.push(['fb-publish']);return '456_201';}};
  const opts={db,env,now,currentSources:new Map(),encode:async()=>jpg,accountCheck:async()=>({connected:true,userId:'123'}),igGraphFactory:()=>ig,fbGraphFactory:()=>fb,sleep:async()=>{}};
- return {state,p,opts,rows,events,ig,fb};
+ return {state,p,opts,rows,assets,events,ig,fb};
 }
 test('separate durable daily jobs publish once each, including after state write loss',async()=>{
  const {state,p,opts,rows,events}=fixture();
@@ -25,6 +25,15 @@ test('separate durable daily jobs publish once each, including after state write
  const params=Object.fromEntries(new URL(body.image_url).searchParams);
  assert.equal(validMediaSignature(params,env.SOCIAL_PUBLISH_MEDIA_KEY),true);
  assert.equal(p.storyPublication.facebook.mediaId,'456_201');
+});
+test('stale v1 Story asset is never reused by the corrected renderer',async()=>{
+ const {state,p,opts,rows,assets}=fixture();
+ const oldId='instagram-story-asset:'+p.id+':0',newId='instagram-story-asset:'+p.id+':1';
+ assets.set(oldId,Buffer.from('old defective image'));
+ await runDailyStories(state,opts);
+ assert.equal(rows.get('instagram-story-job:'+p.id).assets[0].id,newId);
+ assert.deepEqual(assets.get(newId),jpg);
+ assert.equal(assets.get(oldId).toString(),'old defective image');
 });
 test('missing facebook token does not prevent Instagram Story',async()=>{
  const {state,p,opts,events}=fixture();opts.env={...env,META_FACEBOOK_PAGE_ACCESS_TOKEN:''};
@@ -58,8 +67,22 @@ test('Facebook uses page identity, unpublished photo, then photo_stories',async(
 test('real Story render is portrait JPEG',async t=>{
  let sharp;try{sharp=(await import('sharp')).default;}catch(e){if(e.code==='ERR_MODULE_NOT_FOUND')return t.skip('sharp ontbreekt lokaal');throw e;}
  const input=await sharp({create:{width:1080,height:1350,channels:3,background:'white'}}).png().toBuffer();
- const meta=await sharp(await storyJpeg(input,['Fotograaf: A & B'])).metadata();
+ const output=await storyJpeg(input,['Fotograaf: André & Béa']);
+ const meta=await sharp(output).metadata();
  assert.equal(meta.width,1080);assert.equal(meta.height,1920);assert.equal(meta.format,'jpeg');
+ // The earlier test checked only dimensions: missing-glyph boxes still passed.
+ // Inspect the actual rasterized text, including diacritics and escaped markup.
+ for(const [top,height,minWidth,minPixels] of [[310,50,480,3000],[1490,50,320,2500],[1556,30,200,700]]){
+  const {data,info}=await sharp(output).extract({left:0,top,width:1080,height}).raw().toBuffer({resolveWithObject:true});
+  let left=1080,right=-1,count=0;
+  for(let y=0;y<height;y++)for(let x=0;x<1080;x++){
+   const i=(y*1080+x)*info.channels;
+   if(data[i]>190&&data[i+1]>190&&data[i+2]>190){left=Math.min(left,x);right=Math.max(right,x);count++;}
+  }
+  assert.ok(right-left+1>=minWidth&&count>=minPixels,'Missing or malformed Story text at y='+top);
+  assert.ok(Math.abs((left+right)/2-539.5)<8,'Story text should be centered');
+ }
+ await assert.rejects(storyJpeg(input,['Fotograaf: 🚀']),/Story-publicatie niet beschikbaar/);
 });
 
 test('terminal incident alerts only once per post and channel',async()=>{
